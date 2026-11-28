@@ -1,0 +1,8 @@
+# Default owner for all changes
+* @Etan31
+
+# Critical system paths: Auth, RBAC, Database Migrations, and CI/CD
+/server/middlewares/auth* @Etan31
+/server/models/ @Etan31
+/database/migrations/ @Etan31
+/.github/workflows/ @Etan31
