@@ -195,3 +195,22 @@ this stack.
 - Added `tests/attendance-leave.test.mjs` covering clock-in/out, duplicate punches, approved-leave blocking, hourly and half-day math, overlap rejection, insufficient balance, unpaid leave, manager approval, fallback approval, self-approval denial, direct-write denial, RLS scope and manager team calendar.
 - Updated `docs/permission-matrix-and-glossary.md`, `docs/attendance-leave-slice-contract.md`, `docs/RBAC.md`, `docs/identity-foundation.md` and `supabase/SETUP.md` for migration 010 and the new capability.
 - Not done yet: wire the Employee/Manager/HR screens to the RPCs, create the attachments storage bucket, schedule the 1-year retention job, and apply 009/010 in Supabase. No live database was changed.
+
+## 2026-11-29 — Frontend-first role UI specification
+
+- Added `docs/frontend-role-ui-spec.md`: page-by-page UI requirements for all five base roles, shared and workspace page inventories, capability-to-control rules, mock access model, component inventory, and cards F0–F7. This is documentation only; no UI code was changed.
+- User decisions: all five roles in scope; "admin" means System Administrator; written spec first; mock capabilities + developer role switcher; dense light corporate console; sidebar + topbar + workspace switcher; reuse sample fixtures with a visible demo label; keep React/Vite/hash routing/no Tailwind/no global state.
+- The new spec supersedes the current visual direction in `PRODUCT.md` and `DESIGN.md` for this phase only. Permission contracts in `docs/permission-matrix-and-glossary.md`, `docs/RBAC.md` and migrations 006–010 are unchanged.
+- Decision changelog entries added to `docs/execution-roadmap.md`. Clock in/out is client-side only in this phase; no RPCs, persistence, migrations or animations.
+- Flagged for confirmation: whether HR keeps `queue.report.read` from migration 007, whether `#/my-dashboard` stays an alias, and how the fallback approver is labeled without a live lookup.
+- Next: card F0 (shell, demo access and design tokens). No database or UI changes in this entry.
+
+## 2026-11-29 — F0 shell, demo access and design tokens
+
+- Ran `ui-ux-pro-max --design-system` for the corporate dense console and persisted tokens to `design-system/nexus-employee-portal/` (`MASTER.md`, `tokens.json`, `tokens.css`). Direction: dense light console, Fira Code/Fira Sans, blue primary with amber accent, 8/10 density, 1/10 motion.
+- Added `client/src/data/demoAccess.js` with capability sets for all six demo roles (Employee, Manager, HR Admin, Support Agent, System Admin, Multi-role), mirroring `docs/permission-matrix-and-glossary.md` §3.
+- Wired demo access through `useAuth()` in dev mode only: `nx:demoRole` in `sessionStorage` switches the mock capability set without Supabase; a developer role switcher was added to the sidebar. Live auth remains the default.
+- Rebuilt the shell in `DashboardLayout.jsx/.css`: light dense sidebar, workspace switcher, topbar/header styling, and shared component primitives in `client/src/components/SharedUI.jsx` (`DemoBanner`, `PageHeader`, `MetricCard`, `StatusBadge`, `EmptyState`, `DetailPanel`, `FilterBar`, `DataTable`, `FormField`, `ConfirmDialog`, `WorkspaceSwitcher`, `RoleSwitcher`).
+- Imported the generated tokens and Google Fonts; no page bodies were redesigned and no backend calls, persistence, migrations or animations were added.
+- Verified `pnpm build` and `pnpm test:rbac` (35/35). `pnpm lint` reports no new errors on the changed files.
+- Next: F1 shared employee pages.
