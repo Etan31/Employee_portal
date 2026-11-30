@@ -43,3 +43,10 @@ ds-bundle/
 .pnpm-store/
 tests/rbac-*.png
 tests/identity-*.png
+
+# Agent skills (installed globally, not in repo)
+.agents/
+.claude/skills/
+.github/hooks/
+skills-lock.json
+

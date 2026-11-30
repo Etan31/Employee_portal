@@ -781,3 +781,6 @@ Use this table for decisions that change or clarify earlier plans.
 | 2026-11-28 | P0 | Keep current folder structure; do not migrate to `features/`. | Blueprint §11 remains conceptual only. |
 | 2026-11-28 | P0 | Cleanup candidates are removed only after import verification and before feature rewiring; in-use sample modules stay until their feature card. | Prevent accidental deletion of prototype data still driving UI. |
 | 2026-11-28 | A2 | Break-glass will be documented as a rule before any code is considered. | No exceptional-access workflow is implemented in this roadmap. |
+| 2026-11-29 | F0 | A frontend-first phase runs before further backend wiring: all five roles get a page-by-page UI spec, mock capabilities and a dev role switcher. | Supersedes the E→M→H→A→S execution order for UI work only; see `docs/frontend-role-ui-spec.md`. Backend/RPC cards remain unchanged. |
+| 2026-11-29 | F0 | Visual design restarts from a dense light corporate console with sidebar + topbar + workspace switcher; no animations. | Supersedes `PRODUCT.md` and `DESIGN.md` visual direction for this phase only. |
+| 2026-11-29 | F0 | Clock in/out is a client-side-only UI interaction in this phase. | Does not alter migration 010 RPC contracts; RPC wiring is deferred to a later roadmap. |

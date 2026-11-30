@@ -3,11 +3,17 @@ import { supabase } from '../lib/supabaseClient.js';
 import { loginUser, logoutUser, getAccessContext } from '../api/auth.api.js';
 import { logError } from '../utils/logger.js';
 import { resolveAccessContext } from '../../../shared/authorization.js';
+import { DEMO_ROLES, createDemoAccess } from '../data/demoAccess.js';
 
 const AuthContext = createContext(null);
 const emptyAccess = { profile: null, roles: [], permissions: [] };
 
 export const AuthProvider = ({ children }) => {
+  const [demoRole, setDemoRoleState] = useState(() => {
+    if (!import.meta.env.DEV) return null;
+    const key = sessionStorage.getItem('nx:demoRole');
+    return key && DEMO_ROLES[key] ? key : null;
+  });
   const [state, setState] = useState({ user: null, ...emptyAccess, loading: true, accessError: null });
   const generation = useRef(0);
   const currentId = useRef(null);
@@ -39,6 +45,16 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    if (demoRole && import.meta.env.DEV) {
+      const access = createDemoAccess(demoRole);
+      if (access) {
+        const timer = window.setTimeout(() => {
+          setState({ user: access.user, ...access, loading: false, accessError: null });
+        }, 0);
+        return () => window.clearTimeout(timer);
+      }
+      return () => {};
+    }
     let disposed = false;
     let eventReceived = false;
     // Do not await Supabase calls inside its auth event callback (auth lock).
@@ -82,7 +98,7 @@ export const AuthProvider = ({ children }) => {
       window.removeEventListener('focus', refresh);
       window.clearInterval(timer);
     };
-  }, [resolveSession]);
+  }, [resolveSession, demoRole]);
 
   const refreshProfile = useCallback(async () => {
     const revision = generation.current;
@@ -101,10 +117,22 @@ export const AuthProvider = ({ children }) => {
     sessionStorage.removeItem('nx:returnTo');
     await resolveSession(null);
   }, [resolveSession]);
+  const setDemoRole = useCallback((key) => {
+    if (!import.meta.env.DEV) return;
+    if (key && DEMO_ROLES[key]) {
+      sessionStorage.setItem('nx:demoRole', key);
+      setDemoRoleState(key);
+    } else {
+      sessionStorage.removeItem('nx:demoRole');
+      setDemoRoleState(null);
+    }
+  }, []);
+
   const role = state.roles?.map((item) => item.name).join(', ') || 'No assigned role';
 
   return <AuthContext.Provider value={{ ...state, role, signIn, signOut, refreshProfile,
     isAdmin: state.permissions.includes('role.assign'), isManager: state.permissions.includes('manager.workspace'),
+    demoRole, setDemoRole,
   }}>{children}</AuthContext.Provider>;
 };
 

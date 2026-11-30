@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
+import { WORKSPACES } from "../../data/nav.js";
+import { DEMO_ROLES } from "../../data/demoAccess.js";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import { Icon } from "../../components/Icon/Icon.jsx";
 import { NexusLogo } from "../../components/NexusLogo/NexusLogo.jsx";
@@ -31,7 +33,12 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [people, setPeople] = useState(null);
-  const { profile, user, signOut, permissions } = useAuth();
+  const { profile, user, signOut, permissions, demoRole, setDemoRole } = useAuth();
+  const availableWorkspaces = WORKSPACES.filter((workspace) => permissions.includes(workspace.permission));
+  const canViewEmployeeDashboard = permissions.includes('dashboard.read');
+  const demoRoleOptions = import.meta.env.DEV
+    ? Object.entries(DEMO_ROLES).map(([key, value]) => ({ key, label: value.label }))
+    : [];
   const {
     notifications,
     unreadCount,
@@ -100,7 +107,11 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
       .catch((error) => logError("Employee search index failed:", error));
   };
 
-  const sidebarItems = navItems || [];
+  const sidebarItems = useMemo(() => navItems || [], [navItems]);
+  const switchWorkspace = (id) => {
+    sessionStorage.setItem('nx:workspace', id);
+    window.location.hash = '#/dashboard';
+  };
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -211,6 +222,40 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
             })}
           </ul>
         </nav>
+
+        {(availableWorkspaces.length > 0 || canViewEmployeeDashboard) && (
+          <div className="nx-sidebar__section">
+            {showLabels && <span className="nx-sidebar__section-label">Workspace</span>}
+            <select
+              className="nx-sidebar__select"
+              value={sessionStorage.getItem('nx:workspace') || availableWorkspaces[0]?.id || 'employee'}
+              onChange={(event) => switchWorkspace(event.target.value)}
+              aria-label="Workspace"
+            >
+              {availableWorkspaces.map((workspace) => (
+                <option key={workspace.id} value={workspace.id}>{workspace.label}</option>
+              ))}
+              {canViewEmployeeDashboard && <option value="employee">Employee dashboard</option>}
+            </select>
+          </div>
+        )}
+
+        {demoRoleOptions.length > 0 && (
+          <div className="nx-sidebar__section">
+            {showLabels && <span className="nx-sidebar__section-label">Demo role</span>}
+            <select
+              className="nx-sidebar__select"
+              value={demoRole || ''}
+              onChange={(event) => setDemoRole(event.target.value || null)}
+              aria-label="Demo role"
+            >
+              <option value="">Live auth</option>
+              {demoRoleOptions.map((option) => (
+                <option key={option.key} value={option.key}>{option.label}</option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <footer className="nx-sidebar__footer">
           <div className="nx-sidebar__logo-container">
