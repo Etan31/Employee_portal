@@ -67,6 +67,12 @@ const PageStub = lazy(() =>
     default: m.PageStub,
   })),
 );
+const TeamOverview = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamOverview })));
+const TeamCalendar = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamCalendar })));
+const LeaveApprovals = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.LeaveApprovals })));
+const AttendanceExceptions = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.AttendanceExceptions })));
+const TeamTasks = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamTasks })));
+const TeamReports = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamReports })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
 
@@ -81,6 +87,12 @@ const PAGE_COMPONENTS = {
   "hr-policies": HRPolicies,
   helpdesk: Helpdesk,
   settings: Settings,
+  "manager/team": TeamOverview,
+  "manager/calendar": TeamCalendar,
+  "manager/leave-approvals": LeaveApprovals,
+  "manager/attendance-exceptions": AttendanceExceptions,
+  "manager/tasks": TeamTasks,
+  "manager/reports": TeamReports,
 };
 
 export default function App() {
