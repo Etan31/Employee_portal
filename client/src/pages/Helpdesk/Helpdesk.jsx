@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useAsyncData } from "../../hooks/useAsyncData.js";
 import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner } from "../../components/SharedUI.jsx";
 import "./Helpdesk.css";
 
 // Maps a ticket status to the shared .nx-status-pill modifier in global.css
@@ -82,6 +83,7 @@ export function Helpdesk() {
 
   return (
     <div className="hd-page">
+      <DemoBanner />
       <header className="hd-header">
         <div>
           <h1 className="nx-h1">Helpdesk</h1>

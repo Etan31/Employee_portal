@@ -5,6 +5,7 @@ import { staffRpc } from '../../api/staff.api.js';
 import { updateUserProfile } from '../../api/auth.api.js';
 import './Profile.css';
 import '../Workspace/Workspace.css';
+import { DemoBanner } from '../../components/SharedUI.jsx';
 
 export function Profile() {
   const { user, profile, roles, refreshProfile } = useAuth();
@@ -23,6 +24,7 @@ export function Profile() {
     finally { setBusy(false); }
   }
   return <section className="ph-page nx-workspace">
+    <DemoBanner />
     <header className="ph-hero"><div className="ph-hero-banner" /><div className="ph-hero-body">
       <div className="ph-avatar" aria-hidden="true">{`${profile?.first_name?.[0] || ''}${profile?.last_name?.[0] || ''}` || 'N'}</div>
       <div className="ph-identity"><h1 className="ph-name">{`${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || user.email}</h1>
@@ -40,7 +42,7 @@ export function Profile() {
     {staff && <section><h2 className="nx-h2">Employment details</h2><p>Contact HR to correct your employment or reporting information.</p>
       <dl className="ph-data-grid">{Object.entries({ 'Staff number': staff.employee_no, Company: staff.company, Department: staff.department,
         'Job title': staff.job_title, 'Reporting manager': staff.manager_name, 'Start date': staff.hire_date,
-        Status: staff.employment_status, 'Company timezone': staff.timezone }).map(([label,value]) => <div className="ph-data-item" key={label}><dt className="ph-data-label">{label}</dt><dd className="ph-data-value">{value || 'Not set'}</dd></div>)}</dl>
+        'Company timezone': staff.timezone }).map(([label,value]) => <div className="ph-data-item" key={label}><dt className="ph-data-label">{label}</dt><dd className="ph-data-value">{value || 'Not set'}</dd></div>)}</dl>
     </section>}
     <section><h2 className="nx-h2">Portal roles</h2><p>{roles.map(role => role.name).join(', ')}</p></section>
   </section>;

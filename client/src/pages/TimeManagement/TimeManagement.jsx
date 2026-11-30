@@ -12,6 +12,7 @@ import {
 } from "chart.js";
 
 import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner } from "../../components/SharedUI.jsx";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import {
   LEAVE_TYPES,
@@ -723,6 +724,7 @@ export function TimeManagement() {
 
   return (
     <>
+      <DemoBanner />
       <div className="nx-col-main nx-grid-9">
         <h1 className="nx-tm-page-title">Time Management</h1>
         <QuickStatsBar />

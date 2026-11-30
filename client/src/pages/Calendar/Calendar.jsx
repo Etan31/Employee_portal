@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import './Calendar.css';
+import { DemoBanner } from '../../components/SharedUI.jsx';
 import {
   MONTH_NAMES,
   DAY_NAMES,
@@ -237,6 +238,7 @@ export function Calendar() {
 
   return (
     <div className="calendar-page">
+      <DemoBanner />
       <header className="cal-page-header">
         <div>
           <h1 className="cal-page-title">Calendar</h1>

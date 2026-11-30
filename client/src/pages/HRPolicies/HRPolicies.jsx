@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAsyncData } from "../../hooks/useAsyncData.js";
 import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner } from "../../components/SharedUI.jsx";
 import "./HRPolicies.css";
 
 // Absolute date with year because policy revisions span multiple years
@@ -62,6 +63,7 @@ export function HRPolicies() {
 
   return (
     <div className="hrp-page">
+      <DemoBanner />
       <header className="hrp-header">
         <h1 className="nx-h1">HR Policies</h1>
         <p className="hrp-sub">

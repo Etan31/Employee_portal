@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useAsyncData } from "../../hooks/useAsyncData.js";
 import { getDirectory } from '../../api/staff.api.js';
 import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner } from "../../components/SharedUI.jsx";
 import "./Employees.css";
 
 // Avatar initials, e.g. "Nicole Anderson" -> "NA".
@@ -53,6 +54,7 @@ export function Employees({ teamOnly = false }) {
 
   return (
     <div className="emp-page">
+      <DemoBanner />
       <header className="emp-header">
         <h1 className="nx-h1">{teamOnly ? 'My Team' : 'Employees'}</h1>
         <p className="emp-subtitle">

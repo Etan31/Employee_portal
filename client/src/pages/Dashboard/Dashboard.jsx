@@ -8,6 +8,7 @@ import { useTabs } from '../../hooks/useTabs.js';
 import { useAppData } from '../../hooks/appData.hooks.jsx';
 import { formatTime, formatDate } from '../../utils/format.js';
 import { Icon } from '../../components/Icon/Icon.jsx';
+import { DemoBanner } from '../../components/SharedUI.jsx';
 import './Dashboard.css';
 
 function navigateTo(route) {
@@ -185,6 +186,7 @@ export function Dashboard() {
 
   return (
     <>
+      <DemoBanner />
       {/* Left Column */}
       <div className="nx-col-main nx-grid-9">
 
