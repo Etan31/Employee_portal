@@ -14,6 +14,7 @@ import { StaffAdministration } from './pages/Workspace/StaffAdministration.jsx';
 import { AcceptInvitation } from './pages/Workspace/AcceptInvitation.jsx';
 
 import "./styles/global.css";
+import "../../design-system/nexus-employee-portal/tokens.css";
 
 // Pages are lazy so each route ships as its own chunk. Login + ErrorPage stay
 // eager: auth/error paths must not depend on a chunk fetch succeeding.
