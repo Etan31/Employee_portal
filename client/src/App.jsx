@@ -73,6 +73,16 @@ const LeaveApprovals = lazy(() => import("./pages/Manager/ManagerPages.jsx").the
 const AttendanceExceptions = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.AttendanceExceptions })));
 const TeamTasks = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamTasks })));
 const TeamReports = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamReports })));
+const HrPeopleDirectory = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrPeopleDirectory })));
+const EmployeeRecords = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeRecords })));
+const HrAttendance = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrAttendance })));
+const EmployeeLifecycle = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeLifecycle })));
+const LeavePolicies = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeavePolicies })));
+const LeaveAdjustments = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeaveAdjustments })));
+const HolidayCalendarHr = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HolidayCalendarHr })));
+const PolicyAdministration = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.PolicyAdministration })));
+const HrRequests = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrRequests })));
+const HrReports = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrReports })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
 
@@ -93,6 +103,16 @@ const PAGE_COMPONENTS = {
   "manager/attendance-exceptions": AttendanceExceptions,
   "manager/tasks": TeamTasks,
   "manager/reports": TeamReports,
+  "hr/employees": HrPeopleDirectory,
+  "hr/employee-records": EmployeeRecords,
+  "hr/attendance": HrAttendance,
+  "hr/lifecycle": EmployeeLifecycle,
+  "hr/leave-policies": LeavePolicies,
+  "hr/leave-adjustments": LeaveAdjustments,
+  "hr/holidays": HolidayCalendarHr,
+  "hr/policies": PolicyAdministration,
+  "hr/requests": HrRequests,
+  "hr/reports": HrReports,
 };
 
 export default function App() {
@@ -126,7 +146,6 @@ function RouteContent({ item }) {
   if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<Dashboard />} />;
   else if (item.id === 'admin/roles') content = <RoleAdministration />;
   else if (item.id === 'admin/accounts') content = <StaffAdministration accounts />;
-  else if (['hr/lifecycle', 'hr/employees', 'hr/employee-records'].includes(item.id)) content = <StaffAdministration />;
   else if (item.id === 'manager/team') content = <Employees teamOnly />;
   else if (item.id === 'admin/audit') content = <AccessAudit />;
   else {
