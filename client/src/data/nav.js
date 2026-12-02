@@ -19,7 +19,7 @@ export const SHARED_ROUTES = [
 export const WORKSPACES = [
   { id: 'admin', label: 'System Administration', permission: 'admin.workspace', home: 1,
     description: 'Manage account access and system configuration.',
-    modules: [['accounts', 'Accounts', 'account.read'], ['roles', 'Roles & Permissions', 'role.assign'], ['organization', 'Organization Configuration', 'org.configure'], ['feature-flags', 'Feature Flags', 'feature_flag.manage'], ['integrations', 'Integrations', 'integration.manage'], ['audit', 'Security Audit', 'audit.read_security'], ['health', 'System Health', 'system.health']] },
+    modules: [['accounts', 'Accounts', 'account.read'], ['roles', 'Roles & Permissions', 'role.assign'], ['organization', 'Organization Configuration', 'org.configure'], ['feature-flags', 'Feature Flags', 'feature_flag.manage'], ['integrations', 'Integrations', 'integration.manage'], ['audit', 'Security Audit', 'audit.read_security'], ['health', 'System Health', 'system.health'], ['fallback-approvals', 'Fallback Leave Approvals', 'leave.approve_fallback']] },
   { id: 'hr', label: 'HR Administration', permission: 'hr.workspace', home: 2,
     description: 'People operations and employee records within your authorized scope.',
     modules: [['employees', 'HR People Directory', 'employee.read_private'], ['employee-records', 'Employee Records', 'employee.read_private'], ['attendance', 'Attendance', 'attendance.read_hr'], ['lifecycle', 'Onboarding & Offboarding', 'employee.update_employment'], ['leave-policies', 'Leave Policies', 'leave.policy.manage'], ['leave-adjustments', 'Leave Adjustments', 'leave.adjust'], ['holidays', 'Holiday Calendar', 'holiday.manage'], ['policies', 'Policies & Acknowledgments', 'policy.publish'], ['requests', 'HR Requests', 'hr.request.read'], ['reports', 'HR Reports', 'hr.report.read']] },
@@ -32,7 +32,7 @@ export const WORKSPACES = [
 ];
 
 const FEATURE_PATHS = {
-  admin: { accounts: 'accounts', roles: 'roles-permissions', organization: 'organization-configuration', 'feature-flags': 'feature-flags', integrations: 'integrations', audit: 'security-audit', health: 'system-health' },
+  admin: { accounts: 'accounts', roles: 'roles-permissions', organization: 'organization-configuration', 'feature-flags': 'feature-flags', integrations: 'integrations', audit: 'security-audit', health: 'system-health', 'fallback-approvals': 'fallback-leave-approvals' },
   hr: { employees: 'people-administration', 'employee-records': 'employee-records', attendance: 'attendance-administration', lifecycle: 'employee-lifecycle', 'leave-policies': 'leave-policies', 'leave-adjustments': 'leave-adjustments', holidays: 'holiday-administration', policies: 'policy-administration', requests: 'people-requests', reports: 'people-reports' },
   manager: { team: 'team', calendar: 'team-calendar', 'leave-approvals': 'leave-approvals', 'attendance-exceptions': 'attendance-exceptions', tasks: 'team-tasks', reports: 'team-reports' },
   support: { queues: 'queues', 'my-tickets': 'assigned-tickets', escalations: 'escalations', 'knowledge-base': 'knowledge-base', reports: 'queue-analytics' },
@@ -43,7 +43,7 @@ export const ROUTES = [
   ...WORKSPACES.flatMap((workspace) => [
     ...workspace.modules.map(([id, label, permission]) => route(`${workspace.id}/${id}`, label, permission, {
       route: `#/${FEATURE_PATHS[workspace.id][id]}`, workspace: workspace.id, hidden: true,
-      available: (workspace.id === 'admin' && ['accounts', 'roles', 'audit'].includes(id)) || (workspace.id === 'hr') || (workspace.id === 'manager') || (workspace.id === 'support'),
+      available: (workspace.id === 'admin') || (workspace.id === 'hr') || (workspace.id === 'manager') || (workspace.id === 'support'),
       permissions: [workspace.permission, permission],
     })),
   ]),

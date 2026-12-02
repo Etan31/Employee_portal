@@ -88,6 +88,11 @@ const MyAssignedTickets = lazy(() => import("./pages/Support/SupportPages.jsx").
 const SlaEscalations = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.SlaEscalations })));
 const KnowledgeBase = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.KnowledgeBase })));
 const QueueAnalytics = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueAnalytics })));
+const OrganizationConfig = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.OrganizationConfig })));
+const FeatureFlags = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FeatureFlags })));
+const Integrations = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.Integrations })));
+const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.SystemHealth })));
+const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
 
@@ -123,6 +128,11 @@ const PAGE_COMPONENTS = {
   "support/escalations": SlaEscalations,
   "support/knowledge-base": KnowledgeBase,
   "support/reports": QueueAnalytics,
+  "admin/organization": OrganizationConfig,
+  "admin/feature-flags": FeatureFlags,
+  "admin/integrations": Integrations,
+  "admin/health": SystemHealth,
+  "admin/fallback-approvals": FallbackLeaveApprovals,
 };
 
 export default function App() {

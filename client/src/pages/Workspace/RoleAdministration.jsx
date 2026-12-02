@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { getRoleAdministration, setUserRoles, getAccessAudit } from '../../api/auth.api.js';
 import { staffRpc } from '../../api/staff.api.js';
+import { DemoBanner } from '../../components/SharedUI.jsx';
 import './Workspace.css';
 
 export function RoleAdministration({ readOnly = false }) {
@@ -37,6 +38,7 @@ export function RoleAdministration({ readOnly = false }) {
     } finally { setSaving(false); }
   };
   return <section className="nx-workspace">
+    <DemoBanner />
     <header><a href="#/dashboard">System Administration</a><h1 className="nx-h1">{readOnly ? 'Accounts' : 'Roles & Permissions'}</h1>
       <p>{readOnly ? 'Account status and assigned roles.' : 'Assign one or more roles. Each change requires a reason and is recorded in the security audit.'}</p></header>
     {error && <div role="alert"><p>{error}</p><button className="nx-workspace__button" onClick={() => setAttempt(value => value + 1)}>Retry</button></div>}
@@ -75,7 +77,7 @@ export function AccessAudit() {
     }).catch(() => { if (active) setError('Audit records could not be loaded.'); });
     return () => { active = false; };
   }, [attempt]);
-  return <section className="nx-workspace"><header><a href="#/dashboard">System Administration</a><h1 className="nx-h1">Security Audit</h1><p>The latest 100 role changes and 100 staff lifecycle events in your company.</p></header>
+  return <section className="nx-workspace"><DemoBanner /><header><a href="#/dashboard">System Administration</a><h1 className="nx-h1">Security Audit</h1><p>The latest 100 role changes and 100 staff lifecycle events in your company. Read-only sample/live audit view.</p></header>
     {error && <div role="alert">{error} <button className="nx-workspace__button" onClick={() => setAttempt(value => value + 1)}>Retry</button></div>}
     {!rows && !error && <p role="status">Loading audit records…</p>}
     {rows && <div className="nx-card nx-workspace__panel">{rows.length ? <ol className="nx-workspace__audit">{rows.map(row => <li key={row.key}>
