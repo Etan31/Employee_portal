@@ -83,6 +83,11 @@ const HolidayCalendarHr = lazy(() => import("./pages/HR/HRPages.jsx").then((m) =
 const PolicyAdministration = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.PolicyAdministration })));
 const HrRequests = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrRequests })));
 const HrReports = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrReports })));
+const QueueInbox = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueInbox })));
+const MyAssignedTickets = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.MyAssignedTickets })));
+const SlaEscalations = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.SlaEscalations })));
+const KnowledgeBase = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.KnowledgeBase })));
+const QueueAnalytics = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueAnalytics })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
 
@@ -113,6 +118,11 @@ const PAGE_COMPONENTS = {
   "hr/policies": PolicyAdministration,
   "hr/requests": HrRequests,
   "hr/reports": HrReports,
+  "support/queues": QueueInbox,
+  "support/my-tickets": MyAssignedTickets,
+  "support/escalations": SlaEscalations,
+  "support/knowledge-base": KnowledgeBase,
+  "support/reports": QueueAnalytics,
 };
 
 export default function App() {
@@ -146,7 +156,6 @@ function RouteContent({ item }) {
   if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<Dashboard />} />;
   else if (item.id === 'admin/roles') content = <RoleAdministration />;
   else if (item.id === 'admin/accounts') content = <StaffAdministration accounts />;
-  else if (item.id === 'manager/team') content = <Employees teamOnly />;
   else if (item.id === 'admin/audit') content = <AccessAudit />;
   else {
     const PageComponent = PAGE_COMPONENTS[item.id];

@@ -43,7 +43,7 @@ export const ROUTES = [
   ...WORKSPACES.flatMap((workspace) => [
     ...workspace.modules.map(([id, label, permission]) => route(`${workspace.id}/${id}`, label, permission, {
       route: `#/${FEATURE_PATHS[workspace.id][id]}`, workspace: workspace.id, hidden: true,
-      available: (workspace.id === 'admin' && ['accounts', 'roles', 'audit'].includes(id)) || (workspace.id === 'hr') || (workspace.id === 'manager'),
+      available: (workspace.id === 'admin' && ['accounts', 'roles', 'audit'].includes(id)) || (workspace.id === 'hr') || (workspace.id === 'manager') || (workspace.id === 'support'),
       permissions: [workspace.permission, permission],
     })),
   ]),
