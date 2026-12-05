@@ -105,17 +105,17 @@ export const ATTENDANCE_MONTH = Array.from({ length: 31 }, (_, i) => {
 });
 
 export const QUICK_STATS = {
-  totalLeavesThisYear: 3,
-  remainingLeaves: 12,
-  daysAbsent: 1,
+  totalLeavesThisYear: 24,
+  remainingLeaves: 96,
+  daysAbsent: 8,
   avgWorkHours: "9:06",
 };
 
 // Quick-stats bar tile config: which QUICK_STATS key each tile reads, its icon/accent/unit.
 export const QUICK_STAT_CONFIG = [
-  { key: "totalLeavesThisYear", label: "Leaves Taken", icon: "calendar", accent: "blue", unit: "days" },
-  { key: "remainingLeaves", label: "Remaining", icon: "check", accent: "green", unit: "days" },
-  { key: "daysAbsent", label: "Days Absent", icon: "clock", accent: "amber", unit: "days" },
+  { key: "totalLeavesThisYear", label: "Leave Hours Taken", icon: "calendar", accent: "blue", unit: "hrs" },
+  { key: "remainingLeaves", label: "Remaining Hours", icon: "check", accent: "green", unit: "hrs" },
+  { key: "daysAbsent", label: "Hours Absent", icon: "clock", accent: "amber", unit: "hrs" },
   { key: "avgWorkHours", label: "Avg. Work Hrs", icon: "trending-up", accent: "violet", unit: "hrs/day" },
 ];
 

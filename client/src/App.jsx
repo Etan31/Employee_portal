@@ -67,6 +67,32 @@ const PageStub = lazy(() =>
     default: m.PageStub,
   })),
 );
+const TeamOverview = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamOverview })));
+const TeamCalendar = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamCalendar })));
+const LeaveApprovals = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.LeaveApprovals })));
+const AttendanceExceptions = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.AttendanceExceptions })));
+const TeamTasks = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamTasks })));
+const TeamReports = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamReports })));
+const HrPeopleDirectory = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrPeopleDirectory })));
+const EmployeeRecords = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeRecords })));
+const HrAttendance = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrAttendance })));
+const EmployeeLifecycle = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeLifecycle })));
+const LeavePolicies = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeavePolicies })));
+const LeaveAdjustments = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeaveAdjustments })));
+const HolidayCalendarHr = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HolidayCalendarHr })));
+const PolicyAdministration = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.PolicyAdministration })));
+const HrRequests = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrRequests })));
+const HrReports = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrReports })));
+const QueueInbox = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueInbox })));
+const MyAssignedTickets = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.MyAssignedTickets })));
+const SlaEscalations = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.SlaEscalations })));
+const KnowledgeBase = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.KnowledgeBase })));
+const QueueAnalytics = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueAnalytics })));
+const OrganizationConfig = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.OrganizationConfig })));
+const FeatureFlags = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FeatureFlags })));
+const Integrations = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.Integrations })));
+const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.SystemHealth })));
+const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
 
@@ -81,6 +107,32 @@ const PAGE_COMPONENTS = {
   "hr-policies": HRPolicies,
   helpdesk: Helpdesk,
   settings: Settings,
+  "manager/team": TeamOverview,
+  "manager/calendar": TeamCalendar,
+  "manager/leave-approvals": LeaveApprovals,
+  "manager/attendance-exceptions": AttendanceExceptions,
+  "manager/tasks": TeamTasks,
+  "manager/reports": TeamReports,
+  "hr/employees": HrPeopleDirectory,
+  "hr/employee-records": EmployeeRecords,
+  "hr/attendance": HrAttendance,
+  "hr/lifecycle": EmployeeLifecycle,
+  "hr/leave-policies": LeavePolicies,
+  "hr/leave-adjustments": LeaveAdjustments,
+  "hr/holidays": HolidayCalendarHr,
+  "hr/policies": PolicyAdministration,
+  "hr/requests": HrRequests,
+  "hr/reports": HrReports,
+  "support/queues": QueueInbox,
+  "support/my-tickets": MyAssignedTickets,
+  "support/escalations": SlaEscalations,
+  "support/knowledge-base": KnowledgeBase,
+  "support/reports": QueueAnalytics,
+  "admin/organization": OrganizationConfig,
+  "admin/feature-flags": FeatureFlags,
+  "admin/integrations": Integrations,
+  "admin/health": SystemHealth,
+  "admin/fallback-approvals": FallbackLeaveApprovals,
 };
 
 export default function App() {
@@ -114,8 +166,6 @@ function RouteContent({ item }) {
   if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<Dashboard />} />;
   else if (item.id === 'admin/roles') content = <RoleAdministration />;
   else if (item.id === 'admin/accounts') content = <StaffAdministration accounts />;
-  else if (['hr/lifecycle', 'hr/employees', 'hr/employee-records'].includes(item.id)) content = <StaffAdministration />;
-  else if (item.id === 'manager/team') content = <Employees teamOnly />;
   else if (item.id === 'admin/audit') content = <AccessAudit />;
   else {
     const PageComponent = PAGE_COMPONENTS[item.id];

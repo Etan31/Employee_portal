@@ -12,6 +12,8 @@ import {
 } from "chart.js";
 
 import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner } from "../../components/SharedUI.jsx";
+import { useClock } from "../../hooks/useClock.js";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import {
   LEAVE_TYPES,
@@ -26,7 +28,7 @@ import {
   QUICK_STATS,
   QUICK_STAT_CONFIG,
 } from "../../data/timeManagement.js";
-import { formatShortDate } from "../../utils/format.js";
+import { formatShortDate, formatTime } from "../../utils/format.js";
 import "./TimeManagement.css";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
@@ -334,7 +336,7 @@ function LeaveBalancesPanel({ onApply }) {
                 <div className="nx-tm-balance-card__info">
                   <span className="nx-tm-balance-count">{remaining}</span>
                   <span className="nx-tm-balance-label">{bal.label}</span>
-                  <span className="nx-tm-balance-sub">{bal.used} used of {bal.total}</span>
+                  <span className="nx-tm-balance-sub">{bal.used} used of {bal.total} hrs</span>
                 </div>
               </div>
               <button className="nx-tm-balance-apply" title={`Apply ${bal.label}`}
@@ -707,10 +709,193 @@ function QuickStatsBar() {
 
 // ─── Page Root ─────────────────────────────────────────────────────────────
 
+// Clock Card
+
+function ClockCard({ clock, punches, onClockIn, onClockOut }) {
+  return (
+    <section className="nx-card nx-tm-clock-card">
+      <header className="nx-tm-panel-header">
+        <div>
+          <h3 className="nx-tm-panel-title">Clock</h3>
+          <p className="nx-tm-panel-subtitle">Client-side time and local in/out state</p>
+        </div>
+        <span className={`nx-tm-badge nx-tm-badge--${clock.clockedIn ? "approved" : "pending"}`}>
+          {clock.clockedIn ? "On the clock" : "Off the clock"}
+        </span>
+      </header>
+      <div className="nx-tm-clock-row">
+        <span className="nx-tm-clock-time">{formatTime(clock.now)}</span>
+        <button
+          className={`nx-clock-btn ${clock.clockedIn ? "nx-clock-btn--out" : "nx-clock-btn--in"}`}
+          onClick={clock.clockedIn ? onClockOut : onClockIn}
+        >
+          {clock.clockedIn ? "Clock Out" : "Clock In"}
+        </button>
+      </div>
+      <div className="nx-tm-clock-fields">
+        <div className="nx-tm-clock-field">
+          <span className="nx-tm-clock-label">Clock In</span>
+          <span className="nx-tm-clock-value">{formatTime(clock.clockInTime)}</span>
+        </div>
+        <div className="nx-tm-clock-field">
+          <span className="nx-tm-clock-label">Clock Out</span>
+          <span className="nx-tm-clock-value">{formatTime(clock.clockOutTime)}</span>
+        </div>
+      </div>
+      <h4 className="nx-tm-subheading">Today's punches</h4>
+      {punches.length === 0 ? (
+        <div className="nx-empty-state">
+          <h3 className="nx-empty-state__title">No punches yet</h3>
+          <p className="nx-empty-state__description">Clock in to record your first punch.</p>
+        </div>
+      ) : (
+        <ul className="nx-tm-punch-list">
+          {punches.map((punch, index) => (
+            <li key={index} className="nx-tm-punch-row">
+              <span className={`nx-tm-badge nx-tm-badge--${punch.type === "In" ? "approved" : "rejected"}`}>
+                {punch.type}
+              </span>
+              <span className="nx-tm-punch-time">{formatTime(punch.time)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// Correction Form
+
+function CorrectionForm({ corrections, onSubmit }) {
+  const [form, setForm] = useState({ date: "", type: "Clock in", time: "", reason: "" });
+  const [error, setError] = useState("");
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (!form.date || !form.time || !form.reason) {
+      setError("Date, time, and reason are required.");
+      return;
+    }
+    onSubmit({ ...form, id: `mc${Date.now()}` });
+    setForm({ date: "", type: "Clock in", time: "", reason: "" });
+    setError("");
+  };
+
+  return (
+    <section className="nx-card nx-tm-correction-panel">
+      <header className="nx-tm-panel-header">
+        <div>
+          <h3 className="nx-tm-panel-title">Missed-Punch Correction</h3>
+          <p className="nx-tm-panel-subtitle">Request a fix for a missing or incorrect punch</p>
+        </div>
+      </header>
+      <form className="nx-tm-correction-form" onSubmit={submit}>
+        <div className="nx-tm-form-row">
+          <div className="nx-tm-form-group">
+            <label className="nx-tm-form-label">Date</label>
+            <input type="date" className="nx-tm-form-input" value={form.date}
+              onChange={(event) => setForm((prev) => ({ ...prev, date: event.target.value }))} />
+          </div>
+          <div className="nx-tm-form-group">
+            <label className="nx-tm-form-label">Punch Type</label>
+            <select className="nx-tm-form-select" value={form.type}
+              onChange={(event) => setForm((prev) => ({ ...prev, type: event.target.value }))}>
+              <option>Clock in</option>
+              <option>Clock out</option>
+            </select>
+          </div>
+        </div>
+        <div className="nx-tm-form-row">
+          <div className="nx-tm-form-group">
+            <label className="nx-tm-form-label">Time</label>
+            <input type="time" className="nx-tm-form-input" value={form.time}
+              onChange={(event) => setForm((prev) => ({ ...prev, time: event.target.value }))} />
+          </div>
+          <div className="nx-tm-form-group">
+            <label className="nx-tm-form-label">Reason</label>
+            <input type="text" className="nx-tm-form-input" value={form.reason}
+              onChange={(event) => setForm((prev) => ({ ...prev, reason: event.target.value }))} />
+          </div>
+        </div>
+        {error && <span className="nx-tm-form-error">{error}</span>}
+        <button type="submit" className="nx-tm-btn-primary">
+          <Icon name="check" size={14} />
+          Submit Correction
+        </button>
+      </form>
+      <h4 className="nx-tm-subheading">Correction requests</h4>
+      {corrections.length === 0 ? (
+        <div className="nx-empty-state">
+          <h3 className="nx-empty-state__title">No correction requests</h3>
+          <p className="nx-empty-state__description">Submitted corrections will appear here.</p>
+        </div>
+      ) : (
+        <ul className="nx-tm-correction-list">
+          {corrections.map((correction) => (
+            <li key={correction.id} className="nx-tm-correction-row">
+              <span>{correction.date}</span>
+              <span>{correction.type}</span>
+              <span>{correction.time}</span>
+              <span>{correction.reason}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// Attendance History
+
+function AttendanceHistory() {
+  return (
+    <section className="nx-card nx-tm-history-panel">
+      <header className="nx-tm-panel-header">
+        <div>
+          <h3 className="nx-tm-panel-title">Attendance History</h3>
+          <p className="nx-tm-panel-subtitle">Recent working days</p>
+        </div>
+      </header>
+      {ATTENDANCE_WEEK.length === 0 ? (
+        <div className="nx-empty-state">
+          <h3 className="nx-empty-state__title">No attendance history</h3>
+          <p className="nx-empty-state__description">Records will appear after your first clock-in.</p>
+        </div>
+      ) : (
+        <div className="nx-data-table-wrap">
+          <table className="nx-data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Logged Hours</th>
+                <th>Late (min)</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ATTENDANCE_WEEK.map((row) => (
+                <tr key={row.date}>
+                  <td>{row.label}</td>
+                  <td>{row.loggedHours} hrs</td>
+                  <td>{row.lateMinutes}</td>
+                  <td>{row.type}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function TimeManagement() {
   const { leaveRequests, addLeaveRequest } = useAppData();
+  const clock = useClock();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [defaultLeaveType, setDefaultLeaveType] = useState("");
+  const [punches, setPunches] = useState([]);
+  const [corrections, setCorrections] = useState([]);
 
   const openSidebar = (leaveType = "") => {
     setDefaultLeaveType(leaveType);
@@ -721,18 +906,36 @@ export function TimeManagement() {
     addLeaveRequest({ ...req, id: `lr${Date.now()}` });
   };
 
+  const handleClockIn = () => {
+    clock.clockIn();
+    setPunches((prev) => [...prev, { type: "In", time: new Date() }]);
+  };
+
+  const handleClockOut = () => {
+    clock.clockOut();
+    setPunches((prev) => [...prev, { type: "Out", time: new Date() }]);
+  };
+
+  const handleCorrection = (correction) => {
+    setCorrections((prev) => [correction, ...prev]);
+  };
+
   return (
     <>
+      <DemoBanner />
       <div className="nx-col-main nx-grid-9">
         <h1 className="nx-tm-page-title">Time Management</h1>
+        <ClockCard clock={clock} punches={punches} onClockIn={handleClockIn} onClockOut={handleClockOut} />
         <QuickStatsBar />
         <PendingRequestsPanel requests={leaveRequests} onNewRequest={() => openSidebar()} />
         <AttendancePanel />
+        <AttendanceHistory />
       </div>
 
       <div className="nx-col-side nx-grid-3">
         <HolidaysPanel />
         <LeaveBalancesPanel onApply={(leaveType) => openSidebar(leaveType)} />
+        <CorrectionForm corrections={corrections} onSubmit={handleCorrection} />
       </div>
 
       {sidebarOpen && (

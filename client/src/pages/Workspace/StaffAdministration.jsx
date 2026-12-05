@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { staffRpc, sendInvitation } from '../../api/staff.api.js';
+import { DemoBanner } from '../../components/SharedUI.jsx';
 import './Workspace.css';
 
 const blank = { employee_no: '', first_name: '', last_name: '', work_email: '', job_title: '', hire_date: '', department_id: '', manager_id: '' };
@@ -35,7 +36,7 @@ export function StaffAdministration({ accounts = false }) {
     setEditing(row?.id ?? null); setFields(row ? Object.fromEntries(Object.keys(blank).map(key => [key, row[key] || ''])) : blank);
     setReason(''); setTransition(null);
   }
-  return <section className="nx-workspace"><header><h1 className="nx-h1">{accounts ? 'Invitations & Accounts' : 'Employee Lifecycle'}</h1>
+  return <section className="nx-workspace"><DemoBanner /><header><h1 className="nx-h1">{accounts ? 'Invitations & Accounts' : 'Employee Lifecycle'}</h1>
     <p>{accounts ? 'Send requested invitations and manage account eligibility. Elevated roles are assigned in Roles & Permissions.' : 'Create staff records, maintain reporting relationships, then request account provisioning.'}</p></header>
     {error && <div role="alert">{error} <button className="nx-workspace__button" onClick={() => setAttempt(value => value + 1)}>Retry loading</button></div>}
     {notice && <p role="status">{notice}</p>}

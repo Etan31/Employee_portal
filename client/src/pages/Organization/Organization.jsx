@@ -3,6 +3,7 @@ import OrgChartView from "../../components/OrgChartView/OrgChartView";
 import { useAsyncData } from "../../hooks/useAsyncData.js";
 import { getOrgStats } from "../../utils/orgData.js";
 import { getDirectory } from '../../api/staff.api.js';
+import { DemoBanner } from '../../components/SharedUI.jsx';
 import { staffTree } from '../../utils/staff-tree.js';
 import "./Organization.css";
 
@@ -79,6 +80,7 @@ export default function Organization() {
 
   return (
     <div className="organization-page">
+      <DemoBanner />
       <header className="org-header">
         <div className="org-header-left">
           <div className="org-title-row">

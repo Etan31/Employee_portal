@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAsyncData } from "../../hooks/useAsyncData.js";
 import "./Settings.css";
+import { DemoBanner } from "../../components/SharedUI.jsx";
 
 const CHANNELS = [
   { key: "email", flag: "hasEmail", label: "Email" },
@@ -103,6 +104,7 @@ export function Settings() {
 
   return (
     <div className="set-page">
+      <DemoBanner />
       <header className="set-header">
         <h1 className="nx-h1">Settings</h1>
         <p className="set-sub">Manage how Nexus notifies you and displays dates and time.</p>

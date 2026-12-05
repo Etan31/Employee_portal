@@ -4,6 +4,7 @@ import { WORKSPACES } from "../../data/nav.js";
 import { DEMO_ROLES } from "../../data/demoAccess.js";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner } from "../../components/SharedUI.jsx";
 import { NexusLogo } from "../../components/NexusLogo/NexusLogo.jsx";
 import { logError } from "../../utils/logger.js";
 import "./DashboardLayout.css";
@@ -230,7 +231,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
               className="nx-sidebar__select"
               value={sessionStorage.getItem('nx:workspace') || availableWorkspaces[0]?.id || 'employee'}
               onChange={(event) => switchWorkspace(event.target.value)}
-              aria-label="Workspace"
+              aria-label="Sidebar workspace"
             >
               {availableWorkspaces.map((workspace) => (
                 <option key={workspace.id} value={workspace.id}>{workspace.label}</option>
@@ -362,6 +363,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
                       </button>
                     )}
                   </div>
+                  <DemoBanner />
                   <div className="nx-notify-panel__list">
                     {notifications.length === 0 && (
                       <p className="nx-notify-panel__empty">

@@ -3,6 +3,7 @@ import { ME, ROSTER } from "../../data/people.js";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import { formatDate, formatShortDate, isOverdue } from "../../utils/format.js";
 import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner } from "../../components/SharedUI.jsx";
 import "./TaskBox.css";
 
 // Maps task status to the shared .nx-status-pill modifier in global.css
@@ -86,9 +87,11 @@ export function TaskBox({ isDashboard }) {
   }
 
   return (
-    <section
-      className={`nx-taskbox ${isDashboard ? "nx-taskbox--dashboard" : ""}`}
-    >
+    <>
+      <DemoBanner />
+      <section
+        className={`nx-taskbox ${isDashboard ? "nx-taskbox--dashboard" : ""}`}
+      >
       {/* Left pane */}
       <aside className="nx-taskbox__list-pane">
         <header className="nx-taskbox__header">
@@ -378,6 +381,7 @@ export function TaskBox({ isDashboard }) {
         />
       )}
     </section>
+    </>
   );
 }
 
