@@ -177,3 +177,17 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+:where(button, [href], input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--nx-primary, #2563eb);
+  outline-offset: 2px;
+}
+
+:where(button, .nx-btn, .nx-workspace__button) {
+  min-height: 44px;
+}
+
+.nx-data-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}

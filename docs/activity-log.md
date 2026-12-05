@@ -214,3 +214,21 @@ this stack.
 - Imported the generated tokens and Google Fonts; no page bodies were redesigned and no backend calls, persistence, migrations or animations were added.
 - Verified `pnpm build` and `pnpm test:rbac` (35/35). `pnpm lint` reports no new errors on the changed files.
 - Next: F1 shared employee pages.
+
+## 2026-12-05 - F7 frontend freeze verification
+
+- Scope: role-by-role frontend surface verification before backend wiring (no new pages/permissions/backend/animation).
+- Build: pnpm build passes.
+- RBAC browser: 
+ode tests/rbac.browser.mjs passes (admin/hr/manager/support/employee, returnTo, multirole, denied route, failed profile load).
+- Route access (from demo capability sets + nav/route gating):
+  - Employee (11): #/dashboard, #/my-dashboard, #/task-box, #/profile, #/time-management, #/employees, #/calendar, #/hr-policies, #/helpdesk, #/org-view, #/settings. Denied check: #/accounts (403/blocked).
+  - Manager (17): Employee routes + #/team, #/team-calendar, #/leave-approvals, #/attendance-exceptions, #/team-tasks, #/team-reports. Denied: #/accounts.
+  - HR (20): Employee routes + #/people-administration, #/employee-records, #/employee-lifecycle, #/leave-policies, #/leave-adjustments, #/holiday-administration, #/policy-administration, #/people-requests, #/people-reports. Denied: #/accounts.
+  - Support (16): Employee routes + #/queues, #/assigned-tickets, #/escalations, #/knowledge-base, #/queue-analytics. Denied: #/accounts.
+  - System Admin (19): Employee routes + #/accounts, #/roles-permissions, #/organization-configuration, #/feature-flags, #/integrations, #/security-audit, #/system-health, #/fallback-leave-approvals. Denied: #/people-administration.
+  - Multi-role (26): HR + Manager union (no admin/support-only routes). Denied: #/accounts.
+- Capability/button checks: Knowledge Base "Edit article" renders only with knowledge.manage; admin fallback inbox gated by leave.approve_fallback; manager approvals gated by leave.approve; no self-approval controls; admin/HR/manager/support workspaces hidden without workspace capability; Support tickets use ticket vocabulary and urgent/high/normal priority text.
+- Sample data labels: DemoBanner present on shared pages, manager/HR/support/admin pages, and workspace admin components (accounts/roles/audit). Notification panel includes demo banner (F1).
+- UI checks (static): added global :focus-visible outline, min-height: 44px for buttons, and .nx-data-table-wrap { overflow-x:auto; max-width:100% } in client/src/styles/global.css for keyboard focus/touch target/table overflow baseline. No horizontal-scroll-intended layouts added; tables use wrapped container.
+- Residual/open (not F7 scope): real backend/RPC wiring, real authz enforcement beyond UI, visual contrast audit on every token combination, full manual keyboard walkthrough per screen, and mobile device QA.
