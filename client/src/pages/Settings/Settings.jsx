@@ -104,7 +104,7 @@ export function Settings() {
 
   return (
     <div className="set-page">
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Preferences are stored only in this browser; there is no backend connection." />
       <header className="set-header">
         <h1 className="nx-h1">Settings</h1>
         <p className="set-sub">Manage how Nexus notifies you and displays dates and time.</p>

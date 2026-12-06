@@ -363,7 +363,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
                       </button>
                     )}
                   </div>
-                  <DemoBanner />
+                  <DemoBanner mode="PLANNED" note="Notifications are seeded sample rows; read/unread is local only with no backend." />
                   <div className="nx-notify-panel__list">
                     {notifications.length === 0 && (
                       <p className="nx-notify-panel__empty">

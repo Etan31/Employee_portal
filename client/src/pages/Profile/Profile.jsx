@@ -5,7 +5,6 @@ import { staffRpc } from '../../api/staff.api.js';
 import { updateUserProfile } from '../../api/auth.api.js';
 import './Profile.css';
 import '../Workspace/Workspace.css';
-import { DemoBanner } from '../../components/SharedUI.jsx';
 
 export function Profile() {
   const { user, profile, roles, refreshProfile } = useAuth();
@@ -24,7 +23,6 @@ export function Profile() {
     finally { setBusy(false); }
   }
   return <section className="ph-page nx-workspace">
-    <DemoBanner />
     <header className="ph-hero"><div className="ph-hero-banner" /><div className="ph-hero-body">
       <div className="ph-avatar" aria-hidden="true">{`${profile?.first_name?.[0] || ''}${profile?.last_name?.[0] || ''}` || 'N'}</div>
       <div className="ph-identity"><h1 className="ph-name">{`${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || user.email}</h1>

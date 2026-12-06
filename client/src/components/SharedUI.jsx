@@ -3,14 +3,17 @@
 
 import { useState } from 'react';
 
-export function DemoBanner() {
+// Visible marker for pages that still render sample content. `mode` is the
+// page's inventory data mode (WIRE / VERIFY / PARTIAL / PLANNED); `note` says
+// exactly which content is sample and what is not persisted.
+export function DemoBanner({ mode = 'PLANNED', note = 'Sample content shown here is not saved.' }) {
   const [dismissed, setDismissed] = useState(
     () => sessionStorage.getItem('nx:demoBannerDismissed') === '1',
   );
   if (dismissed) return null;
   return (
     <div className="nx-demo-banner" role="status">
-      <span>Sample data — this view is not connected to a backend.</span>
+      <span><strong>Data mode: {mode}</strong> — sample data. {note}</span>
       <button
         type="button"
         className="nx-demo-banner__dismiss"

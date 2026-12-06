@@ -88,7 +88,7 @@ export function TaskBox({ isDashboard }) {
 
   return (
     <>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Tasks are sample and create/status changes last only for this browser session; there is no task backend." />
       <section
         className={`nx-taskbox ${isDashboard ? "nx-taskbox--dashboard" : ""}`}
       >

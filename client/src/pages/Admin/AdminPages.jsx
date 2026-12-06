@@ -42,7 +42,7 @@ export function OrganizationConfig() {
   const [selected, setSelected] = useState(null);
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PARTIAL" note="Departments are sample; Save (local) only closes the panel and does not persist." />
       <PageHeader title="Organization Configuration" subtitle="Department structure and config scope." />
       <p className="nx-small">Config scope only; separate from HR employment edits.</p>
       <DataTable columns={[{ key: "name", label: "Department" }, { key: "parent", label: "Parent" }]} rows={rows} onRowClick={setSelected} />
@@ -64,7 +64,7 @@ export function FeatureFlags() {
   const toggle = (id) => setFlags((prev) => prev.map((f) => f.id === id ? { ...f, rollout: f.rollout === "Enabled" ? "Disabled" : "Enabled" } : f));
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Flags are sample; nothing reads them and Toggle only changes local state." />
       <PageHeader title="Feature Flags" subtitle="Explicit, audited capability flags." />
       <p className="nx-small">Changes are local sample state; no real toggle writes.</p>
       <DataTable
@@ -85,7 +85,7 @@ export function Integrations() {
   const [selected, setSelected] = useState(null);
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Cards are status placeholders; there are no connections or endpoints." />
       <PageHeader title="Integrations" subtitle="Integration status and configuration placeholders." />
       <p className="nx-small">No real secrets or endpoints rendered.</p>
       <DataTable columns={[{ key: "name", label: "Integration" }, { key: "status", label: "Status" }, { key: "lastSync", label: "Last Sync" }]} rows={INTEGRATIONS} onRowClick={setSelected} />
@@ -105,7 +105,7 @@ export function Integrations() {
 export function SystemHealth() {
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Service and job statuses are sample; no live checks run." />
       <PageHeader title="System Health" subtitle="Sample service and job status. Read-only." />
       <div className="nx-filter-bar">
         {HEALTH_CARDS.map((card) => <MetricCard key={card.label} label={card.label} value={card.value} unit={card.unit} />)}
@@ -123,7 +123,7 @@ export function FallbackLeaveApprovals() {
   const decide = (id, status) => { setItems((prev) => prev.map((i) => i.id === id ? { ...i, status } : i)); setSelected(null); };
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Requests and approve/reject are sample; no decision RPC is called and fallback config is not saved." />
       <PageHeader title="Fallback Leave Approvals" subtitle="Only requests explicitly routed to fallback approval." />
       <p className="nx-small">Fallback routing inbox. No HR attendance, no company-wide leave history, no other workspace data.</p>
       {pending.length === 0 ? <EmptyState title="No routed requests" description="No leave requests are currently routed to fallback approval." /> : (

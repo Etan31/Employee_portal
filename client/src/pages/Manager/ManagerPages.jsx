@@ -46,7 +46,7 @@ export function TeamOverview() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Roster and daily status are sample; no team_attendance RPC is called." />
       <PageHeader title="Team Overview" subtitle="Direct-report roster and daily status." />
       <div className="nx-filter-bar">
         <MetricCard label="Present" value={present} unit="people" />
@@ -87,7 +87,7 @@ export function TeamCalendar() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Leave rows are sample; no team_leave_calendar RPC is called." />
       <PageHeader title="Team Calendar" subtitle="Approved leave for direct reports." />
       <FilterBar>
         <select value={employee} onChange={(e) => setEmployee(e.target.value)}>
@@ -127,7 +127,7 @@ export function LeaveApprovals() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Requests and approve/reject are sample; no decision is written and the rejection reason is discarded." />
       <PageHeader title="Leave Approvals" subtitle="Requests routed to you." actions={<span className="nx-status-pill nx-status-pill--warning">{pending.length} pending</span>} />
       {pending.length === 0 ? (
         <EmptyState title="No pending approvals" description="All caught up." />
@@ -184,8 +184,8 @@ export function AttendanceExceptions() {
 
   return (
     <div>
-      <DemoBanner />
-      <PageHeader title="Attendance Exceptions" subtitle="Team exceptions and correction requests." />
+      <DemoBanner mode="WIRE" note="Exceptions and attendance corrections are sample; approve/reject only change local status." />
+      <PageHeader title="Attendance Exceptions" subtitle="Team exceptions and attendance corrections." />
       <h3 className="nx-h3">Exceptions</h3>
       {exceptions.length === 0 ? (
         <EmptyState title="No exceptions" description="No team attendance exceptions." />
@@ -208,15 +208,15 @@ export function AttendanceExceptions() {
             <p>{selected.type}</p>
             <p>{selected.detail}</p>
             <div className="nx-filter-bar">
-              <button className="nx-btn nx-btn--primary" onClick={() => resolve(selected.id, setExceptions)}>Approve correction</button>
+              <button className="nx-btn nx-btn--primary" onClick={() => resolve(selected.id, setExceptions)}>Approve attendance correction</button>
               <button className="nx-btn nx-btn--secondary" onClick={() => resolve(selected.id, setExceptions)}>Reject</button>
             </div>
           </>
         )}
       </DetailPanel>
-      <h3 className="nx-h3">Correction requests</h3>
+      <h3 className="nx-h3">Attendance corrections</h3>
       {corrections.length === 0 ? (
-        <EmptyState title="No corrections" description="No correction requests." />
+        <EmptyState title="No attendance corrections" description="No attendance corrections are pending." />
       ) : (
         <DataTable
           columns={[
@@ -246,7 +246,7 @@ export function TeamTasks() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Tasks are sample and reassignment is local only; there is no task backend." />
       <PageHeader title="Team Tasks" subtitle="Tasks scoped to your team." />
       <FilterBar>
         <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
@@ -289,7 +289,7 @@ export function TeamReports() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PARTIAL" note="Figures are sample or derived from sample rows; the Export control does nothing." />
       <PageHeader title="Team Reports" subtitle="Attendance, leave, and task metrics." actions={<button className="nx-btn nx-btn--secondary">Export</button>} />
       <FilterBar>
         <select value={range} onChange={(e) => setRange(e.target.value)}>

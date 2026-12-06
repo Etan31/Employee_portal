@@ -32,7 +32,7 @@ export function QueueInbox() {
   const filtered = useMemo(() => QUEUE_TICKETS.filter((t) => t.subject.toLowerCase().includes(query.toLowerCase()) || t.id.toLowerCase().includes(query.toLowerCase())), [query]);
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Tickets and SLA figures are sample; Assign to me does nothing." />
       <PageHeader title="Queue Inbox" subtitle="Tickets in your assigned queues." />
       <div className="nx-filter-bar">
         <MetricCard label="Open Tickets" value={QUEUE_TICKETS.filter((t) => t.status !== "Resolved").length} unit="tickets" />
@@ -76,7 +76,7 @@ export function MyAssignedTickets() {
   const [selected, setSelected] = useState(null);
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Tickets and status are sample; Update Status and the note field do not save." />
       <PageHeader title="My Assigned Tickets" subtitle="Tickets assigned to you." />
       {MY_TICKETS.length === 0 ? (
         <EmptyState title="No assigned tickets" description="You have no tickets assigned." />
@@ -114,7 +114,7 @@ export function MyAssignedTickets() {
 export function SlaEscalations() {
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="SLA rows are sample; there is no SLA computation and no actions." />
       <PageHeader title="SLAs & Escalations" subtitle="Tickets at risk or breached." />
       <div className="nx-filter-bar">
         <MetricCard label="At Risk" value={ESCALATIONS.filter((t) => t.sla.includes("Breaching")).length} unit="tickets" />
@@ -146,7 +146,7 @@ export function KnowledgeBase() {
   const filtered = useMemo(() => ARTICLES.filter((a) => a.title.toLowerCase().includes(query.toLowerCase())), [query]);
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Articles are sample; Edit article does nothing and there is no editor." />
       <PageHeader title="Knowledge Base" subtitle="Approved articles for support queues." />
       <FilterBar>
         <input placeholder="Search articles" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -172,7 +172,7 @@ export function KnowledgeBase() {
 export function QueueAnalytics() {
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Metrics and charts are hardcoded sample figures." />
       <PageHeader title="Queue Analytics" subtitle="Queue performance metrics." />
       <div className="nx-filter-bar">
         <MetricCard label="Open Tickets" value={8} unit="tickets" />
