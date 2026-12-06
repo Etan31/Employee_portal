@@ -232,3 +232,12 @@ ode tests/rbac.browser.mjs passes (admin/hr/manager/support/employee, returnTo, 
 - Sample data labels: DemoBanner present on shared pages, manager/HR/support/admin pages, and workspace admin components (accounts/roles/audit). Notification panel includes demo banner (F1).
 - UI checks (static): added global :focus-visible outline, min-height: 44px for buttons, and .nx-data-table-wrap { overflow-x:auto; max-width:100% } in client/src/styles/global.css for keyboard focus/touch target/table overflow baseline. No horizontal-scroll-intended layouts added; tables use wrapped container.
 - Residual/open (not F7 scope): real backend/RPC wiring, real authz enforcement beyond UI, visual contrast audit on every token combination, full manual keyboard walkthrough per screen, and mobile device QA.
+
+## 2026-12-06 - P0 baseline control inventory and terminology lock
+
+- Added `docs/ui-control-inventory.md`: 200 route-level control rows covering all 40 nav routes (11 shared + 29 workspace modules), global shell controls, and the two non-nav auth routes. One data mode (WIRE/VERIFY/PARTIAL/PLANNED) per control, with backing source, permission, and notes.
+- Locked canonical terms: Leave request, Attendance correction, Task, Ticket, Policy. Removed "time off" strings from Time Management and the Helpdesk FAQ; aligned correction labels to "Attendance correction".
+- Removed `DemoBanner` from the real-backed pages: Profile, Employees, Org View, Accounts, Roles & Permissions, Security Audit. No page now claims to be "not connected to a backend".
+- `DemoBanner` now takes `mode` and a page-specific `note`; every remaining sample page (and the notification panel, and `PageStub`) renders a short "Data mode" note naming what is sample and what is not saved.
+- No routes, permissions, data wiring, schema, or styling changed. Build: `pnpm build` passes.
+- Next: P1 shared API layer and async action primitives.
