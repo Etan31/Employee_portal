@@ -123,7 +123,7 @@ If a REST endpoint is later needed, document why RPC-first was insufficient befo
 | Path | Rule |
 |---|---|
 | `supabase/migrations/v1/**`, `v2/**`, `supabase/rls-setup.sql`, `supabase/bootstrap.sql` | Do not apply to an existing project. Keep as history until a cleanup prompt explicitly archives them. |
-| `docs/Nexus_Employee_Portal_Blueprint.pdf`, `docs/mermaid-diagram.png`, `ds-bundle/**`, `.design-sync/**` | Design/planning artifacts; not runtime code. |
+| `ds-bundle/**`, `.design-sync/**` | Design/planning artifacts; not runtime code. |
 | `client/dist/**` | Build output; ignore in source work. |
 | `tests/*.png` | Browser test screenshots; gitignored artifacts. |
 | Root `package.json` and `server/package.json` | Both are currently used: root runs tests/build and server deploy uses `server/`. Do not consolidate yet. |

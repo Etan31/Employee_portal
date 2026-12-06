@@ -1,5 +1,8 @@
 # Identity foundation implementation
 
+> **Historical record (15 October 2026).** This is the original Phase 1 assessment.
+> Current identity status and deployment steps live in [identity-foundation.md](./identity-foundation.md).
+
 Step 1 means Phase 1 of the roadmap, supported by the decisions in Section 1.
 Section 2 defines personas, not the attendance milestone (Phase 2).
 
