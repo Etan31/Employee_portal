@@ -10,11 +10,21 @@
 
 1. Run **Phase 0** first. It creates the shared API, status, and state primitives every page prompt depends on.
 2. Then run **Shared pages → Manager → HR → Support → Admin → Final QA**.
-3. Use **one prompt per agent session**. Do not combine two page prompts that edit the same shared file.
-4. After every prompt: run `pnpm build`, run the relevant checks, and append a short entry to `docs/activity-log.md`.
+3. Use **one prompt card per agent session** as the default. Do not combine two page prompts that edit the same shared file.
+4. After every prompt: run `pnpm build`, run the relevant checks, append a short entry to `docs/activity-log.md`, and commit the result.
 5. If a page has no backend, the prompt is marked **PLANNED**. Do not invent local persistence or new database schema in that prompt. Make the UI honest and remove dead controls.
 6. If an RPC named in a prompt does not exist in the target database, stop and report the gap. Do not silently fall back to mock data.
 7. Keep the existing Nexus layout, tokens, typography, and class conventions. This is a completion pass, not a redesign.
+
+### Session policy (read this before starting)
+
+- **Default:** one card per session. Start a fresh session only after the card's **Done when** is satisfied and the work is committed.
+- **Do not start a new session mid-card.** If the build fails, an RPC errors, or the agent gets stuck, keep working in the same session until the card is complete.
+- **Phase 0 is strictly sequential:** P0 → P1 → P2 → P3. Do not start page cards until all four are committed.
+- **Large cards may be split into sub-sessions by scope bullet** (for example S03: clock/attendance, then balances/catalog, then leave requests). The card is not done until every sub-part passes its Done-when checks.
+- **Never run two sessions/agents in parallel on the same working tree.** Use separate git worktrees or branches if you need parallelism.
+- **New sessions do not lose code.** They only lose chat context; the repository, `docs/ui-control-inventory.md`, and `docs/activity-log.md` are the memory.
+- **Commit after each card.** Suggested branch per phase: `ui/foundation`, `ui/shared`, `ui/manager`, `ui/hr`, `ui/support`, `ui/admin`, `ui/final`.
 
 ### Data modes used in every prompt
 
