@@ -5,12 +5,13 @@ import { staffRpc } from '../../api/staff.api.js';
 import './Workspace.css';
 
 export function AcceptInvitation() {
-  const { user, loading, refreshProfile, signOut } = useAuth();
+  const { user, loading, refreshProfile, signOut, demoRole } = useAuth();
   const [password, setPassword] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function accept(event) {
+    if (demoRole) return;
     event.preventDefault(); setBusy(true); setError('');
     try {
       const { error: passwordError } = await supabase.auth.updateUser({ password });
@@ -20,6 +21,8 @@ export function AcceptInvitation() {
     } catch (err) { setError(err.message || 'Onboarding failed. Ask your administrator to check the invitation.'); }
     finally { setBusy(false); }
   }
+  if (demoRole) return <main className="nx-workspace nx-onboarding"><h1 className="nx-h1">Account setup is unavailable in demo</h1>
+    <p>Demo uses fictional personas. It cannot accept invitations or change passwords.</p><a href="#/dashboard">Return to demo workspace</a></main>;
   return <main className="nx-workspace nx-onboarding"><h1 className="nx-h1">Complete your account setup</h1>
     {loading ? <p role="status">Checking your session…</p> : !user ? <p>Open the invitation link in your work email to verify your identity. If it expired, ask your administrator for a new invitation. <a href="#/login">Back to sign in</a></p> : <>
       <p>Signed in as {user.email}. Set your password and confirm that this is your assigned work account.</p>

@@ -1,24 +1,34 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '../lib/supabaseClient.js';
+import { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { supabase, pauseLiveAuth, resumeLiveAuth } from '../lib/supabaseClient.js';
 import { loginUser, logoutUser, getAccessContext } from '../api/auth.api.js';
 import { logError } from '../utils/logger.js';
 import { resolveAccessContext } from '../../../shared/authorization.js';
 import { DEMO_ROLES, createDemoAccess } from '../data/demoAccess.js';
+import { activeDemoRole, selectDemoRole, DEMO_ENABLED } from '../data/demoMode.js';
+import { readDemoSession, resetDemoSession } from '../data/demoSession.js';
 
 const AuthContext = createContext(null);
 const emptyAccess = { profile: null, roles: [], permissions: [] };
 
 export const AuthProvider = ({ children }) => {
-  const [demoRole, setDemoRoleState] = useState(() => {
-    if (!import.meta.env.DEV) return null;
-    const key = sessionStorage.getItem('nx:demoRole');
-    return key && DEMO_ROLES[key] ? key : null;
-  });
+  const [demoRole, setDemoRoleState] = useState(activeDemoRole);
+  const [demoRevision, setDemoRevision] = useState(0);
+  const [demoResetRevision, setDemoResetRevision] = useState(0);
+  const [demoActionError, setDemoActionError] = useState('');
+  const [demoNotice, setDemoNotice] = useState('');
+  const demoState = useMemo(() => {
+    if (!demoRole) return null;
+    try { return { ...createDemoAccess(demoRole), loading: false, accessError: null }; }
+    catch (error) { return { user: null, ...emptyAccess, loading: false, demoError: error.message }; }
+  // The revision refreshes persisted profile changes and resets.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoRole, demoRevision]);
   const [state, setState] = useState({ user: null, ...emptyAccess, loading: true, accessError: null });
   const generation = useRef(0);
   const currentId = useRef(null);
 
   const resolveSession = useCallback(async (session, background = false) => {
+    if (activeDemoRole()) return;
     const revision = ++generation.current;
     const user = session?.user ?? null;
     const sameUser = currentId.current === user?.id;
@@ -45,38 +55,31 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (demoRole && import.meta.env.DEV) {
-      const access = createDemoAccess(demoRole);
-      if (access) {
-        const timer = window.setTimeout(() => {
-          setState({ user: access.user, ...access, loading: false, accessError: null });
-        }, 0);
-        return () => window.clearTimeout(timer);
-      }
-      return () => {};
-    }
+    if (demoRole) return;
+    resumeLiveAuth();
     let disposed = false;
     let eventReceived = false;
     // Do not await Supabase calls inside its auth event callback (auth lock).
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       eventReceived = true;
       const eventRevision = ++generation.current;
-      if (!disposed && currentId.current !== session?.user?.id) {
+      if (!disposed && !activeDemoRole() && currentId.current !== session?.user?.id) {
         setState({ user: session?.user ?? null, ...emptyAccess, loading: Boolean(session?.user), accessError: null });
       }
       // Leave the Supabase auth lock before requesting the access RPC.
       window.setTimeout(() => {
-        if (!disposed && eventRevision === generation.current) void resolveSession(session, true);
+        if (!disposed && !activeDemoRole() && eventRevision === generation.current) void resolveSession(session, true);
       }, 0);
     });
     supabase.auth.getSession().then(({ data, error }) => {
-      if (disposed || eventReceived) return;
+      if (disposed || eventReceived || activeDemoRole()) return;
       if (error) setState({ user: null, ...emptyAccess, loading: false, accessError: 503 });
       else void resolveSession(data.session);
     }).catch(() => {
-      if (!disposed && !eventReceived) setState({ user: null, ...emptyAccess, loading: false, accessError: 503 });
+      if (!disposed && !eventReceived && !activeDemoRole()) setState({ user: null, ...emptyAccess, loading: false, accessError: 503 });
     });
     const refresh = async () => {
+      if (activeDemoRole()) return;
       const revision = generation.current;
       try {
         const { data, error } = await supabase.auth.getSession();
@@ -101,6 +104,7 @@ export const AuthProvider = ({ children }) => {
   }, [resolveSession, demoRole]);
 
   const refreshProfile = useCallback(async () => {
+    if (activeDemoRole()) { setDemoRevision(value => value + 1); return; }
     const revision = generation.current;
     try {
       const { data, error } = await supabase.auth.getSession();
@@ -118,21 +122,44 @@ export const AuthProvider = ({ children }) => {
     await resolveSession(null);
   }, [resolveSession]);
   const setDemoRole = useCallback((key) => {
-    if (!import.meta.env.DEV) return;
-    if (key && DEMO_ROLES[key]) {
-      sessionStorage.setItem('nx:demoRole', key);
-      setDemoRoleState(key);
-    } else {
-      sessionStorage.removeItem('nx:demoRole');
-      setDemoRoleState(null);
+    if (!DEMO_ENABLED) return;
+    if (key && !Object.hasOwn(DEMO_ROLES, key)) return;
+    try {
+      if (key) {
+        readDemoSession();
+      }
+      selectDemoRole(key);
+      if (key) pauseLiveAuth();
+      generation.current++;
+      for (const storageKey of ['nx:returnTo', 'nx:lastValidRoute', 'nx:workspace', 'nx:identity']) sessionStorage.removeItem(storageKey);
+      setState({ user: null, ...emptyAccess, loading: true, accessError: null });
+      setDemoActionError('');
+      setDemoNotice('');
+      setDemoRoleState(key || null);
+      window.location.hash = key ? '#/dashboard' : '#/login';
+    } catch (error) {
+      setDemoActionError(error.message || 'Demo mode could not be changed. Enable tab storage and retry.');
     }
   }, []);
+  const resetDemo = useCallback(() => {
+    if (!DEMO_ENABLED) return;
+    try {
+      resetDemoSession();
+      setDemoRevision(value => value + 1);
+      setDemoResetRevision(value => value + 1);
+      setDemoActionError('');
+      setDemoNotice('Demo reset. All fictional records were restored for this tab.');
+      for (const key of ['nx:demoBannerDismissed', 'nx:workspace', 'nx:lastValidRoute', 'nx:returnTo']) sessionStorage.removeItem(key);
+    } catch (error) { setDemoActionError(error.message); }
+  }, []);
+  const demoSignOut = useCallback(async () => { setDemoRole(null); }, [setDemoRole]);
 
-  const role = state.roles?.map((item) => item.name).join(', ') || 'No assigned role';
+  const resolvedState = demoState || state;
+  const role = resolvedState.roles?.map((item) => item.name).join(', ') || 'No assigned role';
 
-  return <AuthContext.Provider value={{ ...state, role, signIn, signOut, refreshProfile,
-    isAdmin: state.permissions.includes('role.assign'), isManager: state.permissions.includes('manager.workspace'),
-    demoRole, setDemoRole,
+  return <AuthContext.Provider value={{ ...resolvedState, role, signIn, signOut: demoRole ? demoSignOut : signOut, refreshProfile,
+    isAdmin: resolvedState.permissions.includes('role.assign'), isManager: resolvedState.permissions.includes('manager.workspace'),
+    demoRole, setDemoRole, resetDemo, demoResetRevision, demoNotice, demoError: demoActionError || demoState?.demoError,
   }}>{children}</AuthContext.Provider>;
 };
 

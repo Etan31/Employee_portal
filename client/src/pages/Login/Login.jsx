@@ -1,9 +1,12 @@
 import { useState } from "react";
 import "./Login.css";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
+import { DEMO_ROLES } from '../../data/demoAccess.js';
+import { DEMO_ENABLED } from '../../data/demoMode.js';
 
 export function Login() {
-  const { loading, signIn } = useAuth();
+  const { loading, signIn, setDemoRole } = useAuth();
+  const [demoPersona, setDemoPersona] = useState('employee');
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -133,6 +136,14 @@ export function Login() {
 
 
           </form>
+          {DEMO_ENABLED && <section className="nx-demo-entry" aria-label="Development demo">
+            <p>Development demo · Fictional records only</p>
+            <label htmlFor="login-demo-persona">Demo persona</label>
+            <select id="login-demo-persona" className="form-input" value={demoPersona} onChange={event => setDemoPersona(event.target.value)}>
+              {Object.entries(DEMO_ROLES).map(([key, entry]) => <option key={key} value={key}>{entry.label}</option>)}
+            </select>
+            <button type="button" className="login-button" onClick={() => setDemoRole(demoPersona)}>Open isolated demo</button>
+          </section>}
 
           <p className="login-footer-text">
             &copy; {new Date().getFullYear()} Nexus. All rights reserved.

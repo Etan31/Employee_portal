@@ -7,7 +7,7 @@ import './Profile.css';
 import '../Workspace/Workspace.css';
 
 export function Profile() {
-  const { user, profile, roles, refreshProfile } = useAuth();
+  const { user, profile, roles, refreshProfile, demoRole } = useAuth();
   const { data: staff, loading, error } = useAsyncData(() => staffRpc('my_staff_record'));
   const [editing, setEditing] = useState(false);
   const [first, setFirst] = useState(profile?.first_name || '');
@@ -18,8 +18,8 @@ export function Profile() {
     event.preventDefault(); setBusy(true); setMessage('');
     try {
       await updateUserProfile(user.id, { first_name: first.trim(), last_name: last.trim() });
-      await refreshProfile(); setEditing(false); setMessage('Display name updated. Employment records are maintained by HR.');
-    } catch { setMessage('Your profile could not be saved. Please retry.'); }
+      await refreshProfile(); setEditing(false); setMessage(demoRole ? 'Demo display name saved in this tab session.' : 'Display name updated. Employment records are maintained by HR.');
+    } catch (error) { setMessage(demoRole ? error.message : 'Your profile could not be saved. Please retry.'); }
     finally { setBusy(false); }
   }
   return <section className="ph-page nx-workspace">

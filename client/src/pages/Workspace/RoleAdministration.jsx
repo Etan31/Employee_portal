@@ -5,7 +5,7 @@ import { staffRpc } from '../../api/staff.api.js';
 import './Workspace.css';
 
 export function RoleAdministration({ readOnly = false }) {
-  const { permissions, refreshProfile } = useAuth();
+  const { permissions, refreshProfile, demoRole } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState('');
@@ -14,7 +14,7 @@ export function RoleAdministration({ readOnly = false }) {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const editable = !readOnly && permissions.includes('role.assign');
+  const editable = !demoRole && !readOnly && permissions.includes('role.assign');
   useEffect(() => {
     let active = true;
     getRoleAdministration().then(value => { if (active) { setData(value); setError(''); } })
@@ -39,6 +39,7 @@ export function RoleAdministration({ readOnly = false }) {
   return <section className="nx-workspace">
     <header><a href="#/dashboard">System Administration</a><h1 className="nx-h1">{readOnly ? 'Accounts' : 'Roles & Permissions'}</h1>
       <p>{readOnly ? 'Account status and assigned roles.' : 'Assign one or more roles. Each change requires a reason and is recorded in the security audit.'}</p></header>
+    {demoRole && <p>Fictional role preview. Use the demo persona selector to preview capabilities; role assignment is unavailable in this foundation.</p>}
     {error && <div role="alert"><p>{error}</p><button className="nx-workspace__button" onClick={() => setAttempt(value => value + 1)}>Retry</button></div>}
     {notice && <p role="status">{notice}</p>}
     {!data && !error && <p role="status">Loading account access…</p>}

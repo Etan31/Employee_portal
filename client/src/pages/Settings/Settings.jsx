@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useAsyncData } from "../../hooks/useAsyncData.js";
 import "./Settings.css";
 import { DemoBanner } from "../../components/SharedUI.jsx";
+import { useAuth } from '../../hooks/auth.hooks.jsx';
+import { readDemoSession, updateDemoSession } from '../../data/demoSession.js';
 
 const CHANNELS = [
   { key: "email", flag: "hasEmail", label: "Email" },
@@ -10,8 +12,9 @@ const CHANNELS = [
   { key: "bell", flag: "hasBell", label: "Bell" },
 ];
 
-function loadJson(key, fallback) {
+function loadJson(key, fallback, demoEmployeeId) {
   try {
+    if (demoEmployeeId) return { ...fallback, ...readDemoSession().preferences?.[demoEmployeeId]?.[key] };
     const raw = localStorage.getItem(key);
     return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
   } catch {
@@ -33,6 +36,8 @@ function defaultNotificationPrefs(events) {
 }
 
 export function Settings() {
+  const { demoRole, user } = useAuth();
+  const demoEmployeeId = demoRole ? user.employee_id : null;
   const { data, loading, error } = useAsyncData(() => import("../../data/settings.js"));
   const [tab, setTab] = useState("notifications");
   // Local edits layer on top of the localStorage-hydrated defaults below, so no
@@ -40,14 +45,15 @@ export function Settings() {
   const [notifOverride, setNotifOverride] = useState(null);
   const [datetimeOverride, setDatetimeOverride] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const defaultNotifPrefs = useMemo(
-    () => (data ? loadJson(data.SETTINGS_STORAGE_KEYS.notifications, defaultNotificationPrefs(data.NOTIFICATION_EVENTS)) : null),
-    [data],
+    () => (data ? loadJson(data.SETTINGS_STORAGE_KEYS.notifications, defaultNotificationPrefs(data.NOTIFICATION_EVENTS), demoEmployeeId) : null),
+    [data, demoEmployeeId],
   );
   const defaultDatetimePrefs = useMemo(
-    () => (data ? loadJson(data.SETTINGS_STORAGE_KEYS.datetime, data.DEFAULT_DATETIME_PREFS) : null),
-    [data],
+    () => (data ? loadJson(data.SETTINGS_STORAGE_KEYS.datetime, data.DEFAULT_DATETIME_PREFS, demoEmployeeId) : null),
+    [data, demoEmployeeId],
   );
   const notifPrefs = notifOverride ?? defaultNotifPrefs;
   const datetimePrefs = datetimeOverride ?? defaultDatetimePrefs;
@@ -85,21 +91,28 @@ export function Settings() {
     );
   }
 
+  const persist = (key, next) => {
+    try {
+      if (demoEmployeeId) updateDemoSession(previous => ({ ...previous, preferences: { ...previous.preferences,
+        [demoEmployeeId]: { ...previous.preferences?.[demoEmployeeId], [key]: next },
+      } }));
+      else localStorage.setItem(key, JSON.stringify(next));
+      setSaved(true); setSaveError('');
+    } catch (failure) { setSaved(false); setSaveError(failure.message || 'Preferences could not be saved. Please retry.'); }
+  };
   const toggleChannel = (eventId, channelKey) => {
     const next = {
       ...notifPrefs,
       [eventId]: { ...notifPrefs[eventId], [channelKey]: !notifPrefs[eventId][channelKey] },
     };
     setNotifOverride(next);
-    localStorage.setItem(data.SETTINGS_STORAGE_KEYS.notifications, JSON.stringify(next));
-    setSaved(true);
+    persist(data.SETTINGS_STORAGE_KEYS.notifications, next);
   };
 
   const updateDatetime = (field, value) => {
     const next = { ...datetimePrefs, [field]: Number(value) };
     setDatetimeOverride(next);
-    localStorage.setItem(data.SETTINGS_STORAGE_KEYS.datetime, JSON.stringify(next));
-    setSaved(true);
+    persist(data.SETTINGS_STORAGE_KEYS.datetime, next);
   };
 
   return (
@@ -109,6 +122,7 @@ export function Settings() {
         <h1 className="nx-h1">Settings</h1>
         <p className="set-sub">Manage how Nexus notifies you and displays dates and time.</p>
       </header>
+      {saveError && <p role="alert">{saveError}</p>}
 
       <div className="set-tabs" role="tablist" aria-label="Settings sections">
         <button
@@ -128,7 +142,7 @@ export function Settings() {
           Preferences
         </button>
         <span className={`set-saved ${saved ? "set-saved--visible" : ""}`} role="status">
-          Saved
+          {demoRole ? 'Saved in this tab' : 'Saved'}
         </span>
       </div>
 

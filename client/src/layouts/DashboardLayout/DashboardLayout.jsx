@@ -2,6 +2,9 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
 import { WORKSPACES } from "../../data/nav.js";
 import { DEMO_ROLES } from "../../data/demoAccess.js";
+import { demoDirectory } from '../../data/demoSession.js';
+import { DEMO_PERSONAS } from '../../data/demoPersonas.js';
+import { DEMO_ENABLED } from '../../data/demoMode.js';
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import { Icon } from "../../components/Icon/Icon.jsx";
 import { DemoBanner } from "../../components/SharedUI.jsx";
@@ -34,11 +37,16 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [people, setPeople] = useState(null);
-  const { profile, user, signOut, permissions, demoRole, setDemoRole } = useAuth();
+  const { profile, user, signOut, permissions, demoRole, setDemoRole, resetDemo, demoNotice } = useAuth();
+  const [resetPending, setResetPending] = useState(false);
+  const resetButtonRef = useRef(null);
+  useEffect(() => {
+    if (demoNotice) resetButtonRef.current?.focus();
+  }, [demoNotice]);
   const availableWorkspaces = WORKSPACES.filter((workspace) => permissions.includes(workspace.permission));
   const canViewEmployeeDashboard = permissions.includes('dashboard.read');
-  const demoRoleOptions = import.meta.env.DEV
-    ? Object.entries(DEMO_ROLES).map(([key, value]) => ({ key, label: value.label }))
+  const demoRoleOptions = DEMO_ENABLED
+    ? Object.entries(DEMO_ROLES).map(([key, value]) => ({ key, label: `${value.label} · ${DEMO_PERSONAS[key].first} ${DEMO_PERSONAS[key].last}` }))
     : [];
   const {
     notifications,
@@ -102,6 +110,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
 
   // Lazy-load the employee list the first time the user searches.
   const ensurePeople = () => {
+    if (demoRole) return;
     if (people || !permissions.includes('directory.read')) return;
     import('../../api/staff.api.js').then(api => api.getDirectory())
       .then(setPeople)
@@ -120,7 +129,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
     const nav = sidebarItems.filter((item) =>
       item.label.toLowerCase().includes(q),
     );
-    const matchedPeople = (permissions.includes('directory.read') ? people || [] : [])
+    const matchedPeople = (permissions.includes('directory.read') ? (demoRole ? demoDirectory(demoRole) : people || []) : [])
       .filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
@@ -128,7 +137,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
       )
       .slice(0, 5);
     return { nav: nav.slice(0, 4), people: matchedPeople };
-  }, [query, sidebarItems, people, permissions]);
+  }, [query, sidebarItems, people, permissions, demoRole]);
 
   const hasResults = results.nav.length > 0 || results.people.length > 0;
 
@@ -484,6 +493,15 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
 
         {/* Page Content */}
         <main className="nx-content">
+          {demoRole && <section className="nx-demo-session" aria-label="Isolated demo session">
+            <div><strong>Demo mode · Fictional records</strong><p>{profile.first_name} {profile.last_name} · {user.employee_id}. Changes stay in this tab session. Access is a workflow simulation.</p></div>
+            <div className="nx-demo-session__actions">
+              {resetPending ? <><span>Restore all demo seeds?</span><button type="button" onClick={resetDemo}>Confirm demo reset</button><button type="button" onClick={() => setResetPending(false)}>Cancel reset</button></>
+                : <button type="button" ref={resetButtonRef} onClick={() => setResetPending(true)}>Reset demo</button>}
+              <button type="button" onClick={() => setDemoRole(null)}>Exit demo</button>
+            </div>
+            {demoNotice && <p role="status">{demoNotice}</p>}
+          </section>}
           <div className="nx-dashboard-grid">{children}</div>
         </main>
       </div>
