@@ -1,5 +1,9 @@
 # Frontend UI Audit — Employee Portal
 
+> **Historical audit — superseded for frontend behavior on 2026-12-07.** Use [UI Control Inventory (F01)](./ui-control-inventory.md) for the source-verified baseline and [frontend-first completion cards](./frontend-first-ui-completion-prompts.md) for the approved demo requirements. The findings below are retained as historical guidance, not current implementation or database-readiness evidence.
+>
+> Corrections: Profile, Employees and Org View do not render DemoBanner. Sample pages pass WIRE/PARTIAL/PLANNED, not a uniform DEMO label. Accounts mounts StaffAdministration with `accounts`, making its HR editor branch unreachable; no route currently mounts that editor. Profile writes directly through the Supabase profiles adapter. Dashboard does consume shared pending leave counts. Calendar event detail, policy detail/accordion, task status editing, Support status dropdown and Org zoom/pan are absent. Unknown routes render NotFound; no current registered route reaches PageStub. F01 did not verify deployed services or complete cross-role flows.
+
 **Date:** 2026-12-06
 **Scope:** every route, page, modal, mock dataset, context/store, helper, API call, and SQL migration in the repository.
 **Mode:** read-only audit. No application files were changed.
