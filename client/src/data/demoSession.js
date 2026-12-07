@@ -1,7 +1,22 @@
 import { DEMO_PERSONAS, seedDemoSession } from './demoPersonas.js';
+import { validateDemoEntities } from './demoContracts.js';
+import { demoWorkFields } from './demoSelectors.js';
+import { upgradeDemoSession } from './demoMigration.js';
 
 export const DEMO_SESSION_KEY = 'nx:demoSession:v1';
 export const DEMO_ROLE_KEY = 'nx:demoRole';
+const listeners = new Set();
+let revision = 0;
+export const demoSessionRevision = () => revision;
+export const demoSessionSnapshot = () => JSON.stringify(readDemoSession());
+export function subscribeDemoSession(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+function publish() {
+  revision++;
+  listeners.forEach(listener => listener());
+}
 
 function storage() {
   return globalThis.sessionStorage;
@@ -16,18 +31,23 @@ function validate(value) {
       Object.values(DEMO_PERSONAS).some(person => !value.profiles[person.employeeId])) {
     throw new Error('Demo session is invalid. Reset demo to restore fictional records.');
   }
-  return value;
+  return validateDemoEntities(value);
 }
 
 export function readDemoSession() {
   try {
     const raw = storage().getItem(DEMO_SESSION_KEY);
-    if (raw) return validate(JSON.parse(raw));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const next = validate(upgradeDemoSession(parsed));
+      if (parsed.contracts_version === undefined) storage().setItem(DEMO_SESSION_KEY, JSON.stringify(next));
+      return next;
+    }
     const seed = seedDemoSession();
     storage().setItem(DEMO_SESSION_KEY, JSON.stringify(seed));
     return seed;
-  } catch {
-    throw new Error('Demo session could not be read. Enable tab storage or reset demo to restore fictional records.');
+  } catch (error) {
+    throw new Error(`Demo session could not be read. ${error.message} Enable tab storage or reset demo to restore fictional records.`, { cause: error });
   }
 }
 
@@ -35,26 +55,22 @@ export function updateDemoSession(change) {
   const next = validate(change(readDemoSession()));
   try { storage().setItem(DEMO_SESSION_KEY, JSON.stringify(next)); }
   catch { throw new Error('Demo change could not be saved in this tab. Your input is still available; enable tab storage and retry.'); }
+  publish();
   return next;
 }
 
 export function resetDemoSession() {
   try { storage().setItem(DEMO_SESSION_KEY, JSON.stringify(seedDemoSession())); }
   catch { throw new Error('Demo could not be reset. Enable tab storage and retry.'); }
+  publish();
 }
 
 export function demoDirectory(key, teamOnly = false) {
-  const { employees } = readDemoSession();
+  const state = readDemoSession();
+  const { employees } = state;
   const ownId = DEMO_PERSONAS[key]?.employeeId;
   if (!ownId) throw new Error('Choose a valid demo persona.');
-  return employees.filter(row => !teamOnly || row.manager_id === ownId).map(row => ({
-    id: row.id, key: row.id, first_name: row.first_name, last_name: row.last_name,
-    name: `${row.first_name} ${row.last_name}`, job_title: row.job_title, position: row.job_title,
-    department: row.department, unit: row.department, work_email: row.work_email, email: row.work_email,
-    manager_id: row.manager_id,
-    manager_name: employees.filter(manager => manager.id === row.manager_id).map(manager => `${manager.first_name} ${manager.last_name}`).join(''),
-    hasReports: employees.some(other => other.manager_id === row.id),
-  }));
+  return employees.filter(row => !teamOnly || row.manager_id === ownId).map(row => demoWorkFields(state, row));
 }
 
 export function updateDemoProfile(key, userId, updates) {

@@ -1,7 +1,8 @@
-import { createContext, useContext, useCallback, useEffect, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { logError } from "../utils/logger.js";
 import { useAuth } from './auth.hooks.jsx';
-import { readDemoSession, updateDemoSession } from '../data/demoSession.js';
+import { demoSessionSnapshot, subscribeDemoSession, dispatchDemoOperation, executeDemoOperation, readDemoEntities } from '../data/demoStore.js';
+import { legacyDemoAppData, legacyDemoTaskCommand, legacyDemoLeaveCommand } from '../data/demoPageAdapters.js';
 
 /**
  * App-wide mutable data shared across pages: notifications (bell + settings),
@@ -11,30 +12,33 @@ import { readDemoSession, updateDemoSession } from '../data/demoSession.js';
 const AppDataContext = createContext(null);
 
 export const AppDataProvider = ({ children }) => {
-  const { demoRole, user } = useAuth();
-  return demoRole ? <DemoAppDataProvider employeeId={user.employee_id}>{children}</DemoAppDataProvider>
+  const { demoRole } = useAuth();
+  return demoRole ? <DemoAppDataProvider persona={demoRole}>{children}</DemoAppDataProvider>
     : <LiveAppDataProvider>{children}</LiveAppDataProvider>;
 };
 
-function DemoAppDataProvider({ children, employeeId }) {
-  const [records, setRecords] = useState(() => readDemoSession().appData[employeeId] || { notifications: [], tasks: [], leaveRequests: [] });
+function DemoAppDataProvider({ children, persona }) {
+  const snapshot = useSyncExternalStore(subscribeDemoSession, demoSessionSnapshot, demoSessionSnapshot);
+  const session = JSON.parse(snapshot);
+  const records = legacyDemoAppData(session, persona);
   const [error, setError] = useState('');
-  const change = (field, update) => {
+  const change = (command, report = true) => {
     try {
-      const next = updateDemoSession(previous => {
-        const current = previous.appData[employeeId] || { notifications: [], tasks: [], leaveRequests: [] };
-        return { ...previous, appData: { ...previous.appData, [employeeId]: { ...current, [field]: update(current[field]) } } };
-      });
-      setRecords(next.appData[employeeId]);
+      const result = dispatchDemoOperation(persona, command);
       setError('');
-    } catch (failure) { setError(failure.message); throw failure; }
+      return result;
+    } catch (failure) { if (report) setError(failure.message); throw failure; }
   };
   return <AppDataContext.Provider value={{ ...records, ready: true,
+    demo: {
+      select: (entity, options) => readDemoEntities(persona, entity, options),
+      execute: command => executeDemoOperation(persona, command),
+    },
     unreadCount: records.notifications.filter(row => !row.is_read).length,
-    markNotificationRead: id => change('notifications', rows => rows.map(row => row.id === id ? { ...row, is_read: true } : row)),
-    markAllNotificationsRead: () => change('notifications', rows => rows.map(row => ({ ...row, is_read: true }))),
-    addTask: task => change('tasks', rows => [{ ...task, employeeId }, ...rows]),
-    addLeaveRequest: request => change('leaveRequests', rows => [{ ...request, employeeId }, ...rows]),
+    markNotificationRead: id => change({ type: 'notification.read', payload: { id } }),
+    markAllNotificationsRead: () => change({ type: 'notification.read' }),
+    addTask: task => change(legacyDemoTaskCommand(session, persona, task), false),
+    addLeaveRequest: request => change(legacyDemoLeaveCommand(session, request), false),
   }}>{error && <p role="alert">{error}</p>}{children}</AppDataContext.Provider>;
 }
 

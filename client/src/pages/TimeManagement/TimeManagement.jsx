@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -406,6 +406,8 @@ function LeaveRequestSidebar({ onClose, onSubmit, defaultLeaveType = "" }) {
   const [recipientInput, setRecipientInput] = useState("");
   const [files, setFiles] = useState([]);
   const [errors, setErrors] = useState({});
+  const submitErrorRef = useRef(null);
+  useEffect(() => { if (errors.submit) submitErrorRef.current?.focus(); }, [errors.submit]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -446,13 +448,13 @@ function LeaveRequestSidebar({ onClose, onSubmit, defaultLeaveType = "" }) {
   const handleSubmit = () => {
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
-    onSubmit({
+    try { onSubmit({
       ...form,
       recipients: selectedRecipients,
       attachments: files.map((f) => f.name),
       status: "pending",
     });
-    onClose();
+    onClose(); } catch (error) { setErrors({ ...errs, submit: error.message }); }
   };
 
   const field = (key, value) => {
@@ -479,6 +481,7 @@ function LeaveRequestSidebar({ onClose, onSubmit, defaultLeaveType = "" }) {
         </header>
 
         <div className="nx-tm-panel__body">
+          {errors.submit && <p role="alert" tabIndex={-1} ref={submitErrorRef}>{errors.submit}</p>}
           {/* Leave Type */}
           <div className="nx-tm-form-group">
             <label className="nx-tm-form-label">Leave Type</label>
@@ -890,7 +893,7 @@ function AttendanceHistory() {
 }
 
 export function TimeManagement() {
-  const { leaveRequests, addLeaveRequest } = useAppData();
+  const { leaveRequests, addLeaveRequest, demo } = useAppData();
   const clock = useClock();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [defaultLeaveType, setDefaultLeaveType] = useState("");
@@ -922,7 +925,7 @@ export function TimeManagement() {
 
   return (
     <>
-      <DemoBanner mode="WIRE" note="Clock state, attendance history, balances and leave requests are sample; clock in/out, corrections and requests are not saved." />
+      <DemoBanner mode={demo ? 'DEMO' : 'WIRE'} note={demo ? 'Fictional leave requests share state in this demo tab. Clock controls, corrections and balance displays currently use separate sample data.' : 'Clock state, attendance history, balances and leave requests are sample; clock in/out, corrections and requests are not saved.'} />
       <div className="nx-col-main nx-grid-9">
         <h1 className="nx-tm-page-title">Time Management</h1>
         <ClockCard clock={clock} punches={punches} onClockIn={handleClockIn} onClockOut={handleClockOut} />

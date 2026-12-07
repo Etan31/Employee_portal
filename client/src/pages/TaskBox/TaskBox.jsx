@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ME, ROSTER } from "../../data/people.js";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import { formatDate, formatShortDate, isOverdue } from "../../utils/format.js";
@@ -27,7 +27,7 @@ const SUGGESTED_LABELS = [
 ];
 
 export function TaskBox({ isDashboard }) {
-  const { tasks, addTask, ready } = useAppData();
+  const { tasks, addTask, ready, taskPeople } = useAppData();
   const [filter, setFilter] = useState("assigned");
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -52,10 +52,10 @@ export function TaskBox({ isDashboard }) {
 
   // Store the new task, surface the list it lives in, and select it
   const handleCreateTask = (task) => {
-    addTask(task);
+    const saved = addTask(task);
     setFilter(task.assignee.id === ME.id ? "assigned" : "raised");
     setPriorityFilter("all");
-    setSelectedId(task.id);
+    setSelectedId(saved?.id || task.id);
     setIsModalOpen(false);
   };
 
@@ -378,6 +378,8 @@ export function TaskBox({ isDashboard }) {
         <CreateTaskModal
           onClose={() => setIsModalOpen(false)}
           onCreate={handleCreateTask}
+          people={taskPeople || PEOPLE}
+          demo={Boolean(taskPeople)}
         />
       )}
     </section>
@@ -385,9 +387,12 @@ export function TaskBox({ isDashboard }) {
   );
 }
 
-function CreateTaskModal({ onClose, onCreate }) {
+function CreateTaskModal({ onClose, onCreate, people, demo }) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const submitErrorRef = useRef(null);
+  useEffect(() => { if (submitError) submitErrorRef.current?.focus(); }, [submitError]);
   const [issueType, setIssueType] = useState("Task");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("Medium");
@@ -419,7 +424,7 @@ function CreateTaskModal({ onClose, onCreate }) {
     setLabelText("");
   };
 
-  const findPerson = (id) => PEOPLE.find((p) => p.id === id) || ME;
+  const findPerson = (id) => people.find((p) => p.id === id) || people[0];
 
   // Builds a record matching the TASKS shape and hands it to the shared store
   const handleSubmit = (e) => {
@@ -429,14 +434,14 @@ function CreateTaskModal({ onClose, onCreate }) {
       return;
     }
     const now = new Date();
-    onCreate({
+    try { onCreate({
       id: `TASK-${Date.now()}`,
       title: title.trim(),
       issueType,
       description: description.trim(),
       status: "OPEN",
       priority: priority.toUpperCase(),
-      assigner: ME,
+      assigner: findPerson(ME.id),
       reporter: findPerson(reporterId),
       assignee: findPerson(assigneeId),
       labels,
@@ -444,7 +449,7 @@ function CreateTaskModal({ onClose, onCreate }) {
       attachments,
       createdDate: now.toISOString(),
       dueDate: dueDate ? new Date(dueDate).toISOString() : now.toISOString(),
-    });
+    }); } catch (error) { setSubmitError(error.message); }
   };
 
   return (
@@ -474,6 +479,7 @@ function CreateTaskModal({ onClose, onCreate }) {
           className="nx-modal-body"
           onSubmit={handleSubmit}
         >
+          {submitError && <p role="alert" tabIndex={-1} ref={submitErrorRef}>{submitError}</p>}
           <div className="nx-form-group">
             <label className="nx-form-label" htmlFor="task-title">
               Title
@@ -564,7 +570,7 @@ function CreateTaskModal({ onClose, onCreate }) {
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
               >
-                {PEOPLE.map((p) => (
+                {people.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.id === ME.id ? `Me (${p.name})` : p.name}
                   </option>
@@ -581,7 +587,7 @@ function CreateTaskModal({ onClose, onCreate }) {
                 value={reporterId}
                 onChange={(e) => setReporterId(e.target.value)}
               >
-                {PEOPLE.map((p) => (
+                {(demo ? people.filter(person => person.id === ME.id) : people).map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.id === ME.id ? `Me (${p.name})` : p.name}
                   </option>
