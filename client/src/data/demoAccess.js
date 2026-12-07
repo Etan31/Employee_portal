@@ -1,4 +1,7 @@
-// Frontend-only mock capability sets for the F0 role preview.
+import { DEMO_PERSONAS } from './demoPersonas.js';
+import { readDemoSession } from './demoSession.js';
+
+// Frontend-only mock capability sets for the development preview.
 // Codes are copied from docs/permission-matrix-and-glossary.md section 3.
 // UI visibility uses these codes; they are never treated as enforcement.
 
@@ -28,6 +31,7 @@ const MANAGER_EXTRA = [
 
 const HR_EXTRA = [
   'hr.workspace',
+  'attendance.read_hr',
   'employee.read_private',
   'employee.update_employment',
   'leave.policy.manage',
@@ -82,8 +86,10 @@ export function isDemoRole(key) {
 }
 
 export function createDemoAccess(key) {
-  const entry = DEMO_ROLES[key];
+  const entry = isDemoRole(key) ? DEMO_ROLES[key] : null;
   if (!entry) return null;
+  const employeeId = DEMO_PERSONAS[key].employeeId;
+  const profile = readDemoSession().profiles[employeeId];
   const roleCode =
     key === 'employee'
       ? 'employee'
@@ -98,17 +104,14 @@ export function createDemoAccess(key) {
               : 'multi_role';
   return {
     user: {
-      id: `demo-${key}`,
-      email: `${key}@demo.nexus`,
+      id: `demo-user-${key}`,
+      employee_id: employeeId,
+      email: profile.email,
       aud: 'authenticated',
     },
-    profile: {
-      first_name: 'Demo',
-      last_name: entry.label,
-      email: `${key}@demo.nexus`,
-      avatar_url: null,
-    },
-    roles: [{ code: roleCode, name: entry.label }],
+    profile: { ...profile },
+    roles: key === 'multi' ? [{ code: 'manager', name: 'Manager' }, { code: 'hr_administrator', name: 'HR Administrator' }]
+      : [{ code: roleCode, name: entry.label }],
     permissions: [...entry.capabilities],
   };
 }
