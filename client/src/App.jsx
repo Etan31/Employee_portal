@@ -137,6 +137,12 @@ const PAGE_COMPONENTS = {
 
 export default function App() {
   const { active } = useNavigation();
+  const { demoError, resetDemo, setDemoRole } = useAuth();
+  if (demoError) return <main className="nx-workspace nx-onboarding">
+    <h1 className="nx-h1">Demo session unavailable</h1><p role="alert">{demoError}</p>
+    <div className="nx-workspace__actions"><button className="nx-workspace__button" onClick={resetDemo}>Reset demo</button>
+      <button className="nx-workspace__button" onClick={() => setDemoRole(null)}>Return to live sign in</button></div>
+  </main>;
   if (active === 'accept-invitation') return <AcceptInvitation />;
   return active === 'login'
     ? <ProtectedRoute publicOnly><Login /></ProtectedRoute>
@@ -144,7 +150,7 @@ export default function App() {
 }
 
 function ProtectedApplication({ active }) {
-  const { user, permissions } = useAuth();
+  const { user, permissions, demoRole, demoResetRevision } = useAuth();
   const permittedNav = permittedItems(NAV_ITEMS, permissions);
   const requestedItem = ROUTES.find(item => item.route === `#/${active}`);
   const isPermitted = canAccess(requestedItem, permissions);
@@ -152,7 +158,7 @@ function ProtectedApplication({ active }) {
     if (requestedItem && isPermitted) sessionStorage.setItem(LAST_ROUTE_KEY, active);
   }, [active, requestedItem, isPermitted]);
 
-  return <AppDataProvider key={user.id}>
+  return <AppDataProvider key={demoRole ? `demo-${user.id}-${demoResetRevision}` : user.id}>
     <DashboardLayout activeRoute={active} navItems={permittedNav}>
       {requestedItem ? <ProtectedRoute route={requestedItem}>
         <RouteContent item={requestedItem} />
