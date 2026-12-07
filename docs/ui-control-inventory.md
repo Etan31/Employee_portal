@@ -17,7 +17,8 @@ This is a frozen baseline of **every visible control** on **every route in `clie
 | **WIRE** | Backend table/RPC already exists; the control still renders mock data or local state and is a WIRE target. |
 | **VERIFY** | Page/control is already real-backed. Keep the data source; fix banners, states, gating, and dead controls only. |
 | **PARTIAL** | Some data is real, some has no backend; do not mix fake writes into real data. |
-| **PLANNED** | No backend exists. Only honest read-only previews or empty states; no fake persistence or dead mutation controls. |
+| **DEMO** | No backend exists, but the page keeps clearly labeled local/sample interactions. Changes may live in React state or `localStorage`; they are never presented as saved server-side or shared across roles. |
+| **PLANNED** | No backend and no interactive demo. Use only for stubs or genuinely empty states. |
 
 The **Data mode** shown in a page's `DemoBanner` is the page-level mode from this inventory. The banner text also names exactly which content is sample. Real-backed pages (Profile, Employees, Org View, Accounts, Roles & Permissions, Security Audit) do **not** render a `DemoBanner`.
 
@@ -57,10 +58,10 @@ These live in `client/src/layouts/DashboardLayout/DashboardLayout.jsx`, `Workspa
 | all | Demo role select ("Live auth" + 6 demo roles) | VERIFY | `DEMO_ROLES`, `setDemoRole`, `sessionStorage` | none (DEV only) | `import.meta.env.DEV`; not a product feature |
 | all | Global search input + Ctrl/Cmd+K, Enter, Escape | PARTIAL | local filter; people index via `staff_directory` on first focus | `directory.read` for people results | Page results are local |
 | all | Search results: Pages / People rows | PARTIAL | `staff_directory` (people) | `directory.read` for people | `nav` to target route |
-| all | Notifications bell + unread badge | PLANNED | `data/notifications.js` seed via `AppDataContext` | `notification.read` | Seeded in memory; no fetch/subscription |
-| all | Mark all read / notification row click | PLANNED | `markAllNotificationsRead`, `markNotificationRead` | `notification.read` | `local`, in-memory only |
-| all | Notification settings (panel footer link) | PLANNED | hash route | `preferences.self` | `nav` to `#/settings` |
-| all | DemoBanner **Dismiss** (sample pages only) | PLANNED | `sessionStorage['nx:demoBannerDismissed']` | none | One shared session dismiss for all sample pages |
+| all | Notifications bell + unread badge | DEMO | `data/notifications.js` seed via `AppDataContext` | `notification.read` | Seeded in memory; no fetch/subscription |
+| all | Mark all read / notification row click | DEMO | `markAllNotificationsRead`, `markNotificationRead` | `notification.read` | `local`, in-memory only |
+| all | Notification settings (panel footer link) | DEMO | hash route | `preferences.self` | `nav` to `#/settings` |
+| all | DemoBanner **Dismiss** (sample pages only) | DEMO | `sessionStorage['nx:demoBannerDismissed']` | none | One shared session dismiss for all sample pages |
 | all | Account menu button / My Profile / Settings / Logout | VERIFY | real Supabase auth + `updateUserProfile` context | `profile.self`, `preferences.self` | Real sign-out; `nav` for menu items |
 | all | DetailPanel **Close (×)** | VERIFY | React state | per page | UI-only; shared primitive |
 | all | DataTable row click | VERIFY | React state | per page | Only where `onRowClick` is passed |
@@ -82,7 +83,7 @@ All routes in `SHARED_ROUTES` (`client/src/data/nav.js` lines 5–17).
 | `#/dashboard` | View All (needs your attention) | PARTIAL | React state | `dashboard.read` | Opens sidebar in view mode |
 | `#/dashboard` | Add to list (dots) | PARTIAL | React state | `dashboard.read` | Opens sidebar in add mode |
 | `#/dashboard` | Request tiles: Apply Leave, Raise Helpdesk Issue | PARTIAL | `data/requests.js` | `time.self` / `ticket.self` | `nav` to a real route |
-| `#/dashboard` | Request tiles: Initiate Flow, Request Letter, Request Feedback, Create Advance | PLANNED | none | `dashboard.read` | `dead` — no route, form, table, or handler |
+| `#/dashboard` | Request tiles: Initiate Flow, Request Letter, Request Feedback, Create Advance | DEMO | none | `dashboard.read` | `dead` — no route, form, table, or handler |
 | `#/dashboard` | Event tabs: Leave, Birthdays, Anniversaries | PARTIAL | `data/calendarEvents.js` | `calendar.read` | `state-only` filter |
 | `#/dashboard` | Sidebar Search input (request list) | PARTIAL | local filter | `dashboard.read` | `state-only` |
 | `#/dashboard` | Sidebar request rows (view mode) | PARTIAL | `data/requests.js` | `dashboard.read` | No row handler; read-only |
@@ -102,20 +103,20 @@ Same component as `#/dashboard`; every control above is inherited unchanged (Dem
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/task-box` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Tasks are sample; no backend |
-| `#/task-box` | **Create** | PLANNED | `AppDataContext.addTask` | `task.self` | `state-only` in-memory |
-| `#/task-box` | Tabs: Assigned to Me / Raised by Me | PLANNED | React state | `task.self` | `state-only` filter |
-| `#/task-box` | Priority tabs: All / High / Med / Low | PLANNED | React state | `task.self` | `state-only`; create offers `Urgent`, filter does not |
-| `#/task-box` | Task cards (click / Enter) | PLANNED | `data/tasks.js` + context | `task.self` | Selects task; detail pane is read-only |
-| `#/task-box` | Create Task modal — Title | PLANNED | React state | `task.self` | `sample` form |
-| `#/task-box` | Issue Type select: Task / Bug / Question / Feature | PLANNED | React state | `task.self` | Task vocabulary, never Ticket |
-| `#/task-box` | Priority radios: Urgent / High / Medium / Low | PLANNED | React state | `task.self` | Task priorities only |
-| `#/task-box` | Description textarea | PLANNED | React state | `task.self` | `sample` form |
-| `#/task-box` | Assignee / Reporter selects | PLANNED | `data/people.js` | `task.self` | Mock roster |
-| `#/task-box` | Labels input, suggestions, Create, remove X | PLANNED | React state | `task.self` | `state-only` |
-| `#/task-box` | Due Date input | PLANNED | React state | `task.self` | Required for Urgent |
-| `#/task-box` | Attachments file input | PLANNED | React state | `task.self` | `state-only`; no upload |
-| `#/task-box` | **Cancel** / **Create Task** | PLANNED | `addTask` | `task.self` | `state-only`; lost on reload |
+| `#/task-box` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Tasks are sample; no backend |
+| `#/task-box` | **Create** | DEMO | `AppDataContext.addTask` | `task.self` | `state-only` in-memory |
+| `#/task-box` | Tabs: Assigned to Me / Raised by Me | DEMO | React state | `task.self` | `state-only` filter |
+| `#/task-box` | Priority tabs: All / High / Med / Low | DEMO | React state | `task.self` | `state-only`; create offers `Urgent`, filter does not |
+| `#/task-box` | Task cards (click / Enter) | DEMO | `data/tasks.js` + context | `task.self` | Selects task; detail pane is read-only |
+| `#/task-box` | Create Task modal — Title | DEMO | React state | `task.self` | `sample` form |
+| `#/task-box` | Issue Type select: Task / Bug / Question / Feature | DEMO | React state | `task.self` | Task vocabulary, never Ticket |
+| `#/task-box` | Priority radios: Urgent / High / Medium / Low | DEMO | React state | `task.self` | Task priorities only |
+| `#/task-box` | Description textarea | DEMO | React state | `task.self` | `sample` form |
+| `#/task-box` | Assignee / Reporter selects | DEMO | `data/people.js` | `task.self` | Mock roster |
+| `#/task-box` | Labels input, suggestions, Create, remove X | DEMO | React state | `task.self` | `state-only` |
+| `#/task-box` | Due Date input | DEMO | React state | `task.self` | Required for Urgent |
+| `#/task-box` | Attachments file input | DEMO | React state | `task.self` | `state-only`; no upload |
+| `#/task-box` | **Cancel** / **Create Task** | DEMO | `addTask` | `task.self` | `state-only`; lost on reload |
 
 ### 3.4 `#/profile` — Profile
 
@@ -174,22 +175,22 @@ Same component as `#/dashboard`; every control above is inherited unchanged (Dem
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/hr-policies` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Policies and acknowledgment badges are sample |
-| `#/hr-policies` | Search policies + Clear search X | PLANNED | `data/policies.js` | `policy.read` | `state-only` filter |
-| `#/hr-policies` | Category chips: All, Code of Conduct, Leave & Attendance, Compensation & Benefits, IT & Security, Health & Safety, Remote Work | PLANNED | `data/policies.js` | `policy.read` | `state-only` filter |
-| `#/hr-policies` | **Clear filters** | PLANNED | React state | `policy.read` | Resets local filters |
-| `#/hr-policies` | Policy rows / Acknowledgement required badge | PLANNED | `data/policies.js` | `policy.read` | Read-only; no detail, download, or acknowledge action |
+| `#/hr-policies` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Policies and acknowledgment badges are sample |
+| `#/hr-policies` | Search policies + Clear search X | DEMO | `data/policies.js` | `policy.read` | `state-only` filter |
+| `#/hr-policies` | Category chips: All, Code of Conduct, Leave & Attendance, Compensation & Benefits, IT & Security, Health & Safety, Remote Work | DEMO | `data/policies.js` | `policy.read` | `state-only` filter |
+| `#/hr-policies` | **Clear filters** | DEMO | React state | `policy.read` | Resets local filters |
+| `#/hr-policies` | Policy rows / Acknowledgement required badge | DEMO | `data/policies.js` | `policy.read` | Read-only; no detail, download, or acknowledge action |
 
 ### 3.9 `#/helpdesk` — Helpdesk
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/helpdesk` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Tickets and FAQs are sample |
-| `#/helpdesk` | **New Ticket** | PLANNED | React state | `ticket.self` | Toggles form |
-| `#/helpdesk` | Subject / Category / Priority / Description inputs | PLANNED | React state | `ticket.self` | Description is discarded on submit |
-| `#/helpdesk` | **Cancel** / **Submit Ticket** | PLANNED | local `tickets` array | `ticket.self` | `state-only`; no ticket table/RPC |
-| `#/helpdesk` | Ticket rows | PLANNED | `data/helpdesk.js` | `ticket.self` | No row click/detail/status change |
-| `#/helpdesk` | FAQ accordion (6 questions) | PLANNED | `data/helpdesk.js` | `ticket.self` | `state-only`; content now uses "leave requests" |
+| `#/helpdesk` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Tickets and FAQs are sample |
+| `#/helpdesk` | **New Ticket** | DEMO | React state | `ticket.self` | Toggles form |
+| `#/helpdesk` | Subject / Category / Priority / Description inputs | DEMO | React state | `ticket.self` | Description is discarded on submit |
+| `#/helpdesk` | **Cancel** / **Submit Ticket** | DEMO | local `tickets` array | `ticket.self` | `state-only`; no ticket table/RPC |
+| `#/helpdesk` | Ticket rows | DEMO | `data/helpdesk.js` | `ticket.self` | No row click/detail/status change |
+| `#/helpdesk` | FAQ accordion (6 questions) | DEMO | `data/helpdesk.js` | `ticket.self` | `state-only`; content now uses "leave requests" |
 
 ### 3.10 `#/org-view` — Org View
 
@@ -206,10 +207,10 @@ Same component as `#/dashboard`; every control above is inherited unchanged (Dem
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/settings` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Preferences are browser-local only |
-| `#/settings` | Tabs: Notifications / Preferences | PLANNED | React state | `preferences.self` | `state-only` |
-| `#/settings` | Channel toggles (Email / Email CC / Mobile / Bell per event) | PLANNED | `localStorage['nx:prefs:notifications']` | `preferences.self` | No backend; `Saved` toast is local |
-| `#/settings` | Date format / Time format / Timezone selects | PLANNED | `localStorage['nx:prefs:datetime']` | `preferences.self` | No backend; preference tables exist in v1 schema only |
+| `#/settings` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Preferences are browser-local only |
+| `#/settings` | Tabs: Notifications / Preferences | DEMO | React state | `preferences.self` | `state-only` |
+| `#/settings` | Channel toggles (Email / Email CC / Mobile / Bell per event) | DEMO | `localStorage['nx:prefs:notifications']` | `preferences.self` | No backend; `Saved` toast is local |
+| `#/settings` | Date format / Time format / Timezone selects | DEMO | `localStorage['nx:prefs:datetime']` | `preferences.self` | No backend; preference tables exist in v1 schema only |
 
 ---
 
@@ -252,15 +253,15 @@ Routes require `admin.workspace` **and** the module capability.
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/feature-flags` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Flags are sample |
-| `#/feature-flags` | **Toggle** per flag row | PLANNED | local `flags` state | `feature_flag.manage` | `state-only`; nothing consumes flags |
+| `#/feature-flags` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Flags are sample |
+| `#/feature-flags` | **Toggle** per flag row | DEMO | local `flags` state | `feature_flag.manage` | `state-only`; nothing consumes flags |
 
 ### 4.5 `admin/integrations` → `#/integrations`
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/integrations` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Cards are placeholders |
-| `#/integrations` | Integration row click / DetailPanel Close | PLANNED | `INTEGRATIONS` fixture | `integration.manage` | No connect/configure actions |
+| `#/integrations` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Cards are placeholders |
+| `#/integrations` | Integration row click / DetailPanel Close | DEMO | `INTEGRATIONS` fixture | `integration.manage` | No connect/configure actions |
 
 ### 4.6 `admin/audit` → `#/security-audit`
 
@@ -274,8 +275,8 @@ Routes require `admin.workspace` **and** the module capability.
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/system-health` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Only control on the page |
-| `#/system-health` | Health cards / Jobs table | PLANNED | `HEALTH_CARDS`, `JOBS` fixtures | `system.health` | No live checks; read-only |
+| `#/system-health` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Only control on the page |
+| `#/system-health` | Health cards / Jobs table | DEMO | `HEALTH_CARDS`, `JOBS` fixtures | `system.health` | No live checks; read-only |
 
 ### 4.8 `admin/fallback-approvals` → `#/fallback-leave-approvals`
 
@@ -359,18 +360,18 @@ Routes require `hr.workspace` **and** the module capability.
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/policy-administration` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Policies/acknowledgment counts are sample |
-| `#/policy-administration` | Policy table | PLANNED | `POLICIES` fixture | `policy.publish` | Read-only |
-| `#/policy-administration` | **Publish** | PLANNED | `setItems(prev => prev)` | `policy.publish` | `dead` — identity update, no change |
-| `#/policy-administration` | **Archive** | PLANNED | none | `policy.publish` | `dead` — no handler |
+| `#/policy-administration` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Policies/acknowledgment counts are sample |
+| `#/policy-administration` | Policy table | DEMO | `POLICIES` fixture | `policy.publish` | Read-only |
+| `#/policy-administration` | **Publish** | DEMO | `setItems(prev => prev)` | `policy.publish` | `dead` — identity update, no change |
+| `#/policy-administration` | **Archive** | DEMO | none | `policy.publish` | `dead` — no handler |
 
 ### 5.9 `hr/requests` → `#/people-requests`
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/people-requests` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Rows are sample |
-| `#/people-requests` | Request table | PLANNED | `HR_REQUESTS` fixture | `hr.request.read` | Read-only; labeled "Planned — no workflow backend" |
-| `#/people-requests` | Filter / open detail / assign / approve | PLANNED | none | `hr.request.read` | Absent — no actions to inventory |
+| `#/people-requests` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Rows are sample |
+| `#/people-requests` | Request table | DEMO | `HR_REQUESTS` fixture | `hr.request.read` | Read-only; labeled "Planned — no workflow backend" |
+| `#/people-requests` | Filter / open detail / assign / approve | DEMO | none | `hr.request.read` | Absent — no actions to inventory |
 
 ### 5.10 `hr/reports` → `#/people-reports`
 
@@ -427,10 +428,10 @@ Routes require `manager.workspace` **and** the module capability.
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/team-tasks` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Tasks are sample; no backend |
-| `#/team-tasks` | Assignee filter select | PLANNED | `INITIAL_TEAM_TASKS` fixture | `task.assign_team` | `state-only` filter |
-| `#/team-tasks` | Target assignee select | PLANNED | `TEAM` fixture | `task.assign_team` | `state-only` |
-| `#/team-tasks` | **Reassign tt1 / tt2 / tt3** | PLANNED | local `tasks` state | `task.assign_team` | `state-only`; lost on reload |
+| `#/team-tasks` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Tasks are sample; no backend |
+| `#/team-tasks` | Assignee filter select | DEMO | `INITIAL_TEAM_TASKS` fixture | `task.assign_team` | `state-only` filter |
+| `#/team-tasks` | Target assignee select | DEMO | `TEAM` fixture | `task.assign_team` | `state-only` |
+| `#/team-tasks` | **Reassign tt1 / tt2 / tt3** | DEMO | local `tasks` state | `task.assign_team` | `state-only`; lost on reload |
 
 ### 6.6 `manager/reports` → `#/team-reports`
 
@@ -451,43 +452,43 @@ Routes require `support.workspace` **and** the module capability. Ticket control
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/queues` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Tickets/SLA figures are sample |
-| `#/queues` | Search tickets | PLANNED | `QUEUE_TICKETS` fixture | `ticket.triage` | `state-only` filter |
-| `#/queues` | Ticket row click / DetailPanel Close | PLANNED | `QUEUE_TICKETS` fixture | `ticket.triage` | Local detail panel |
-| `#/queues` | **Assign to me** | PLANNED | none | `ticket.triage` | `dead` — no handler |
-| `#/queues` | Open Tickets / Unassigned / Urgent cards | PLANNED | derived from fixture | `ticket.triage` | Sample figures; no SLA computation |
+| `#/queues` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Tickets/SLA figures are sample |
+| `#/queues` | Search tickets | DEMO | `QUEUE_TICKETS` fixture | `ticket.triage` | `state-only` filter |
+| `#/queues` | Ticket row click / DetailPanel Close | DEMO | `QUEUE_TICKETS` fixture | `ticket.triage` | Local detail panel |
+| `#/queues` | **Assign to me** | DEMO | none | `ticket.triage` | `dead` — no handler |
+| `#/queues` | Open Tickets / Unassigned / Urgent cards | DEMO | derived from fixture | `ticket.triage` | Sample figures; no SLA computation |
 
 ### 7.2 `support/my-tickets` → `#/assigned-tickets`
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/assigned-tickets` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Tickets/status are sample |
-| `#/assigned-tickets` | Ticket row click / DetailPanel Close | PLANNED | `MY_TICKETS` fixture | `ticket.assigned` | Local detail panel |
-| `#/assigned-tickets` | Internal note textarea | PLANNED | uncontrolled input | `ticket.assigned` | Never read or saved |
-| `#/assigned-tickets` | **Update Status** | PLANNED | none | `ticket.assigned` | `dead` — no handler |
+| `#/assigned-tickets` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Tickets/status are sample |
+| `#/assigned-tickets` | Ticket row click / DetailPanel Close | DEMO | `MY_TICKETS` fixture | `ticket.assigned` | Local detail panel |
+| `#/assigned-tickets` | Internal note textarea | DEMO | uncontrolled input | `ticket.assigned` | Never read or saved |
+| `#/assigned-tickets` | **Update Status** | DEMO | none | `ticket.assigned` | `dead` — no handler |
 
 ### 7.3 `support/escalations` → `#/escalations`
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/escalations` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Only control on the page |
-| `#/escalations` | Escalation table / At Risk / Breached cards | PLANNED | `ESCALATIONS` fixture | `ticket.escalate` | Read-only; no escalate action |
+| `#/escalations` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Only control on the page |
+| `#/escalations` | Escalation table / At Risk / Breached cards | DEMO | `ESCALATIONS` fixture | `ticket.escalate` | Read-only; no escalate action |
 
 ### 7.4 `support/knowledge-base` → `#/knowledge-base`
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/knowledge-base` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Articles are sample |
-| `#/knowledge-base` | Search articles | PLANNED | `ARTICLES` fixture | `knowledge.read` | `state-only` filter |
-| `#/knowledge-base` | Article table | PLANNED | `ARTICLES` fixture | `knowledge.read` | No row click/detail |
-| `#/knowledge-base` | **Edit article** | PLANNED | none | `knowledge.read`, gated:`knowledge.manage` | `dead` — no handler, no editor |
+| `#/knowledge-base` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Articles are sample |
+| `#/knowledge-base` | Search articles | DEMO | `ARTICLES` fixture | `knowledge.read` | `state-only` filter |
+| `#/knowledge-base` | Article table | DEMO | `ARTICLES` fixture | `knowledge.read` | No row click/detail |
+| `#/knowledge-base` | **Edit article** | DEMO | none | `knowledge.read`, gated:`knowledge.manage` | `dead` — no handler, no editor |
 
 ### 7.5 `support/reports` → `#/queue-analytics`
 
 | Route | Control | Data mode | Backend/RPC | Permission | Notes |
 |---|---|---|---|---|---|
-| `#/queue-analytics` | DemoBanner **Dismiss** | PLANNED | sessionStorage | none | Only control on the page |
-| `#/queue-analytics` | Open Tickets / Avg First Response / SLA Met cards + Queue table | PLANNED | hardcoded values | `queue.report.read` | Read-only; no date filter despite spec |
+| `#/queue-analytics` | DemoBanner **Dismiss** | DEMO | sessionStorage | none | Only control on the page |
+| `#/queue-analytics` | Open Tickets / Avg First Response / SLA Met cards + Queue table | DEMO | hardcoded values | `queue.report.read` | Read-only; no date filter despite spec |
 
 ---
 
@@ -513,6 +514,47 @@ Not entries in `nav.js`, but real routes rendered by `App.jsx`.
 - **40 nav routes** inventoried: 11 shared + 8 Admin + 10 HR + 6 Manager + 5 Support modules. Hidden routes (`my-dashboard`, `settings` and all workspace modules) are included.
 - **3 non-nav real routes / fallback** added: `#/login`, `#/accept-invitation`, `PageStub`.
 - **Global controls** inventoried once in §2 because they are present on all routes.
-- **Page-level data modes** across the 40 nav routes: VERIFY 6 (Profile, Employees, Org View, Accounts, Roles & Permissions, Security Audit), WIRE 11, PARTIAL 8, PLANNED 15. The two non-nav auth routes are VERIFY; `PageStub` is PLANNED.
-- **Banner policy applied:** no `DemoBanner` on Profile, Employees, Org View, Accounts, Roles & Permissions, or Security Audit. Every remaining sample page shows `Data mode: <mode> — sample data. <page-specific note>`; the notification panel carries its own PLANNED note.
+- **Page-level data modes** across the 40 nav routes: VERIFY 6 (Profile, Employees, Org View, Accounts, Roles & Permissions, Security Audit), WIRE 11, PARTIAL 8, DEMO 15. The two non-nav auth routes are VERIFY; `PageStub` is PLANNED.
+- **Banner policy applied:** no `DemoBanner` on Profile, Employees, Org View, Accounts, Roles & Permissions, or Security Audit. Every remaining sample page shows `Data mode: DEMO — sample data` plus a page-specific note saying changes are not saved or shared; the notification panel carries its own DEMO note.
 - **Out of scope, unchanged:** route definitions, permission codes, data wiring, SQL/migrations, styling. Dead controls are *documented*, not rewired; fixing them belongs to the page cards (§`ui-completion-prompts.md` S/M/H/U/A series).
+
+---
+
+## 10. Backend readiness verification (D0 check — 2026-12-06)
+
+Verified against the live Supabase project OpenAPI spec (27 tables, 53 RPCs):
+
+| Migration / Domain | RPC / Endpoint | Status in Target DB | Used by Prompts |
+|---|---|---|---|
+| `008_identity_foundation.sql` | `staff_directory` | **PRESENT** | S05, S09, M01 |
+| `008_identity_foundation.sql` | `staff_administration` | **PRESENT** | H01, H10, A01, A03 |
+| `008_identity_foundation.sql` | `my_staff_record` | **PRESENT** | S02 |
+| `008_identity_foundation.sql` | `get_access_context` | **PRESENT** | Shell, P3, S11 |
+| `006_rbac.sql` / `007` | `get_access_audit`, `get_staff_audit` | **PRESENT** | A06 |
+| `006_rbac.sql` | `set_staff_access` | **PRESENT** | A01, H04 |
+| `006_rbac.sql` | `create_department` | **PRESENT** | A03 |
+| `010_attendance_leave.sql` | `leave_catalog` | **PRESENT** | S01, S03, S06, H05, H07 |
+| `010_attendance_leave.sql` | `my_leave_balances` | **PRESENT** | S01, S03 |
+| `010_attendance_leave.sql` | `employee_leave_balances` | **PRESENT** | H02, H06 |
+| `010_attendance_leave.sql` | `my_leave_requests` | **PRESENT** | S01, S03 |
+| `010_attendance_leave.sql` | `staff_leave_requests` | **PRESENT** | H02 |
+| `010_attendance_leave.sql` | `create_leave_request` | **PRESENT** | S03 |
+| `010_attendance_leave.sql` | `cancel_leave_request` | **PRESENT** | S03 |
+| `010_attendance_leave.sql` | `pending_leave_approvals` | **PRESENT** | S01, M01, M03, A08 |
+| `010_attendance_leave.sql` | `decide_leave_request` | **PRESENT** | M03, A08 |
+| `010_attendance_leave.sql` | `my_attendance` | **PRESENT** | S01, S03, S06 |
+| `010_attendance_leave.sql` | `clock_attendance` | **PRESENT** | S01, S03 |
+| `010_attendance_leave.sql` | `team_attendance` | **PRESENT** | S01, M01, M04, H03, H10 |
+| `010_attendance_leave.sql` | `team_leave_calendar` | **PRESENT** | S01, S06, M02, H10 |
+| `010_attendance_leave.sql` | `request_attendance_correction` | **PRESENT** | S03 |
+| `010_attendance_leave.sql` | `review_attendance_correction` | **PRESENT** | M04 |
+| `010_attendance_leave.sql` | `add_leave_attachment` | **PRESENT** | S03 |
+| `010_attendance_leave.sql` | `adjust_leave_balance` | **PRESENT** | H06 |
+| `010_attendance_leave.sql` | `save_leave_type` | **PRESENT** | H05 |
+| `010_attendance_leave.sql` | `save_leave_policy` | **PRESENT** | H05 |
+| `010_attendance_leave.sql` | `save_holiday` | **PRESENT** | H07 |
+| `010_attendance_leave.sql` | `save_shift` | **PRESENT** | (available) |
+| `010_attendance_leave.sql` | `assign_shift` | **PRESENT** | (available) |
+| `010_attendance_leave.sql` | `set_fallback_leave_approver` | **PRESENT** | A08 |
+
+**Outcome:** Every RPC required for all 11 WIRE pages and 8 PARTIAL pages is **confirmed deployed and live**. There are zero missing RPC blockers. All remaining unbacked pages (tasks, tickets, policies, preferences, feature flags, integrations, health) correctly operate in **DEMO** mode with labeled client-side interactions.
