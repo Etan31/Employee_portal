@@ -453,3 +453,7 @@ Checks completed on 2026-12-07:
 - `git diff --check` — passed. Only this inventory and the historical-audit notice changed.
 
 These checks do not certify browser cross-page flows, visual/accessibility behavior, deployed backend readiness or live mutations. No live database verification was performed.
+
+### S03 deferred production requirements
+
+Demo self-service fields are tab-session simulations. Production personal and emergency-contact editing requires an independently authorized service contract, validation, private-data access controls, and audit policy; the live Profile remains display-name-only. Manager and HR employment editing likewise requires separate production authorization and audit contracts. S03 verifies the shared-state projection, not complete manager or HR page flows.
