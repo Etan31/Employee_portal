@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { WORKSPACES } from '../../data/nav.js';
-import { authorizedWorkspace } from '../../utils/access.js';
+import { useWorkspace } from '../../hooks/workspace.hooks.js';
 import { Workspace } from './Workspace.jsx';
 import { ProtectedRoute } from '../../components/ProtectedRoute/ProtectedRoute.jsx';
 import './Workspace.css';
@@ -9,19 +9,18 @@ import './Workspace.css';
 /** One dashboard URL; the authenticated grants determine the rendered workspace. */
 export function DashboardHome({ employeeDashboard }) {
   const { permissions } = useAuth();
-  const [preferred, setPreferred] = useState(() => sessionStorage.getItem('nx:workspace'));
+  const { workspace, selected, selectWorkspace } = useWorkspace(permissions);
+  const [error, setError] = useState('');
   const available = WORKSPACES.filter(workspace => permissions.includes(workspace.permission));
-  const workspace = authorizedWorkspace(WORKSPACES, permissions, preferred);
   const canViewEmployee = permissions.includes('dashboard.read');
-  const selected = workspace?.id || 'employee';
 
   const select = event => {
-    const id = event.target.value;
-    setPreferred(id);
-    sessionStorage.setItem('nx:workspace', id);
+    try { selectWorkspace(event.target.value); setError(''); }
+    catch { setError('Workspace could not be remembered. Enable tab storage and try again.'); }
   };
 
   return <>
+    {error && <p role="alert">{error}</p>}
     {available.length + Number(canViewEmployee) > 1 && <label className="nx-workspace-switcher">
       Workspace
       <select aria-label="Workspace" value={selected} onChange={select}>

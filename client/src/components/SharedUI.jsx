@@ -1,29 +1,17 @@
-// Shared, presentational UI primitives for the F0/F1 redesign.
-// No data fetching, no backend calls, no animation. Styling lives in global CSS.
+// Shared UI primitives; styles are loaded with the application shell.
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { useAuth } from '../hooks/auth.hooks.jsx';
+import { useModalDialog } from '../hooks/useModalDialog.js';
+import { Icon } from './Icon/Icon.jsx';
 
-// Visible marker for pages that still render sample content. `mode` is the
-// page's inventory data mode (WIRE / VERIFY / PARTIAL / PLANNED); `note` says
-// exactly which content is sample and what is not persisted.
-export function DemoBanner({ mode = 'PLANNED', note = 'Sample content shown here is not saved.' }) {
-  const [dismissed, setDismissed] = useState(
-    () => sessionStorage.getItem('nx:demoBannerDismissed') === '1',
-  );
-  if (dismissed) return null;
+// Inventory mode props are historical; the active auth mode determines this label.
+export function DemoBanner({ note = 'Sample content shown here is not saved.' }) {
+  const { demoRole } = useAuth();
   return (
-    <div className="nx-demo-banner" role="status">
-      <span><strong>Data mode: {mode}</strong> — sample data. {note}</span>
-      <button
-        type="button"
-        className="nx-demo-banner__dismiss"
-        onClick={() => {
-          sessionStorage.setItem('nx:demoBannerDismissed', '1');
-          setDismissed(true);
-        }}
-      >
-        Dismiss
-      </button>
+    <div className="nx-demo-banner">
+      <span>{demoRole ? <><strong>Fictional demo content.</strong> Shared demo changes stay in this tab session. Some page controls are still in progress.</>
+        : <><strong>Sample content in live mode.</strong> {note}</>}</span>
     </div>
   );
 }
@@ -72,17 +60,21 @@ export function EmptyState({ title, description, action }) {
 }
 
 export function DetailPanel({ open, title, onClose, children }) {
+  const { demoRole } = useAuth();
+  const ref = useModalDialog(open);
+  const titleId = useId();
   if (!open) return null;
   return (
-    <aside className="nx-detail-panel" aria-label={title}>
+    <dialog ref={ref} className="nx-detail-panel" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}>
       <header className="nx-detail-panel__header">
-        <h2 className="nx-detail-panel__title">{title}</h2>
+        <h2 id={titleId} className="nx-detail-panel__title">{title}</h2>
         <button type="button" className="nx-detail-panel__close" onClick={onClose} aria-label="Close">
-          ×
+          <Icon name="x" size={20} />
         </button>
       </header>
+      {demoRole && <p className="nx-demo-banner">Demo mode · Fictional records</p>}
       <div className="nx-detail-panel__body">{children}</div>
-    </aside>
+    </dialog>
   );
 }
 
@@ -90,30 +82,37 @@ export function FilterBar({ children }) {
   return <div className="nx-filter-bar">{children}</div>;
 }
 
-export function DataTable({ columns = [], rows = [], onRowClick }) {
+export function DataTable({ columns = [], rows = [], onRowClick, caption = 'Records', loading = false, error, onRetry, emptyMessage = 'No records to show.' }) {
+  if (loading) return <p className="nx-table-feedback" role="status">Loading {caption.toLowerCase()}…</p>;
+  if (error) return <div className="nx-table-feedback" role="alert"><p>{error}</p>{onRetry && <button type="button" className="nx-btn nx-btn--secondary" onClick={onRetry}>Try again</button>}</div>;
   return (
-    <div className="nx-data-table-wrap">
+    <div className="nx-data-table-wrap" role="region" aria-label={caption} tabIndex={0}>
       <table className="nx-data-table">
+        <caption className="nx-sr-only">{caption}</caption>
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.key}>{column.label}</th>
+              <th key={column.key} scope="col">{column.label}</th>
             ))}
+            {onRowClick && <th scope="col"><span className="nx-sr-only">Details</span></th>}
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="nx-data-table__empty">
-                No data
+              <td colSpan={Math.max(1, columns.length + Number(Boolean(onRowClick)))} className="nx-data-table__empty">
+                {emptyMessage}
               </td>
             </tr>
           ) : (
             rows.map((row, index) => (
-              <tr key={row.id || index} onClick={() => onRowClick && onRowClick(row)}>
+              <tr key={row.id ?? row.key ?? index} onClick={event => {
+                if (!event.target.closest('button, a, input, select, textarea, [role="button"]')) onRowClick?.(row);
+              }}>
                 {columns.map((column) => (
                   <td key={column.key}>{column.render ? column.render(row[column.key], row) : row[column.key]}</td>
                 ))}
+                {onRowClick && <td><button type="button" className="nx-table-details" onClick={() => onRowClick(row)} aria-label={`View details for ${row.name || row.subject || row.title || row.id || `row ${index + 1}`}`}>View details</button></td>}
               </tr>
             ))
           )}
@@ -135,21 +134,41 @@ export function FormField({ label, hint, children }) {
 
 export function ConfirmDialog({ open, title, description, confirmLabel = 'Confirm', onConfirm, onCancel }) {
   if (!open) return null;
+  return <Confirmation title={title} description={description} confirmLabel={confirmLabel} onConfirm={onConfirm} onCancel={onCancel} />;
+}
+
+function Confirmation({ title, description, confirmLabel, onConfirm, onCancel }) {
+  const { demoRole } = useAuth();
+  const ref = useModalDialog(true);
+  const titleId = useId();
+  const descriptionId = useId();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const confirm = async () => {
+    if (pending) return;
+    setPending(true);
+    setError('');
+    try { await onConfirm(); }
+    catch (failure) { setError(failure.message || 'The action failed. Please try again.'); }
+    finally { setPending(false); }
+  };
   return (
-    <div className="nx-confirm-dialog" role="dialog" aria-modal="true">
+    <dialog ref={ref} className="nx-confirm-dialog" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} aria-busy={pending} onCancel={event => { event.preventDefault(); event.stopPropagation(); if (!pending) onCancel(); }}>
       <div className="nx-confirm-dialog__card">
-        <h3 className="nx-confirm-dialog__title">{title}</h3>
-        {description && <p className="nx-confirm-dialog__description">{description}</p>}
+        <h2 id={titleId} className="nx-confirm-dialog__title">{title}</h2>
+        {demoRole && <p className="nx-demo-banner">Demo mode · Fictional records</p>}
+        {description && <p id={descriptionId} className="nx-confirm-dialog__description">{description}</p>}
+        {error && <p role="alert">{error}</p>}
         <div className="nx-confirm-dialog__actions">
-          <button type="button" className="nx-btn nx-btn--secondary" onClick={onCancel}>
+          <button type="button" className="nx-btn nx-btn--secondary" disabled={pending} onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="nx-btn nx-btn--primary" onClick={onConfirm}>
-            {confirmLabel}
+          <button type="button" className="nx-btn nx-btn--primary" disabled={pending} onClick={confirm}>
+            {pending ? 'Working…' : confirmLabel}
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
