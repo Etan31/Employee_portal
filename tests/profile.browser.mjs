@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+const origin = 'http://127.0.0.1:5191';
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5191', '--strictPort'], { env: { ...process.env, VITE_SUPABASE_URL: 'http://127.0.0.1:59999', VITE_SUPABASE_PUBLISHABLE_KEY: 'test-only-key' }, stdio: 'pipe', windowsHide: true });
+let browser;
+try {
+  await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Preview failed to start')), 20000); server.stdout.on('data', data => { if (data.toString().includes('127.0.0.1')) { clearTimeout(timer); resolve(); } }); server.on('exit', code => reject(new Error(`Preview exited ${code}`))); });
+  browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  const requests = [], errors = [];
+  await context.route('**/*', route => { const url = new URL(route.request().url()); if (url.origin === 'http://127.0.0.1:59999' || url.pathname.startsWith('/api/')) requests.push(url.href); return url.origin === origin ? route.continue() : route.abort(); });
+  const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => { if (!sessionStorage.getItem('s03-start')) { sessionStorage.setItem('s03-start', '1'); sessionStorage.setItem('nx:demoRole', 'employee'); } });
+  await page.goto(`${origin}/#/profile`);
+  await page.getByRole('heading', { name: 'Personal details', exact: true }).waitFor();
+  if (process.env.PROFILE_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.PROFILE_SCREENSHOT_DIR}/profile-desktop.png`, fullPage: true });
+  const edit = page.getByRole('button', { name: 'Edit profile' });
+  assert.equal(await edit.count(), 1);
+  await edit.click();
+  const dialog = page.getByRole('dialog', { name: 'Edit personal details' });
+  await dialog.waitFor();
+  async function checkDialogCentered() {
+    await page.waitForFunction(() => {
+      const element = document.querySelector('.ph-dialog');
+      return element && element.getBoundingClientRect().height <= innerHeight;
+    });
+    const box = await dialog.boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(Math.abs(box.x + box.width / 2 - viewport.width / 2) < 2, 'dialog is horizontally centered');
+    assert.ok(Math.abs(box.y + box.height / 2 - viewport.height / 2) < 2, 'dialog is vertically centered');
+    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, `dialog fits in viewport: ${JSON.stringify({ box, viewport })}`);
+  }
+  await checkDialogCentered();
+  assert.equal(await dialog.locator('input').count(), 6);
+  assert.equal(await dialog.getByLabel('Personal email').count(), 0);
+  assert.equal(await dialog.getByLabel('Preferred name').count(), 0);
+  await page.getByLabel('Phone', { exact: true }).fill('555-0101');
+  await page.getByLabel('Pronouns').fill('they/them');
+  await page.getByLabel('Date of birth').fill('1990-02-03');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByText('Demo personal details saved for this tab session.').waitFor();
+  await page.reload(); await page.getByText('555-0101').waitFor();
+  await edit.click(); await page.keyboard.press('Escape');
+  assert.equal(await dialog.count(), 0);
+  assert.equal(await edit.evaluate(element => element === document.activeElement), true);
+  await page.evaluate(async () => { const store = await import('/client/src/data/demoStore.js'); store.dispatchDemoOperation('manager', { type: 'employment.update', payload: { employee_id: 'demo-emp-001', changes: { job_title: 'Fictional Senior Specialist' }, reason: 'Demo promotion' } }); });
+  await page.getByText('Fictional Senior Specialist').waitFor();
+  const privacy = await page.evaluate(async () => { const store = await import('/client/src/data/demoStore.js'); return { directory: store.readDemoEntities('manager', 'employees', { scope: 'directory' }), teamPrivate: store.readDemoEntities('manager', 'employee_private', { scope: 'team' }) }; });
+  assert.equal(privacy.teamPrivate.length, 0); assert.ok(privacy.directory.every(row => !('personal_email' in row) && !('pronouns' in row)));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await edit.click(); await checkDialogCentered();
+  if (process.env.PROFILE_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.PROFILE_SCREENSHOT_DIR}/profile-dialog-mobile.png` });
+  await page.setViewportSize({ width: 320, height: 480 }); await checkDialogCentered();
+  await dialog.getByRole('button', { name: 'Save changes' }).scrollIntoViewIfNeeded();
+  assert.equal(await dialog.getByRole('button', { name: 'Save changes' }).isVisible(), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.ok(await page.locator('.ph-identity').evaluate(element => element.getBoundingClientRect().width) > 150, 'profile identity remains readable on mobile');
+  assert.deepEqual(errors, []); assert.deepEqual(requests, []);
+  console.info('S03 profile validation, persistence, employment projection, privacy, mobile width and service isolation passed.');
+} finally { await browser?.close(); server.kill(); }
