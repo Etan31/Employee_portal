@@ -94,11 +94,11 @@ try {
       assert.equal(await page.getByText('real@example.test', { exact: true }).count(), 0);
     }
     await page.goto(`${origin}/#/profile`);
-    const search = page.getByRole('textbox', { name: 'Search pages and people' });
+    const search = page.getByRole('combobox', { name: 'Search pages and people' });
     await search.fill('Maya');
-    await page.getByRole('button', { name: /Maya Solis.*Operations Specialist/ }).waitFor();
+    await page.getByRole('listbox', { name: 'Search results' }).getByRole('option', { name: /Maya Solis.*Operations Specialist/ }).waitFor();
     await search.fill('zzzzzz');
-    await page.getByText('No matches for "zzzzzz"').waitFor();
+    await page.getByText('No matches for “zzzzzz”. Try a name or page title.').waitFor();
     await search.press('Escape');
   }
   await page.getByLabel('Demo role', { exact: true }).selectOption('admin');
@@ -118,7 +118,7 @@ try {
   assert.equal(await page.getByLabel('New password').count(), 0);
   await page.goto(`${origin}/#/dashboard`);
   await page.getByRole('button', { name: 'Reset demo', exact: true }).click();
-  await page.getByRole('button', { name: 'Cancel reset' }).click();
+  await page.getByRole('dialog', { name: 'Reset fictional demo records?' }).getByRole('button', { name: 'Cancel', exact: true }).click();
   assert.match(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), /Maya Edited/);
   await page.getByRole('button', { name: 'Reset demo', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm demo reset' }).click();

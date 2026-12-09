@@ -64,8 +64,7 @@ try {
   await page.screenshot({ path: 'tests/artifacts/f03-task-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 900 });
   const closeMenu = page.getByRole('button', { name: 'Close menu', exact: true });
-  const closeBounds = await closeMenu.boundingBox();
-  if (closeBounds && closeBounds.x >= 0 && closeBounds.x + closeBounds.width <= 390) await closeMenu.click();
+  if (await closeMenu.isVisible()) await closeMenu.click();
   await page.screenshot({ path: 'tests/artifacts/f03-task-phone.png', fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: 'Reset demo', exact: true }).click();
