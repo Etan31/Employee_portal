@@ -83,7 +83,7 @@ export const FAQS = [
     id: "faq-4",
     question: "Where do I find the list of company holidays?",
     answer:
-      "The Calendar page shows Philippine public holidays alongside team leave, and the Time Management page lists your upcoming time off.",
+      "The Calendar page shows Philippine public holidays alongside team leave, and the Time Management page lists upcoming holidays and your leave requests.",
   },
   {
     id: "faq-5",

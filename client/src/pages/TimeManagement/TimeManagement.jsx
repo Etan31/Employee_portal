@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -361,7 +361,7 @@ function HolidaysPanel() {
   return (
     <section className="nx-card nx-tm-holidays-panel">
       <header className="nx-tm-panel-header">
-        <h3 className="nx-tm-panel-title">Upcoming Time Off</h3>
+        <h3 className="nx-tm-panel-title">Upcoming holidays</h3>
         <button className="nx-tm-link-btn" onClick={() => setShowAll((v) => !v)}>
           {showAll ? "Show Less" : "View All"}
         </button>
@@ -406,6 +406,8 @@ function LeaveRequestSidebar({ onClose, onSubmit, defaultLeaveType = "" }) {
   const [recipientInput, setRecipientInput] = useState("");
   const [files, setFiles] = useState([]);
   const [errors, setErrors] = useState({});
+  const submitErrorRef = useRef(null);
+  useEffect(() => { if (errors.submit) submitErrorRef.current?.focus(); }, [errors.submit]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -446,13 +448,13 @@ function LeaveRequestSidebar({ onClose, onSubmit, defaultLeaveType = "" }) {
   const handleSubmit = () => {
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
-    onSubmit({
+    try { onSubmit({
       ...form,
       recipients: selectedRecipients,
       attachments: files.map((f) => f.name),
       status: "pending",
     });
-    onClose();
+    onClose(); } catch (error) { setErrors({ ...errs, submit: error.message }); }
   };
 
   const field = (key, value) => {
@@ -479,6 +481,7 @@ function LeaveRequestSidebar({ onClose, onSubmit, defaultLeaveType = "" }) {
         </header>
 
         <div className="nx-tm-panel__body">
+          {errors.submit && <p role="alert" tabIndex={-1} ref={submitErrorRef}>{errors.submit}</p>}
           {/* Leave Type */}
           <div className="nx-tm-form-group">
             <label className="nx-tm-form-label">Leave Type</label>
@@ -785,7 +788,7 @@ function CorrectionForm({ corrections, onSubmit }) {
     <section className="nx-card nx-tm-correction-panel">
       <header className="nx-tm-panel-header">
         <div>
-          <h3 className="nx-tm-panel-title">Missed-Punch Correction</h3>
+          <h3 className="nx-tm-panel-title">Attendance correction</h3>
           <p className="nx-tm-panel-subtitle">Request a fix for a missing or incorrect punch</p>
         </div>
       </header>
@@ -820,14 +823,14 @@ function CorrectionForm({ corrections, onSubmit }) {
         {error && <span className="nx-tm-form-error">{error}</span>}
         <button type="submit" className="nx-tm-btn-primary">
           <Icon name="check" size={14} />
-          Submit Correction
+          Submit attendance correction
         </button>
       </form>
-      <h4 className="nx-tm-subheading">Correction requests</h4>
+      <h4 className="nx-tm-subheading">Attendance corrections</h4>
       {corrections.length === 0 ? (
         <div className="nx-empty-state">
-          <h3 className="nx-empty-state__title">No correction requests</h3>
-          <p className="nx-empty-state__description">Submitted corrections will appear here.</p>
+          <h3 className="nx-empty-state__title">No attendance corrections</h3>
+          <p className="nx-empty-state__description">Submitted attendance corrections will appear here.</p>
         </div>
       ) : (
         <ul className="nx-tm-correction-list">
@@ -890,7 +893,7 @@ function AttendanceHistory() {
 }
 
 export function TimeManagement() {
-  const { leaveRequests, addLeaveRequest } = useAppData();
+  const { leaveRequests, addLeaveRequest, demo } = useAppData();
   const clock = useClock();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [defaultLeaveType, setDefaultLeaveType] = useState("");
@@ -922,7 +925,7 @@ export function TimeManagement() {
 
   return (
     <>
-      <DemoBanner />
+      <DemoBanner mode={demo ? 'DEMO' : 'WIRE'} note={demo ? 'Fictional leave requests share state in this demo tab. Clock controls, corrections and balance displays currently use separate sample data.' : 'Clock state, attendance history, balances and leave requests are sample; clock in/out, corrections and requests are not saved.'} />
       <div className="nx-col-main nx-grid-9">
         <h1 className="nx-tm-page-title">Time Management</h1>
         <ClockCard clock={clock} punches={punches} onClockIn={handleClockIn} onClockOut={handleClockOut} />

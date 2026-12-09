@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { staffRpc, sendInvitation } from '../../api/staff.api.js';
-import { DemoBanner } from '../../components/SharedUI.jsx';
 import './Workspace.css';
 
 const blank = { employee_no: '', first_name: '', last_name: '', work_email: '', job_title: '', hire_date: '', department_id: '', manager_id: '' };
 const statusLabel = value => ({ pending_onboarding: 'Awaiting onboarding', invited: 'Invited', active: 'Active', suspended: 'Suspended', deactivated: 'Deactivated', terminated: 'Terminated', requested: 'Requested', sending: 'Sending / retry pending', sent: 'Sent', accepted: 'Accepted', cancelled: 'Cancelled' })[value] || 'Not requested';
 export function StaffAdministration({ accounts = false }) {
-  const { permissions } = useAuth();
+  const { permissions, demoRole } = useAuth();
   const hr = !accounts && permissions.includes('employee.update_employment');
   const [data, setData] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -36,8 +35,9 @@ export function StaffAdministration({ accounts = false }) {
     setEditing(row?.id ?? null); setFields(row ? Object.fromEntries(Object.keys(blank).map(key => [key, row[key] || ''])) : blank);
     setReason(''); setTransition(null);
   }
-  return <section className="nx-workspace"><DemoBanner /><header><h1 className="nx-h1">{accounts ? 'Invitations & Accounts' : 'Employee Lifecycle'}</h1>
+  return <section className="nx-workspace"><header><h1 className="nx-h1">{accounts ? 'Invitations & Accounts' : 'Employee Lifecycle'}</h1>
     <p>{accounts ? 'Send requested invitations and manage account eligibility. Elevated roles are assigned in Roles & Permissions.' : 'Create staff records, maintain reporting relationships, then request account provisioning.'}</p></header>
+    {demoRole && <p>Fictional account preview. Invitation delivery and account changes are unavailable in this demo foundation.</p>}
     {error && <div role="alert">{error} <button className="nx-workspace__button" onClick={() => setAttempt(value => value + 1)}>Retry loading</button></div>}
     {notice && <p role="status">{notice}</p>}
     {!data && !error && <p role="status">Loading staff records…</p>}
@@ -63,8 +63,8 @@ export function StaffAdministration({ accounts = false }) {
       <tbody>{data.employees.map(row => <tr key={row.id}><td>{row.first_name} {row.last_name}<br />{row.work_email}</td><td>{statusLabel(row.employment_status || row.account_status)}</td><td>{statusLabel(row.invitation_state)}</td>
         <td><div className="nx-workspace__actions">{hr && <><button className="nx-workspace__button" disabled={busy} onClick={() => edit(row)}>Edit staff</button>
           {row.employment_status === 'pending_onboarding' && !row.invitation_state && <button className="nx-workspace__button" disabled={busy} onClick={() => run(() => staffRpc('request_staff_invitation', { staff_id: row.id }), 'Provisioning requested. A system administrator can now send the invitation.')}>Request account</button>}</>}
-          {accounts && permissions.includes('account.invite') && ['requested', 'sending', 'sent'].includes(row.invitation_state) && <button className="nx-workspace__button" disabled={busy} onClick={() => run(() => sendInvitation(row.id), 'Invitation sent. Staff access remains blocked until verified onboarding is complete.')}>{row.invitation_state === 'sent' ? 'Resend invitation' : 'Send invitation'}</button>}
-          {accounts && permissions.includes('account.deactivate') && row.account_status !== 'deactivated' && <>
+          {accounts && !demoRole && permissions.includes('account.invite') && ['requested', 'sending', 'sent'].includes(row.invitation_state) && <button className="nx-workspace__button" disabled={busy} onClick={() => run(() => sendInvitation(row.id), 'Invitation sent. Staff access remains blocked until verified onboarding is complete.')}>{row.invitation_state === 'sent' ? 'Resend invitation' : 'Send invitation'}</button>}
+          {accounts && !demoRole && permissions.includes('account.deactivate') && row.account_status !== 'deactivated' && <>
             {row.account_status !== 'invited' && <button className="nx-workspace__button" disabled={busy} onClick={() => { setTransition({ row, status: row.account_status === 'suspended' ? 'active' : 'suspended' }); setReason(''); }}>{row.account_status === 'suspended' ? 'Restore access' : 'Suspend'}</button>}
             <button className="nx-workspace__button" disabled={busy} onClick={() => { setTransition({ row, status: 'deactivated' }); setReason(''); }}>Deactivate</button></>}
         </div></td></tr>)}</tbody></table>{!data.employees.length && <p>No staff records yet. HR can add the first staff member.</p>}</div>}

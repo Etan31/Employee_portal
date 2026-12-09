@@ -63,7 +63,7 @@ export function HRPolicies() {
 
   return (
     <div className="hrp-page">
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Policy documents and acknowledgment badges are sample; nothing is published or acknowledged." />
       <header className="hrp-header">
         <h1 className="nx-h1">HR Policies</h1>
         <p className="hrp-sub">

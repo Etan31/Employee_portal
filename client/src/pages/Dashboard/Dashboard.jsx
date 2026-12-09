@@ -186,7 +186,7 @@ export function Dashboard() {
 
   return (
     <>
-      <DemoBanner />
+      <DemoBanner mode="PARTIAL" note="Metrics, requests, tasks and events are sample; your identity, roles and navigation are live. Tile choices are not saved." />
       {/* Left Column */}
       <div className="nx-col-main nx-grid-9">
 

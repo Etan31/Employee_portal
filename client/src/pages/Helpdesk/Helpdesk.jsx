@@ -83,7 +83,7 @@ export function Helpdesk() {
 
   return (
     <div className="hd-page">
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Tickets and FAQs are sample; new tickets are not saved and ticket rows have no detail view." />
       <header className="hd-header">
         <div>
           <h1 className="nx-h1">Helpdesk</h1>

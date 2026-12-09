@@ -238,7 +238,7 @@ export function Calendar() {
 
   return (
     <div className="calendar-page">
-      <DemoBanner />
+      <DemoBanner mode="PARTIAL" note="Holidays, leave and birthday events are sample and are not linked to leave requests." />
       <header className="cal-page-header">
         <div>
           <h1 className="cal-page-title">Calendar</h1>

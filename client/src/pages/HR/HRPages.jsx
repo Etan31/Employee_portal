@@ -52,7 +52,7 @@ export function HrPeopleDirectory() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Employee rows are sample; the real editor is Admin → Accounts (staff_administration RPC)." />
       <PageHeader title="HR People Directory" subtitle="Employment records within authorized HR scope." />
       <div className="nx-filter-bar">
         <MetricCard label="Headcount" value={EMPLOYEES.length} unit="people" />
@@ -98,7 +98,7 @@ export function EmployeeRecords() {
   const [selected, setSelected] = useState(EMPLOYEES[0]);
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PARTIAL" note="Records and the documents/audit tabs are sample; no staff_leave_requests RPC is called." />
       <PageHeader title="Employee Records" subtitle="Per-employee record with HR-owned tabs." />
       <FilterBar>
         <select value={selected.id} onChange={(e) => setSelected(EMPLOYEES.find((x) => x.id === e.target.value))}>
@@ -140,7 +140,7 @@ export function HrAttendance() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Attendance rows are sample; no team_attendance RPC is called." />
       <PageHeader title="Attendance (HR)" subtitle="Company attendance for authorized HR scope." />
       <FilterBar>
         <select value={employee} onChange={(e) => setEmployee(e.target.value)}>
@@ -176,7 +176,7 @@ export function EmployeeLifecycle() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PARTIAL" note="Pipeline cards and status moves are sample; real access changes live in Admin → Accounts." />
       <PageHeader title="Onboarding & Offboarding" subtitle="Pipeline by employment status." />
       <div className="nx-filter-bar">
         {["Onboarding", "Active", "Offboarding"].map((status) => (
@@ -212,7 +212,7 @@ export function LeavePolicies() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Leave types are sample; editor fields are unwired and no save_leave_type/save_leave_policy RPC is called." />
       <PageHeader title="Leave Policies" subtitle="Leave types and policy editor (hours only)." />
       <DataTable
         columns={[
@@ -259,7 +259,7 @@ export function LeaveAdjustments() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Ledger and adjustments are sample; no adjust_leave_balance RPC is called and the 'before' balance is invented." />
       <PageHeader title="Leave Adjustments" subtitle="Adjust leave balances with mandatory reason (hours)." />
       <form className="nx-card" onSubmit={submit}>
         <div className="nx-filter-bar">
@@ -298,7 +298,7 @@ export function HolidayCalendarHr() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="WIRE" note="Holidays are sample; Add Holiday → Save does nothing and no save_holiday RPC is called." />
       <PageHeader title="Holiday Calendar" subtitle="Manage company holidays." actions={<button className="nx-btn nx-btn--primary" onClick={() => setShowForm((v) => !v)}>Add Holiday</button>} />
       <FilterBar>
         <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
@@ -336,7 +336,7 @@ export function PolicyAdministration() {
   const [items, setItems] = useState(POLICIES);
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Policies and acknowledgment counts are sample; Publish/Archive do not change data or persist." />
       <PageHeader title="Policies & Acknowledgments" subtitle="Publish and track policy acknowledgments." />
       <DataTable
         columns={[
@@ -359,7 +359,7 @@ export function PolicyAdministration() {
 export function HrRequests() {
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PLANNED" note="Request rows are sample; there is no workflow backend and no actions." />
       <PageHeader title="HR Requests" subtitle="Planned — no workflow backend." />
       <p className="nx-small">Planned — no workflow backend.</p>
       <DataTable
@@ -384,7 +384,7 @@ export function HrReports() {
 
   return (
     <div>
-      <DemoBanner />
+      <DemoBanner mode="PARTIAL" note="Headcount is derived from sample employees; turnover and leave hours are hardcoded." />
       <PageHeader title="HR Reports" subtitle="Headcount, turnover, and leave hours." />
       <div className="nx-filter-bar">
         <MetricCard label="Headcount" value={EMPLOYEES.length} unit="people" />

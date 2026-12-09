@@ -1,5 +1,8 @@
-import { createContext, useContext, useCallback, useEffect, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { logError } from "../utils/logger.js";
+import { useAuth } from './auth.hooks.jsx';
+import { demoSessionSnapshot, subscribeDemoSession, dispatchDemoOperation, executeDemoOperation, readDemoEntities } from '../data/demoStore.js';
+import { legacyDemoAppData, legacyDemoTaskCommand, legacyDemoLeaveCommand } from '../data/demoPageAdapters.js';
 
 /**
  * App-wide mutable data shared across pages: notifications (bell + settings),
@@ -9,6 +12,37 @@ import { logError } from "../utils/logger.js";
 const AppDataContext = createContext(null);
 
 export const AppDataProvider = ({ children }) => {
+  const { demoRole } = useAuth();
+  return demoRole ? <DemoAppDataProvider persona={demoRole}>{children}</DemoAppDataProvider>
+    : <LiveAppDataProvider>{children}</LiveAppDataProvider>;
+};
+
+function DemoAppDataProvider({ children, persona }) {
+  const snapshot = useSyncExternalStore(subscribeDemoSession, demoSessionSnapshot, demoSessionSnapshot);
+  const session = JSON.parse(snapshot);
+  const records = legacyDemoAppData(session, persona);
+  const [error, setError] = useState('');
+  const change = (command, report = true) => {
+    try {
+      const result = dispatchDemoOperation(persona, command);
+      setError('');
+      return result;
+    } catch (failure) { if (report) setError(failure.message); throw failure; }
+  };
+  return <AppDataContext.Provider value={{ ...records, ready: true,
+    demo: {
+      select: (entity, options) => readDemoEntities(persona, entity, options),
+      execute: command => executeDemoOperation(persona, command),
+    },
+    unreadCount: records.notifications.filter(row => !row.is_read).length,
+    markNotificationRead: id => change({ type: 'notification.read', payload: { id } }),
+    markAllNotificationsRead: () => change({ type: 'notification.read' }),
+    addTask: task => change(legacyDemoTaskCommand(session, persona, task), false),
+    addLeaveRequest: request => change(legacyDemoLeaveCommand(session, request), false),
+  }}>{error && <p role="alert">{error}</p>}{children}</AppDataContext.Provider>;
+}
+
+const LiveAppDataProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [leaveRequests, setLeaveRequests] = useState([]);
@@ -74,6 +108,8 @@ export const AppDataProvider = ({ children }) => {
   );
 };
 
+// Context and its hook intentionally share this module.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAppData = () => {
   const context = useContext(AppDataContext);
   if (!context) {

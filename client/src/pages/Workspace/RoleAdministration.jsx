@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { getRoleAdministration, setUserRoles, getAccessAudit } from '../../api/auth.api.js';
 import { staffRpc } from '../../api/staff.api.js';
-import { DemoBanner } from '../../components/SharedUI.jsx';
 import './Workspace.css';
 
 export function RoleAdministration({ readOnly = false }) {
-  const { permissions, refreshProfile } = useAuth();
+  const { permissions, refreshProfile, demoRole } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState('');
@@ -15,7 +14,7 @@ export function RoleAdministration({ readOnly = false }) {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const editable = !readOnly && permissions.includes('role.assign');
+  const editable = !demoRole && !readOnly && permissions.includes('role.assign');
   useEffect(() => {
     let active = true;
     getRoleAdministration().then(value => { if (active) { setData(value); setError(''); } })
@@ -38,9 +37,9 @@ export function RoleAdministration({ readOnly = false }) {
     } finally { setSaving(false); }
   };
   return <section className="nx-workspace">
-    <DemoBanner />
     <header><a href="#/dashboard">System Administration</a><h1 className="nx-h1">{readOnly ? 'Accounts' : 'Roles & Permissions'}</h1>
       <p>{readOnly ? 'Account status and assigned roles.' : 'Assign one or more roles. Each change requires a reason and is recorded in the security audit.'}</p></header>
+    {demoRole && <p>Fictional role preview. Use the demo persona selector to preview capabilities; role assignment is unavailable in this foundation.</p>}
     {error && <div role="alert"><p>{error}</p><button className="nx-workspace__button" onClick={() => setAttempt(value => value + 1)}>Retry</button></div>}
     {notice && <p role="status">{notice}</p>}
     {!data && !error && <p role="status">Loading account access…</p>}
@@ -77,7 +76,7 @@ export function AccessAudit() {
     }).catch(() => { if (active) setError('Audit records could not be loaded.'); });
     return () => { active = false; };
   }, [attempt]);
-  return <section className="nx-workspace"><DemoBanner /><header><a href="#/dashboard">System Administration</a><h1 className="nx-h1">Security Audit</h1><p>The latest 100 role changes and 100 staff lifecycle events in your company. Read-only sample/live audit view.</p></header>
+  return <section className="nx-workspace"><header><a href="#/dashboard">System Administration</a><h1 className="nx-h1">Security Audit</h1><p>The latest 100 role changes and 100 staff lifecycle events in your company. Read-only sample/live audit view.</p></header>
     {error && <div role="alert">{error} <button className="nx-workspace__button" onClick={() => setAttempt(value => value + 1)}>Retry</button></div>}
     {!rows && !error && <p role="status">Loading audit records…</p>}
     {rows && <div className="nx-card nx-workspace__panel">{rows.length ? <ol className="nx-workspace__audit">{rows.map(row => <li key={row.key}>

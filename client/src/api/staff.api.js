@@ -1,6 +1,9 @@
 import { supabase } from '../lib/supabaseClient.js';
+import { activeDemoRole, assertLiveMode } from '../data/demoMode.js';
+import { demoStaffRpc, demoUnavailable } from './demo.api.js';
 
 export async function staffRpc(name, args = {}) {
+  if (activeDemoRole()) return demoStaffRpc(name, args);
   const { data, error } = await supabase.rpc(name, args).abortSignal(AbortSignal.timeout(15000));
   if (error) throw error;
   return data;
@@ -12,8 +15,10 @@ export async function getDirectory(teamOnly = false) {
     hasReports: rows.some(other => other.manager_id === row.id) }));
 }
 export async function sendInvitation(staffId) {
+  if (activeDemoRole()) return demoUnavailable();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error('Sign in again to send an invitation.');
+  assertLiveMode();
   const response = await fetch(`/api/protected/invitations/${encodeURIComponent(staffId)}/send`, {
     method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` }, signal: AbortSignal.timeout(30000),
   });

@@ -43,6 +43,7 @@ ds-bundle/
 .pnpm-store/
 tests/rbac-*.png
 tests/identity-*.png
+tests/artifacts/
 
 # Agent skills (installed globally, not in repo)
 .agents/
