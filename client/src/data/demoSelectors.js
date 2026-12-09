@@ -59,7 +59,8 @@ export function selectDemo(state, key, entity, options = {}) {
   switch (entity) {
     case 'employees':
       requireDemo(scope !== 'directory' || actor.can('directory.read') || actor.can('org.read'), 'denied', 'Directory access is unavailable.');
-      rows = state.employees.filter(row => scope === 'directory' || scoped(row.id)).map(row => demoWorkFields(state, row)); break;
+      rows = state.employees.filter(row => scope === 'directory' || scoped(row.id)).map(row => ({ ...demoWorkFields(state, row),
+        ...(scope === 'self' ? { employee_no: row.employee_no, company: row.company, hire_date: row.hire_date, timezone: row.timezone } : {}) })); break;
     case 'employee_private': rows = state.employee_private.filter(row => scoped(row.employee_id) && (scope === 'self' || scope === 'hr' && actor.can('employee.read_private'))); break;
     case 'departments': rows = state.departments; break;
     case 'leave_types': rows = state.leave_types; break;
