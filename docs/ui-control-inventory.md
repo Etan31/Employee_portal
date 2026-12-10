@@ -457,3 +457,7 @@ These checks do not certify browser cross-page flows, visual/accessibility behav
 ### S03 deferred production requirements
 
 Demo self-service fields are tab-session simulations. Production personal and emergency-contact editing requires an independently authorized service contract, validation, private-data access controls, and audit policy; the live Profile remains display-name-only. Manager and HR employment editing likewise requires separate production authorization and audit contracts. S03 verifies the shared-state projection, not complete manager or HR page flows.
+
+### S06 deferred production requirements
+
+The live directory continues to use the existing staff directory service and its authorization. Production employment changes and their audit and scope enforcement require separately authorized backend contracts; the demo directory only projects fictional session changes. Complete manager and HR editing flows remain for their owning cards and Q01.
