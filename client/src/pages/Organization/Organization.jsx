@@ -26,48 +26,6 @@ function PrintIcon() {
   );
 }
 
-const STAT_ICONS = {
-  users: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx={9} cy={7} r={4}/>
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-    </svg>
-  ),
-  layout: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <rect x={3} y={3} width={18} height={18} rx={2}/>
-      <line x1={3} y1={9} x2={21} y2={9}/><line x1={9} y1={21} x2={9} y2={9}/>
-    </svg>
-  ),
-  branch: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <line x1={6} y1={3} x2={6} y2={15}/>
-      <circle cx={18} cy={6} r={3}/><circle cx={6} cy={18} r={3}/>
-      <path d="M18 9a9 9 0 0 1-9 9"/>
-    </svg>
-  ),
-  check: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-      <circle cx={8.5} cy={7} r={4}/><polyline points="17 11 19 13 23 9"/>
-    </svg>
-  ),
-};
-
-function StatCard({ icon, label, value, color }) {
-  return (
-    <div className="org-stat-card">
-      <div className={`org-stat-icon org-stat-icon--${color}`}>
-        {STAT_ICONS[icon]}
-      </div>
-      <div>
-        <div className={`org-stat-value org-stat-value--${color}`}>{value}</div>
-        <div className="org-stat-label">{label}</div>
-      </div>
-    </div>
-  );
-}
-
 export default function Organization() {
   const [search, setSearch] = useState("");
   const [view, setView] = useState("org");
@@ -93,32 +51,31 @@ export default function Organization() {
     <div className="organization-page">
       <header className="org-header">
         <div className="org-header-left">
-          <div className="org-title-row">
-            <h1 className="org-title">Organization</h1>
-            {stats && <span className="org-badge">{stats.total} employees</span>}
-          </div>
-          <p className="org-sub">Explore structure, reporting lines, and roles across Nexus.</p>
+          <h1 className="org-title">Organization</h1>
+          <p className="org-sub">Find people and explore how teams work together.</p>
         </div>
         <div className="org-header-actions">
           <button className="org-export-btn" onClick={() => window.print()}>
             <PrintIcon />
-            Export
+            Print organization
           </button>
         </div>
       </header>
 
-      {demoRole && <p className="nx-demo-banner"><strong>Demo mode · Fictional records.</strong> Reporting lines reflect changes in this tab session.</p>}
-
       {stats && (
-        <div className="org-stats">
-          <StatCard icon="users"  label="Total Employees"   value={stats.total} color="blue" />
-          <StatCard icon="layout" label="Departments"       value={stats.units} color="purple" />
-          <StatCard icon="branch" label="Reporting Levels"  value={stats.reportingLevels} color="emerald" />
-          <StatCard icon="check"  label="Individual Contributors" value={stats.individualContributors} color="amber" />
-        </div>
+        <dl className="org-stats" aria-label="Organization summary">
+          <div><dt>People</dt><dd>{stats.total}</dd></div>
+          <div><dt>Departments</dt><dd>{stats.units}</dd></div>
+          <div><dt>Reporting levels</dt><dd>{stats.reportingLevels}</dd></div>
+          <div><dt>Individual contributors</dt><dd>{stats.individualContributors}</dd></div>
+        </dl>
       )}
 
       <div className="org-chart-card">
+        <div className="org-section-heading">
+          <div><h2>Explore the organization</h2><p>Search for a colleague or browse reporting lines.</p></div>
+          {stats && <span className="org-count">{stats.total} {stats.total === 1 ? 'person' : 'people'}</span>}
+        </div>
         <div className="org-toolbar">
           <div className="org-search-wrap">
             <SearchIcon />

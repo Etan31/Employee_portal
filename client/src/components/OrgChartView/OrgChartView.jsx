@@ -16,27 +16,29 @@ function filterTree(nodes, query) {
   });
 }
 
-function NodeCard({ node }) {
+function NodeCard({ node, highlighted }) {
   const profile = node.data?.profile || {};
   const initials = (profile.name || node.label || '').split(' ').map(part => part[0]).slice(0, 2).join('');
-  return <div className="node-card">
+  const emailParts = (profile.email || '').split('@');
+  return <div className={`node-card${highlighted ? ' node-card--match' : ''}`}>
     <div className="node-top">
       <div className="avatar" aria-hidden="true"><div className="avatar-placeholder">{initials}</div></div>
       <div className="node-info">
         <div className="node-name">{profile.name || node.label}</div>
         <div className="node-position">{profile.position || '—'}</div>
-        <div className="node-email">{profile.email || ''}</div>
+        {profile.unit && <div className="node-unit">{profile.unit}</div>}
+        <div className="node-email">{emailParts.length === 2 ? <>{emailParts[0]}@<wbr />{emailParts[1]}</> : profile.email || ''}</div>
         {node.reportingIssue && <div className="org-reporting-issue">{node.reportingIssue}</div>}
       </div>
     </div>
   </div>;
 }
 
-function OrgNode({ node }) {
+function OrgNode({ node, query }) {
   return <div className="org-node-wrap">
-    <NodeCard node={node} />
+    <NodeCard node={node} highlighted={!!query && matches(node, query)} />
     {!!node.children?.length && <div className="org-children">
-      {node.children.map(child => <OrgNode key={child.key} node={child} />)}
+      {node.children.map(child => <OrgNode key={child.key} node={child} query={query} />)}
     </div>}
   </div>;
 }
@@ -52,7 +54,7 @@ function TreeNode({ node, searching }) {
         aria-label={`${expanded ? 'Collapse' : 'Expand'} reports for ${node.label}`} onClick={() => setOpen(!open)}>
         <span aria-hidden="true">{expanded ? '−' : '+'}</span>
       </button> : <span className="tree-toggle" aria-hidden="true" />}
-      <span className="tree-label">{node.label}</span>
+      <span className={`tree-label${searching && matches(node, searching) ? ' tree-label--match' : ''}`}>{node.label}</span>
       {profile.position && <span className="tree-meta">{profile.position}</span>}
       {node.reportingIssue && <span className="org-reporting-issue">{node.reportingIssue}</span>}
     </div>
@@ -80,12 +82,12 @@ export default function OrgChartView({ searchQuery = '', nodes = [], demoMode = 
   const hasIssues = (items) => items.some(node => node.reportingIssue || hasIssues(node.children || []));
   return <div className="org-wrapper">
     {hasIssues(nodes) && <p className="org-issue-notice" role="status">Some reporting lines are unavailable or circular. Affected people appear at the top level.</p>}
-    {query && <p className="org-search-result" role="status">{matchingIds.size} {matchingIds.size === 1 ? 'person matches' : 'people match'} your search.{view !== 'list' && matchingIds.size > 0 ? ' Reporting lines are shown for context.' : ''}</p>}
+    {query && <p className="org-search-result" role="status">{matchingIds.size} {matchingIds.size === 1 ? 'person matches' : 'people match'} your search.{view !== 'list' && matchingIds.size > 0 ? ' Matching people are highlighted; reporting lines are shown for context.' : ''}</p>}
     <div className="view-area">
       {query && !matchingIds.size ? <p>No people found. Try another name, role, department, or work email.</p> : <>
         {view === 'list' && <ListView nodes={listNodes} demoMode={demoMode} />}
-        {view === 'tree' && <ul className="tree-view simple-card">{filtered.map(node => <TreeNode key={node.key} node={node} searching={!!query} />)}</ul>}
-        {view === 'org' && <div className="org-view simple-card"><div className="org-chart">{filtered.map(node => <OrgNode key={node.key} node={node} />)}</div></div>}
+        {view === 'tree' && <ul className="tree-view simple-card">{filtered.map(node => <TreeNode key={node.key} node={node} searching={query} />)}</ul>}
+        {view === 'org' && <div className="org-view simple-card" tabIndex={0} aria-label="Organization chart, scroll horizontally to explore"><div className="org-chart">{filtered.map(node => <OrgNode key={node.key} node={node} query={query} />)}</div></div>}
       </>}
     </div>
   </div>;
