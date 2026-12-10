@@ -461,3 +461,5 @@ Demo self-service fields are tab-session simulations. Production personal and em
 ### S06 deferred production requirements
 
 The live directory continues to use the existing staff directory service and its authorization. Production employment changes and their audit and scope enforcement require separately authorized backend contracts; the demo directory only projects fictional session changes. Complete manager and HR editing flows remain for their owning cards and Q01.
+
+S10 organization view: the existing live directory remains the source for the live chart. Production reporting-line mutations require separately authorized server-side existence, cycle, scope, and audit enforcement; the demo's client-side checks do not provide backend security. Full manager/HR-to-organization browser flows remain for their page cards and Q01.

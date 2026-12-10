@@ -35,7 +35,7 @@ Run the foundation cards first. Then complete the page cards in the suggested or
 >
 > **Out of Scope:** No new backend/API integration, schema or migration changes, deployment changes, new dependencies, live permission-grant changes, or commits. Never send demo writes to live services or mix fictional and real records in one demo view. Do not simulate a real email, file upload, integration, health check, or server persistence.
 >
-> **Done When:** The card's acceptance checks pass, live behavior is preserved, demo data is labeled, no relevant control silently discards input, and `pnpm build` plus relevant targeted checks pass. Record deferred backend requirements clearly. Do not claim a cross-page UI flow is verified until the participating page cards are complete.
+> **Done When:** The card's acceptance checks pass, live behavior is preserved, demo data is labeled, no relevant control silently discards input, and `pnpm build` plus relevant targeted checks pass. Record deferred backend requirements clearly. Add Brief description to the changes made on `activity-log.md`. Do not claim a cross-page UI flow is verified until the participating page cards are complete.
 >
 > **Execution note:** Use one card per session by default. Cards sharing a component or stylesheet must be coordinated sequentially. A card can verify its shared-state contract before peer pages are complete; Q01 verifies the complete cross-role UI flows.
 
