@@ -16,7 +16,7 @@ Run the foundation cards first. Then complete the page cards in the suggested or
 
 > **Goal:** Complete the specified frontend page or shared capability while preserving the Nexus visual identity and existing live behavior.
 >
-> **Read First:** Read `PRODUCT.md`, `DESIGN.md`, `docs/frontend-role-ui-spec.md`, `docs/permission-matrix-and-glossary.md`, `docs/ui-control-inventory.md`, and the files listed in the card. Treat `docs/frontend-ui-audit.md` and the existing prompt pack as historical guidance; verify claims against current code. Use the installed `ui-ux-pro-max` and `impeccable` skills where relevant to the UI work.
+> **Read First:** Read `PRODUCT.md`, `DESIGN.md`, `docs/frontend-role-ui-spec.md`, `docs/permission-matrix-and-glossary.md`, `docs/ui-control-inventory.md`, and the files listed in the card. Treat `docs/frontend-ui-audit.md` and the existing prompt pack as historical guidance; verify claims against current code. Use the installed `ui-ux-pro-max` skills where relevant to the UI work.
 >
 > **Scope:** Use a clearly labeled, fully isolated demo mode with fictional personas and records. Demo changes share state across the relevant demo pages, survive refresh and persona changes in the same tab, and reset when the tab session ends. Provide a manual demo reset. Keep live mode's existing integrations intact.
 >
