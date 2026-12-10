@@ -1,7 +1,7 @@
 .org-wrapper { display: flex; flex-direction: column; gap: var(--nx-sp-3); }
 .org-controls, .view-group { display: flex; flex-wrap: wrap; gap: var(--nx-sp-1); }
-.view-group { box-sizing: border-box; height: calc(var(--nx-sp-6) + var(--nx-sp-1)); padding: var(--nx-sp-1); background: var(--nx-surface-2); border-radius: var(--nx-radius-sm); }
-.view-group button { border: 0; background: transparent; color: var(--nx-text); padding: 0 var(--nx-sp-3); border-radius: var(--nx-radius-sm); font-size: var(--nx-fs-sm); cursor: pointer; }
+.view-group { box-sizing: border-box; height: calc(var(--nx-sp-6) + var(--nx-sp-1)); flex-wrap: nowrap; align-items: stretch; padding: var(--nx-sp-1); background: var(--nx-surface-2); border-radius: var(--nx-radius-sm); }
+.view-group button { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 0; border: 0; background: transparent; color: var(--nx-text); padding: 0 var(--nx-sp-3); border-radius: var(--nx-radius-sm); font-size: var(--nx-fs-sm); line-height: 1; white-space: nowrap; cursor: pointer; }
 .view-group button.active { background: var(--nx-surface); color: var(--nx-primary); font-weight: 600; }
 .org-wrapper button:focus-visible, .org-controls button:focus-visible { outline: 2px solid var(--nx-primary); outline-offset: 2px; }
 .org-issue-notice, .org-search-result { margin: 0; color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
