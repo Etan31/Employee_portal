@@ -1,184 +1,92 @@
-import { useState } from "react";
-import "./OrgChartView.css";
+import { useMemo, useState } from 'react';
+import { flattenOrgTree } from '../../utils/orgData.js';
+import './OrgChartView.css';
 
-function nodeMatches(node, q) {
-  if (!q) return true;
+function matches(node, query) {
   const profile = node.data?.profile || {};
-  const text = [profile.name || node.label || "", profile.position || ""].join(" ").toLowerCase();
-  return text.includes(q);
+  return [node.label, profile.name, profile.position, profile.email, profile.unit]
+    .some(value => (value || '').toLowerCase().includes(query));
+}
+
+function filterTree(nodes, query) {
+  if (!query) return nodes;
+  return nodes.flatMap(node => {
+    const children = filterTree(node.children || [], query);
+    return matches(node, query) || children.length ? [{ ...node, children }] : [];
+  });
 }
 
 function NodeCard({ node }) {
   const profile = node.data?.profile || {};
-  const initials = (profile.name || node.label || "")
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("");
-
-  return (
-    <div className="node-card">
-      <div className="node-top">
-        <div className="avatar">
-          {profile.avatar ? (
-            <img src={profile.avatar} alt="profile" />
-          ) : (
-            <div className="avatar-placeholder">{initials}</div>
-          )}
-        </div>
-        <div className="node-info">
-          <div className="node-name">{profile.name || node.label}</div>
-          <div className="node-position">{profile.position || "—"}</div>
-          <div className="node-email">{profile.email || ""}</div>
-        </div>
+  const initials = (profile.name || node.label || '').split(' ').map(part => part[0]).slice(0, 2).join('');
+  return <div className="node-card">
+    <div className="node-top">
+      <div className="avatar" aria-hidden="true"><div className="avatar-placeholder">{initials}</div></div>
+      <div className="node-info">
+        <div className="node-name">{profile.name || node.label}</div>
+        <div className="node-position">{profile.position || '—'}</div>
+        <div className="node-email">{profile.email || ''}</div>
+        {node.reportingIssue && <div className="org-reporting-issue">{node.reportingIssue}</div>}
       </div>
     </div>
-  );
+  </div>;
 }
 
-function OrgNode({ node, searchQuery = "" }) {
-  const q = searchQuery.toLowerCase().trim();
-  const hasChildren = node.children && node.children.length > 0;
-  const matches = nodeMatches(node, q);
-
-  return (
-    <div className="org-node-wrap" style={{ opacity: matches ? 1 : 0.15 }}>
-      <NodeCard node={node} />
-      {hasChildren && (
-        <div className="org-children">
-          {node.children.map((child, i) => (
-            <OrgNode key={child.key || i} node={child} searchQuery={searchQuery} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+function OrgNode({ node }) {
+  return <div className="org-node-wrap">
+    <NodeCard node={node} />
+    {!!node.children?.length && <div className="org-children">
+      {node.children.map(child => <OrgNode key={child.key} node={child} />)}
+    </div>}
+  </div>;
 }
 
-function TreeNode({ node, depth = 0, searchQuery = "" }) {
+function TreeNode({ node, searching }) {
   const [open, setOpen] = useState(true);
-  const hasChildren = node.children && node.children.length > 0;
+  const hasChildren = !!node.children?.length;
+  const expanded = searching || open;
   const profile = node.data?.profile || {};
-  const q = searchQuery.toLowerCase().trim();
-  const matches = nodeMatches(node, q);
-
-  return (
-    <div className="tree-node" style={{ paddingLeft: depth * 20 }}>
-      <div
-        className="tree-row"
-        style={{ opacity: matches ? 1 : 0.15 }}
-        onClick={() => hasChildren && setOpen((o) => !o)}
-      >
-        {hasChildren ? (
-          <span className="tree-toggle">{open ? "▾" : "▸"}</span>
-        ) : (
-          <span className="tree-toggle tree-leaf">•</span>
-        )}
-        <div>
-          <span className="tree-label">{node.label}</span>
-          {profile.position && (
-            <span className="tree-meta">{profile.position}</span>
-          )}
-        </div>
-      </div>
-      {open &&
-        hasChildren &&
-        node.children.map((child, i) => (
-          <TreeNode key={child.key || i} node={child} depth={depth + 1} searchQuery={searchQuery} />
-        ))}
+  return <li className="tree-node">
+    <div className="tree-row">
+      {hasChildren && !searching ? <button type="button" className="tree-toggle" aria-expanded={expanded}
+        aria-label={`${expanded ? 'Collapse' : 'Expand'} reports for ${node.label}`} onClick={() => setOpen(!open)}>
+        <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+      </button> : <span className="tree-toggle" aria-hidden="true" />}
+      <span className="tree-label">{node.label}</span>
+      {profile.position && <span className="tree-meta">{profile.position}</span>}
+      {node.reportingIssue && <span className="org-reporting-issue">{node.reportingIssue}</span>}
     </div>
-  );
+    {hasChildren && expanded && <ul className="tree-children">
+      {node.children.map(child => <TreeNode key={child.key} node={child} searching={searching} />)}
+    </ul>}
+  </li>;
 }
 
-function ListView({ data, searchQuery = "" }) {
-  const q = searchQuery.toLowerCase().trim();
-
-  function flatten(nodes, result = []) {
-    for (const n of nodes) {
-      result.push(n);
-      if (n.children) flatten(n.children, result);
-    }
-    return result;
-  }
-  const all = flatten(data);
-
-  return (
-    <div className="list-view simple-card">
-      <table className="list-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Position</th>
-            <th>Email</th>
-          </tr>
-        </thead>
-        <tbody>
-          {all.map((n, i) => {
-            const profile = n.data?.profile || {};
-            const rowText = [profile.name || n.label || "", profile.position || "", profile.email || ""].join(" ").toLowerCase();
-            if (q && !rowText.includes(q)) return null;
-            return (
-              <tr key={i}>
-                <td>{profile.name || n.label}</td>
-                <td>{profile.position || "—"}</td>
-                <td>
-                  {profile.email ? (
-                    <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
+function ListView({ nodes, demoMode }) {
+  const rows = flattenOrgTree(nodes);
+  return <div className="list-view simple-card"><table className="list-table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Position</th><th scope="col">Department</th><th scope="col">Work email</th></tr></thead>
+    <tbody>{rows.map(row => <tr key={row.key}><td>{row.name}</td><td>{row.position || '—'}</td>
+      <td>{row.unit || '—'}</td><td>{row.email && !demoMode ? <a href={`mailto:${row.email}`}>{row.email}</a> : row.email || '—'}</td></tr>)}</tbody>
+  </table></div>;
 }
 
-export default function OrgChartView({ searchQuery = "", nodes = [] }) {
-  const [view, setView] = useState("org");
-  const current = { org: nodes, tree: nodes };
-
-  return (
-    <div className="org-wrapper">
-      <div className="org-controls">
-        <div className="view-group">
-          {[{ id: 'org', label: 'Org chart' }, { id: 'tree', label: 'Tree' }, { id: 'list', label: 'List' }].map((item) => (
-            <button
-              key={item.id}
-              className={view === item.id ? "active" : ""}
-              onClick={() => setView(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-      </div>
-
-      <div className="view-area">
-        {view === "list" && <ListView data={current.org} searchQuery={searchQuery} />}
-
-        {view === "tree" && (
-          <div className="tree-view simple-card">
-            {current.tree.map((n, i) => (
-              <TreeNode key={n.key || i} node={n} searchQuery={searchQuery} />
-            ))}
-          </div>
-        )}
-
-        {view === "org" && (
-          <div className="org-view simple-card animate-zoom">
-            <div className="org-chart">
-              {current.org.map((n, i) => (
-                <OrgNode key={n.key || i} node={n} searchQuery={searchQuery} />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+export default function OrgChartView({ searchQuery = '', nodes = [], demoMode = false, view = 'org' }) {
+  const query = searchQuery.toLowerCase().trim();
+  const filtered = useMemo(() => filterTree(nodes, query), [nodes, query]);
+  const all = useMemo(() => flattenOrgTree(nodes), [nodes]);
+  const matchingIds = new Set(all.filter(row => [row.name, row.position, row.email, row.unit].some(value => (value || '').toLowerCase().includes(query))).map(row => row.key));
+  const listNodes = query ? all.filter(row => matchingIds.has(row.key)).map(row => ({ key: row.key, label: row.name, data: { profile: row }, children: [] })) : nodes;
+  const hasIssues = (items) => items.some(node => node.reportingIssue || hasIssues(node.children || []));
+  return <div className="org-wrapper">
+    {hasIssues(nodes) && <p className="org-issue-notice" role="status">Some reporting lines are unavailable or circular. Affected people appear at the top level.</p>}
+    {query && <p className="org-search-result" role="status">{matchingIds.size} {matchingIds.size === 1 ? 'person matches' : 'people match'} your search.{view !== 'list' && matchingIds.size > 0 ? ' Reporting lines are shown for context.' : ''}</p>}
+    <div className="view-area">
+      {query && !matchingIds.size ? <p>No people found. Try another name, role, department, or work email.</p> : <>
+        {view === 'list' && <ListView nodes={listNodes} demoMode={demoMode} />}
+        {view === 'tree' && <ul className="tree-view simple-card">{filtered.map(node => <TreeNode key={node.key} node={node} searching={!!query} />)}</ul>}
+        {view === 'org' && <div className="org-view simple-card"><div className="org-chart">{filtered.map(node => <OrgNode key={node.key} node={node} />)}</div></div>}
+      </>}
     </div>
-  );
+  </div>;
 }

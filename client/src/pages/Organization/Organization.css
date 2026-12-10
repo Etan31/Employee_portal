@@ -144,9 +144,14 @@
   position: relative;
   flex: 1 1 220px;
   min-width: 0;
+  max-width: 420px;
   display: flex;
   align-items: center;
   color: var(--nx-text-muted);
+}
+
+.org-toolbar .org-controls {
+  margin-left: auto;
 }
 
 .org-search-wrap svg {
@@ -157,6 +162,7 @@
 
 .org-search-input {
   width: 100%;
+  height: calc(var(--nx-sp-6) + var(--nx-sp-1));
   box-sizing: border-box;
   padding: var(--nx-sp-2) var(--nx-sp-3) var(--nx-sp-2) 32px;
   border-radius: var(--nx-radius-sm);

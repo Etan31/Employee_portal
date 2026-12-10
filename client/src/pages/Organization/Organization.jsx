@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import OrgChartView from "../../components/OrgChartView/OrgChartView";
-import { useAsyncData } from "../../hooks/useAsyncData.js";
+import { useAuth } from "../../hooks/auth.hooks.jsx";
+import { demoSessionRevision, subscribeDemoSession } from "../../data/demoStore.js";
 import { getOrgStats } from "../../utils/orgData.js";
 import { getDirectory } from '../../api/staff.api.js';
 import { staffTree } from '../../utils/staff-tree.js';
@@ -69,7 +70,18 @@ function StatCard({ icon, label, value, color }) {
 
 export default function Organization() {
   const [search, setSearch] = useState("");
-  const { data, loading, error } = useAsyncData(getDirectory);
+  const [view, setView] = useState("org");
+  const { demoRole } = useAuth();
+  const revision = useSyncExternalStore(subscribeDemoSession, demoSessionRevision, demoSessionRevision);
+  const directoryRevision = demoRole ? revision : 0;
+  const [result, setResult] = useState({ data: null, loading: true, error: null });
+  useEffect(() => {
+    let active = true;
+    getDirectory().then(data => { if (active) setResult({ data, loading: false, error: null }); })
+      .catch(error => { if (active) setResult({ data: null, loading: false, error }); });
+    return () => { active = false; };
+  }, [demoRole, directoryRevision]);
+  const { data, loading, error } = result;
   const tree = useMemo(() => staffTree(data || []), [data]);
 
   const stats = useMemo(() => {
@@ -95,6 +107,8 @@ export default function Organization() {
         </div>
       </header>
 
+      {demoRole && <p className="nx-demo-banner"><strong>Demo mode · Fictional records.</strong> Reporting lines reflect changes in this tab session.</p>}
+
       {stats && (
         <div className="org-stats">
           <StatCard icon="users"  label="Total Employees"   value={stats.total} color="blue" />
@@ -110,7 +124,8 @@ export default function Organization() {
             <SearchIcon />
             <input
               type="text"
-              placeholder="Search by name or role…"
+              aria-label="Search organization"
+              placeholder="Search name, role, department, or work email…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="org-search-input"
@@ -119,9 +134,16 @@ export default function Organization() {
           {search && (
             <button className="org-clear-btn" onClick={() => setSearch("")}>Clear</button>
           )}
+          {!loading && !error && !!data?.length && (
+            <div className="org-controls"><div className="view-group" role="group" aria-label="Organization view">
+              {[{ id: 'org', label: 'Org chart' }, { id: 'tree', label: 'Tree' }, { id: 'list', label: 'List' }].map(item => (
+                <button type="button" key={item.id} className={view === item.id ? 'active' : ''} aria-pressed={view === item.id} onClick={() => setView(item.id)}>{item.label}</button>
+              ))}
+            </div></div>
+          )}
         </div>
         <div className="org-chart-body">
-          {loading ? <p role="status">Loading organization…</p> : error ? <p role="alert">Organization could not be loaded. Refresh to retry.</p> : !data?.length ? <p>No active staff records yet.</p> : <OrgChartView searchQuery={search} nodes={tree} />}
+          {loading ? <p role="status">Loading organization…</p> : error ? <p role="alert">Organization could not be loaded. Refresh to retry.</p> : !data?.length ? <p>No active staff records yet.</p> : <OrgChartView searchQuery={search} nodes={tree} demoMode={!!demoRole} view={view} />}
         </div>
       </div>
     </div>
