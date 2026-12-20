@@ -162,8 +162,11 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
     mainRef.current?.focus();
   };
   const switchWorkspace = id => {
-    try { selectWorkspace(id); navigateTo('#/dashboard'); }
-    catch { setActionError('Workspace could not be remembered. Enable tab storage and try again.'); }
+    try {
+      selectWorkspace(id);
+      setActionError('');
+      if (activeRoute !== 'dashboard') navigateTo('#/dashboard');
+    } catch { setActionError('Workspace selection is not available yet. Please try again later.'); }
   };
   const openResult = item => {
     if (item.kind === 'page') navigateTo(item.route);

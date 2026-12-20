@@ -16,7 +16,7 @@ export function DashboardHome({ employeeDashboard }) {
 
   const select = event => {
     try { selectWorkspace(event.target.value); setError(''); }
-    catch { setError('Workspace could not be remembered. Enable tab storage and try again.'); }
+    catch { setError('Workspace selection is not available yet. Please try again later.'); }
   };
 
   return <>

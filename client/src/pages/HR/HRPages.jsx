@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState } from "../../components/SharedUI.jsx";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
+import { StaffAdministration } from "../Workspace/StaffAdministration.jsx";
 import "./HR.css";
 
 // HR-scoped sample data (authorized work fields only; no salary/performance).
@@ -152,40 +153,7 @@ export function HrAttendance() {
 }
 
 export function EmployeeLifecycle() {
-  const [items, setItems] = useState(EMPLOYEES);
-  const move = (id, status) => setItems((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
-
-  const columns = (status) => items.filter((e) => e.status === status);
-
-  return (
-    <div>
-      <DemoBanner mode="PARTIAL" note="Pipeline cards and status moves are sample; real access changes live in Admin → Accounts." />
-      <PageHeader title="Onboarding & Offboarding" subtitle="Pipeline by employment status." />
-      <div className="nx-filter-bar">
-        {["Onboarding", "Active", "Offboarding"].map((status) => (
-          <div key={status} className="nx-card" style={{ flex: 1, minWidth: 220 }}>
-            <h3 className="nx-h3">{status}</h3>
-            {columns(status).length === 0 ? (
-              <EmptyState title={`No ${status.toLowerCase()}`} description="No employees in this stage." />
-            ) : (
-              columns(status).map((e) => (
-                <div key={e.id} className="nx-card" style={{ margin: "8px 0", padding: 8 }}>
-                  <p>{e.name}</p>
-                  <p className="nx-small">{e.department}</p>
-                  <div className="nx-filter-bar">
-                    {status !== "Onboarding" && <button className="nx-btn nx-btn--secondary" onClick={() => move(e.id, "Onboarding")}>Move to Onboarding</button>}
-                    {status !== "Active" && <button className="nx-btn nx-btn--secondary" onClick={() => move(e.id, "Active")}>Move to Active</button>}
-                    {status !== "Offboarding" && <button className="nx-btn nx-btn--secondary" onClick={() => move(e.id, "Offboarding")}>Move to Offboarding</button>}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        ))}
-      </div>
-      <p className="nx-small">Invite affordance shown only if account.invite is held; disabled otherwise.</p>
-    </div>
-  );
+  return <StaffAdministration />;
 }
 
 export function LeavePolicies() {
