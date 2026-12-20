@@ -83,7 +83,6 @@
 .nx-demo-session__actions { display: flex; flex-wrap: wrap; gap: var(--nx-sp-2); }
 .nx-demo-session button { padding: var(--nx-sp-2) var(--nx-sp-3); min-height: 44px; border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-sm); background: var(--nx-surface); color: var(--nx-primary-700); font-size: var(--nx-fs-sm); }
 .nx-demo-session button:hover { background: var(--nx-primary-100); }
-.nx-demo-entry { display: grid; gap: var(--nx-sp-3); margin-top: var(--nx-sp-5); font-size: var(--nx-fs-sm); color: var(--nx-text); }
 .nx-shell-feedback { margin-bottom: var(--nx-sp-4); padding: var(--nx-sp-3); background: var(--nx-success-soft); color: var(--nx-success-strong); border-radius: var(--nx-radius-sm); font-size: var(--nx-fs-sm); }
 .nx-shell-feedback--error { background: var(--nx-danger-soft); color: var(--nx-danger-strong); }
 .nx-skip-link { position: fixed; left: var(--nx-sp-4); top: var(--nx-sp-4); transform: translateY(-200%); padding: var(--nx-sp-3); background: var(--nx-surface); color: var(--nx-primary-700); z-index: 100; }

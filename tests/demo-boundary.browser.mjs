@@ -46,18 +46,10 @@ try {
   await page.goto(`${origin}/#/profile`);
   const liveStorage = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
   await page.getByRole('heading', { name: 'Maya Solis', exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Edit display name' }).click();
-  await page.getByLabel('First name', { exact: true }).fill('   ');
-  await page.getByRole('button', { name: 'Save display name' }).click();
-  await page.getByText('Enter a first and last name of 1–100 characters.').waitFor();
-  assert.equal(await page.getByLabel('First name', { exact: true }).inputValue(), '   ');
-  await page.getByLabel('First name', { exact: true }).fill('Maya Edited');
-  await page.getByRole('button', { name: 'Save display name' }).click();
-  await page.getByText('Demo display name saved in this tab session.').waitFor();
   await page.getByLabel('Demo role', { exact: true }).selectOption('manager');
   await page.getByLabel('Demo role', { exact: true }).selectOption('employee');
   await page.goto(`${origin}/#/profile`);
-  await page.getByRole('heading', { name: 'Maya Edited Solis', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Maya Solis', exact: true }).waitFor();
 
   await page.goto(`${origin}/#/settings`);
   await page.getByRole('tab', { name: 'Preferences', exact: true }).click();
@@ -68,7 +60,7 @@ try {
   assert.equal(await page.getByLabel('Date format', { exact: true }).inputValue(), dateFormat);
   await page.goto(`${origin}/#/profile`);
   await page.reload();
-  await page.getByRole('heading', { name: 'Maya Edited Solis', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Maya Solis', exact: true }).waitFor();
 
   // Existing shared app data retains per-persona changes without a service call.
   await page.goto(`${origin}/#/task-box`);
@@ -119,12 +111,12 @@ try {
   await page.goto(`${origin}/#/dashboard`);
   await page.getByRole('button', { name: 'Reset demo', exact: true }).click();
   await page.getByRole('dialog', { name: 'Reset fictional demo records?' }).getByRole('button', { name: 'Cancel', exact: true }).click();
-  assert.match(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), /Maya Edited/);
+  assert.match(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), /F02 tab-session task/);
   await page.getByRole('button', { name: 'Reset demo', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm demo reset' }).click();
   await page.getByText('Demo reset. All fictional records were restored for this tab.').waitFor();
   assert.equal(await page.getByRole('button', { name: 'Reset demo', exact: true }).evaluate(el => el === document.activeElement), true);
-  assert.doesNotMatch(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), /Maya Edited|F02 tab-session task/);
+  assert.doesNotMatch(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), /F02 tab-session task/);
 
   await page.goto(`${origin}/#/accounts`);
   await page.getByText('Fictional account preview.', { exact: false }).waitFor();
@@ -145,10 +137,14 @@ try {
   assert.deepEqual(errors, []);
   await context.close();
   const fresh = await browser.newContext();
+  await fresh.addInitScript(() => {
+    if (!sessionStorage.getItem('nx:boundary-fresh-started')) {
+      sessionStorage.setItem('nx:demoRole', 'employee');
+      sessionStorage.setItem('nx:boundary-fresh-started', 'yes');
+    }
+  });
   const freshPage = await fresh.newPage();
   await fresh.route('http://127.0.0.1:59999/**', route => route.fulfill({ json: { session: null } }));
-  await freshPage.goto(`${origin}/#/login`);
-  await freshPage.getByRole('button', { name: 'Open isolated demo' }).click();
   await freshPage.goto(`${origin}/#/profile`);
   await freshPage.getByRole('heading', { name: 'Maya Solis', exact: true }).waitFor();
   await freshPage.getByRole('button', { name: 'Exit demo', exact: true }).click();

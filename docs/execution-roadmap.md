@@ -256,6 +256,8 @@ All paths below start at `tests/`. **KEEP all 23 test files and their support fi
 
 **P1 review points.** `test:rbac` runs `tests/*.test.mjs`, including imports from the retiring store. Check browser dynamic imports and injected session keys as well. `identity.browser.mjs` expects the real HR form at `#/employee-lifecycle` and a different directory no-match message from the current page. `shell.browser.mjs` references the current notification module and local mark-read controls. These are source observations. No tests ran during P0.
 
+The subsequent [P1 protection baseline](p1-protection-baseline.md) records the current check results, assertion and import dependencies, and unresolved removal blockers. It does not clear persona entry for removal.
+
 Preserve the behavior each security assertion exercises. Minimal setup changes in an existing test are allowed only if the same check remains effective. No new cases, skipping, weakening, replacing a check with a constant, or keeping a hidden application simulation to satisfy a test. If the assertion fundamentally requires a removed feature, block that removal and bring the specific conflict back for review.
 
 ## Deletion manifest
