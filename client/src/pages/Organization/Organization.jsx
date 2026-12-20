@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import OrgChartView from "../../components/OrgChartView/OrgChartView";
-import { useAsyncData } from "../../hooks/useAsyncData.js";
+import { useAuth } from "../../hooks/auth.hooks.jsx";
+import { demoSessionRevision, subscribeDemoSession } from "../../data/demoStore.js";
 import { getOrgStats } from "../../utils/orgData.js";
 import { getDirectory } from '../../api/staff.api.js';
 import { staffTree } from '../../utils/staff-tree.js';
@@ -25,51 +26,20 @@ function PrintIcon() {
   );
 }
 
-const STAT_ICONS = {
-  users: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx={9} cy={7} r={4}/>
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-    </svg>
-  ),
-  layout: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <rect x={3} y={3} width={18} height={18} rx={2}/>
-      <line x1={3} y1={9} x2={21} y2={9}/><line x1={9} y1={21} x2={9} y2={9}/>
-    </svg>
-  ),
-  branch: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <line x1={6} y1={3} x2={6} y2={15}/>
-      <circle cx={18} cy={6} r={3}/><circle cx={6} cy={18} r={3}/>
-      <path d="M18 9a9 9 0 0 1-9 9"/>
-    </svg>
-  ),
-  check: (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-      <circle cx={8.5} cy={7} r={4}/><polyline points="17 11 19 13 23 9"/>
-    </svg>
-  ),
-};
-
-function StatCard({ icon, label, value, color }) {
-  return (
-    <div className="org-stat-card">
-      <div className={`org-stat-icon org-stat-icon--${color}`}>
-        {STAT_ICONS[icon]}
-      </div>
-      <div>
-        <div className={`org-stat-value org-stat-value--${color}`}>{value}</div>
-        <div className="org-stat-label">{label}</div>
-      </div>
-    </div>
-  );
-}
-
 export default function Organization() {
   const [search, setSearch] = useState("");
-  const { data, loading, error } = useAsyncData(getDirectory);
+  const [view, setView] = useState("org");
+  const { demoRole } = useAuth();
+  const revision = useSyncExternalStore(subscribeDemoSession, demoSessionRevision, demoSessionRevision);
+  const directoryRevision = demoRole ? revision : 0;
+  const [result, setResult] = useState({ data: null, loading: true, error: null });
+  useEffect(() => {
+    let active = true;
+    getDirectory().then(data => { if (active) setResult({ data, loading: false, error: null }); })
+      .catch(error => { if (active) setResult({ data: null, loading: false, error }); });
+    return () => { active = false; };
+  }, [demoRole, directoryRevision]);
+  const { data, loading, error } = result;
   const tree = useMemo(() => staffTree(data || []), [data]);
 
   const stats = useMemo(() => {
@@ -81,36 +51,38 @@ export default function Organization() {
     <div className="organization-page">
       <header className="org-header">
         <div className="org-header-left">
-          <div className="org-title-row">
-            <h1 className="org-title">Organization</h1>
-            {stats && <span className="org-badge">{stats.total} employees</span>}
-          </div>
-          <p className="org-sub">Explore structure, reporting lines, and roles across Nexus.</p>
+          <h1 className="org-title">Organization</h1>
+          <p className="org-sub">Find people and explore how teams work together.</p>
         </div>
         <div className="org-header-actions">
           <button className="org-export-btn" onClick={() => window.print()}>
             <PrintIcon />
-            Export
+            Print organization
           </button>
         </div>
       </header>
 
       {stats && (
-        <div className="org-stats">
-          <StatCard icon="users"  label="Total Employees"   value={stats.total} color="blue" />
-          <StatCard icon="layout" label="Departments"       value={stats.units} color="purple" />
-          <StatCard icon="branch" label="Reporting Levels"  value={stats.reportingLevels} color="emerald" />
-          <StatCard icon="check"  label="Individual Contributors" value={stats.individualContributors} color="amber" />
-        </div>
+        <dl className="org-stats" aria-label="Organization summary">
+          <div><dt>People</dt><dd>{stats.total}</dd></div>
+          <div><dt>Departments</dt><dd>{stats.units}</dd></div>
+          <div><dt>Reporting levels</dt><dd>{stats.reportingLevels}</dd></div>
+          <div><dt>Individual contributors</dt><dd>{stats.individualContributors}</dd></div>
+        </dl>
       )}
 
       <div className="org-chart-card">
+        <div className="org-section-heading">
+          <div><h2>Explore the organization</h2><p>Search for a colleague or browse reporting lines.</p></div>
+          {stats && <span className="org-count">{stats.total} {stats.total === 1 ? 'person' : 'people'}</span>}
+        </div>
         <div className="org-toolbar">
           <div className="org-search-wrap">
             <SearchIcon />
             <input
               type="text"
-              placeholder="Search by name or role…"
+              aria-label="Search organization"
+              placeholder="Search name, role, department, or work email…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="org-search-input"
@@ -119,9 +91,16 @@ export default function Organization() {
           {search && (
             <button className="org-clear-btn" onClick={() => setSearch("")}>Clear</button>
           )}
+          {!loading && !error && !!data?.length && (
+            <div className="org-controls"><div className="view-group" role="group" aria-label="Organization view">
+              {[{ id: 'org', label: 'Org chart' }, { id: 'tree', label: 'Tree' }, { id: 'list', label: 'List' }].map(item => (
+                <button type="button" key={item.id} className={view === item.id ? 'active' : ''} aria-pressed={view === item.id} onClick={() => setView(item.id)}>{item.label}</button>
+              ))}
+            </div></div>
+          )}
         </div>
         <div className="org-chart-body">
-          {loading ? <p role="status">Loading organization…</p> : error ? <p role="alert">Organization could not be loaded. Refresh to retry.</p> : !data?.length ? <p>No active staff records yet.</p> : <OrgChartView searchQuery={search} nodes={tree} />}
+          {loading ? <p role="status">Loading organization…</p> : error ? <p role="alert">Organization could not be loaded. Refresh to retry.</p> : !data?.length ? <p>No active staff records yet.</p> : <OrgChartView searchQuery={search} nodes={tree} demoMode={!!demoRole} view={view} />}
         </div>
       </div>
     </div>

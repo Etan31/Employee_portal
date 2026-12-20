@@ -57,7 +57,7 @@ export function applyDemoOperation(previous, key, command, now = new Date().toIS
       fields(p, ['employee_id', 'changes', 'reason']);
       const employee_id = p.employee_id || actor.id;
       requireDemo(employee_id === actor.id && actor.can('profile.self') || actor.can('employee.update_employment') && inDemoScope(state, actor, employee_id, 'hr'), 'denied', 'Only your own or scoped HR private details can be edited.');
-      fields(p.changes, ['personal_email', 'phone', 'address', 'emergency_name', 'emergency_relationship', 'emergency_phone']);
+      fields(p.changes, ['personal_email', 'phone', 'address', 'emergency_name', 'emergency_relationship', 'emergency_phone', 'preferred_name', 'pronouns', 'date_of_birth']);
       requireDemo(Object.keys(p.changes).length, 'validation', 'Choose a private detail to update.');
       const changes = {};
       for (const [field, value] of Object.entries(p.changes)) {
@@ -65,6 +65,7 @@ export function applyDemoOperation(previous, key, command, now = new Date().toIS
         changes[field] = value.trim();
       }
       requireDemo(!changes.personal_email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(changes.personal_email), 'validation', 'Enter a valid personal email.', { personal_email: 'Enter a valid email address.' });
+      if (changes.date_of_birth) demoDate(changes.date_of_birth, 'date_of_birth');
       const row = state.employee_private.find(row => row.employee_id === employee_id);
       const before = copy(row);
       Object.assign(row, changes);

@@ -1,455 +1,154 @@
-# UI Control Inventory
+# Nexus UI control inventory
 
-**Baseline date:** 2026-12-07 (F01). **Method:** source inspection; no database or browser workflow verification.
+**P0 baseline · 20 December 2026 · Source inspection only.** This describes the current checkout. The [roadmap](execution-roadmap.md#flow-inventory) defines approved outcomes and route gates. Use each ID to find its [execution card](prompt/frontend-first-ui-completion-prompts.md). No browser, database, build or deployment result is implied.
 
-This replaces the 2026-12-06 inventory. It records current code separately from the approved future demo contract. It does not certify deployed RPCs, backend security, successful network requests, accessibility, or completed cross-role flows. No application behavior changes are part of F01.
-
-Read with [the frontend completion cards](./frontend-first-ui-completion-prompts.md), [role UI specification](./frontend-role-ui-spec.md), and [permission glossary](./permission-matrix-and-glossary.md). The [older audit](./frontend-ui-audit.md) is historical: its banner, Accounts editor, route, and workflow claims must not override this baseline. `docs/ui-completion-prompts.md`, linked by that audit, is absent in this checkout.
-
-## 1. Evidence and terminology
-
-Paths below are repository-relative. A section's **Source** applies to every control in its table; symbols identify the relevant implementation. Registry permissions come from `client/src/data/nav.js`, routing from `client/src/App.jsx`, and authorization from `client/src/utils/access.js` and `client/src/components/ProtectedRoute/ProtectedRoute.jsx`.
-
-Current data descriptions:
-
-- **Live call:** the frontend invokes a Supabase/API adapter. This is source evidence, not proof of deployment or success. Existing calls are not bypassed by the demo role selector.
-- **Fixture:** static module or inline constant; used even with live authentication.
-- **Local:** component state, lost on unmount. **Provider:** in-memory `AppDataProvider` state, retained across page navigation but lost on refresh or provider remount.
-- **Session:** `sessionStorage`, same-tab refresh persistence. **Browser:** `localStorage`, outlives a tab and is not scoped to a user here.
-- **No-op:** a displayed control has no handler, discards fields, or performs an identity update. An uncontrolled input can accept typing without an `onChange`; the problem is that no operation consumes its value.
-
-`WIRE`, `PARTIAL`, `PLANNED` below are **literal current banner props**, not readiness findings. No page passes `mode="DEMO"` or `mode="VERIFY"`. A `PARTIAL` banner does not prove that any page data is live. Canonical domain terms remain leave request, attendance correction, task, ticket, and policy; current priority/status inconsistencies are documented rather than silently normalized.
-
-### Corrections to the historical baseline
-
-| Historical claim | Current evidence |
+| Label | Meaning |
 |---|---|
-| Every sample page says DEMO | Current props are WIRE/PARTIAL/PLANNED; see route manifest. `SharedUI.jsx` interpolates the prop verbatim. |
-| Profile, Employees and Org View show an inaccurate sample banner | None renders `DemoBanner`; neither do Accounts, Roles, Security Audit, auth pages or workspace landing pages. |
-| Admin Accounts is the real HR employee editor | `App.jsx` mounts `<StaffAdministration accounts />`; `StaffAdministration.jsx` computes `hr = !accounts && permissions.includes('employee.update_employment')`. HR editing is unreachable at this route, even for a multi-role account. |
-| HR People Directory points to a working Accounts employment editor | Its WIRE banner still makes that claim, but the branch above disproves it. The inaccurate application copy is recorded, not changed in F01. |
-| Profile writes through Express PUT | `api/auth.api.js:updateUserProfile` directly calls `supabase.from('profiles').update(...).eq('id', userId).select(...).single()`. |
-| Any unknown URL renders PageStub | Unknown URLs render `NotFound` after auth. PageStub is only a registered route's missing-component fallback; all 40 current entries have implementations. |
-| Dashboard and My Dashboard are identical routes | `#/dashboard` chooses a workspace landing or employee dashboard; `#/my-dashboard` always mounts the employee Dashboard. |
-| Notification bell and profile menu links are capability-hidden | They render without per-control checks. Destination routes still enforce capabilities. |
-| Employee Records Edit is gated by employee.update_employment | The button is unconditional inside the employment tab and has no handler; only the route checks employee.read_private plus hr.workspace. |
-| Calendar has event detail; policies have detail/accordion; Org has zoom/pan | These controls are absent. Calendar chips/+N are inert; policies are read-only rows; Org offers chart/tree/list and tree collapse. |
-| Task status editing, Support watch control/status dropdown exist | Absent. Task details are read-only; assigned ticket panel has note textarea and inert Update Status only. |
-| All remaining RPCs are confirmed live; no blockers | F01 makes no database-readiness claims. The former inventory's live verification table is removed from the current baseline. |
+| REAL | Working client behavior or a call to an existing service. A working filter does not make its input records live. |
+| SAMPLE | Hardcoded business records, imported fixtures or changes held in component or provider memory. |
+| DEMO-ONLY | Depends on the fictional identity, tab session, simulated operations or alternate service path. |
+| DEAD | Unreachable branch, unused control, inert action or discarded value. Preserve security and service code even where its caller is currently unreachable. |
 
-## 2. Route and permission manifest
+Paths below are relative to `client/src/` unless marked repository-root. The same controls can have different classifications in different branches. Control groups with identical behavior share a row. **KEEP** means the existing functionality must survive cleanup.
 
-**Source:** `client/src/data/nav.js` (`SHARED_ROUTES`, `WORKSPACES`, `FEATURE_PATHS`, `ROUTES`); `client/src/App.jsx` (`PAGE_COMPONENTS`, `RouteContent`).
+## Entry, enforcement and recovery
 
-There are **40 registered routes: 9 visible primary-nav entries and 31 hidden entries** (My Dashboard, Settings, and 29 workspace modules). Hidden means omitted from primary navigation, not denied. Workspace tools link to hidden modules. Internal IDs such as `admin/accounts` are not URL aliases. Auth routes are separate App branches. There is no notifications route or workspace-root route.
-
-All capabilities in a cell are required, except the explicit dashboard OR. Section numbers point to the control evidence. Banner “none” concerns page content; the global notification panel can still show its own banner.
-
-| Hash route | Internal ID | Hidden | Required capabilities | Mounted component / controls | Banner |
-|---|---|---|---|---|---|
-| `#/dashboard` | dashboard | no | any of dashboard.read, admin.workspace, hr.workspace, manager.workspace, support.workspace | DashboardHome / Workspace / Dashboard (§4.1) | PARTIAL only in employee view |
-| `#/my-dashboard` | my-dashboard | yes | dashboard.read | Dashboard (§4.2) | PARTIAL |
-| `#/task-box` | task-box | no | task.self | TaskBox (§4.3) | PLANNED |
-| `#/profile` | profile | no | profile.self | Profile (§4.4) | none |
-| `#/time-management` | time-management | no | time.self | TimeManagement (§4.5) | WIRE |
-| `#/employees` | employees | no | directory.read | Employees (§4.6) | none |
-| `#/calendar` | calendar | no | calendar.read | Calendar (§4.7) | PARTIAL |
-| `#/hr-policies` | hr-policies | no | policy.read | HRPolicies (§4.8) | PLANNED |
-| `#/helpdesk` | helpdesk | no | ticket.self | Helpdesk (§4.9) | PLANNED |
-| `#/org-view` | org-view | no | org.read | Organization (§4.10) | none |
-| `#/settings` | settings | yes | preferences.self | Settings (§4.11) | PLANNED |
-| `#/accounts` | admin/accounts | yes | admin.workspace + account.read | StaffAdministration accounts (§5.1) | none |
-| `#/roles-permissions` | admin/roles | yes | admin.workspace + role.assign | RoleAdministration (§5.2) | none |
-| `#/organization-configuration` | admin/organization | yes | admin.workspace + org.configure | OrganizationConfig (§5.3) | PARTIAL |
-| `#/feature-flags` | admin/feature-flags | yes | admin.workspace + feature_flag.manage | FeatureFlags (§5.4) | PLANNED |
-| `#/integrations` | admin/integrations | yes | admin.workspace + integration.manage | Integrations (§5.5) | PLANNED |
-| `#/security-audit` | admin/audit | yes | admin.workspace + audit.read_security | AccessAudit (§5.6) | none |
-| `#/system-health` | admin/health | yes | admin.workspace + system.health | SystemHealth (§5.7) | PLANNED |
-| `#/fallback-leave-approvals` | admin/fallback-approvals | yes | admin.workspace + leave.approve_fallback | FallbackLeaveApprovals (§5.8) | WIRE |
-| `#/people-administration` | hr/employees | yes | hr.workspace + employee.read_private | HrPeopleDirectory (§6.1) | WIRE |
-| `#/employee-records` | hr/employee-records | yes | hr.workspace + employee.read_private | EmployeeRecords (§6.2) | PARTIAL |
-| `#/attendance-administration` | hr/attendance | yes | hr.workspace + attendance.read_hr | HrAttendance (§6.3) | WIRE |
-| `#/employee-lifecycle` | hr/lifecycle | yes | hr.workspace + employee.update_employment | EmployeeLifecycle (§6.4) | PARTIAL |
-| `#/leave-policies` | hr/leave-policies | yes | hr.workspace + leave.policy.manage | LeavePolicies (§6.5) | WIRE |
-| `#/leave-adjustments` | hr/leave-adjustments | yes | hr.workspace + leave.adjust | LeaveAdjustments (§6.6) | WIRE |
-| `#/holiday-administration` | hr/holidays | yes | hr.workspace + holiday.manage | HolidayCalendarHr (§6.7) | WIRE |
-| `#/policy-administration` | hr/policies | yes | hr.workspace + policy.publish | PolicyAdministration (§6.8) | PLANNED |
-| `#/people-requests` | hr/requests | yes | hr.workspace + hr.request.read | HrRequests (§6.9) | PLANNED |
-| `#/people-reports` | hr/reports | yes | hr.workspace + hr.report.read | HrReports (§6.10) | PARTIAL |
-| `#/team` | manager/team | yes | manager.workspace + team.read | TeamOverview (§7.1) | WIRE |
-| `#/team-calendar` | manager/calendar | yes | manager.workspace + team.read | TeamCalendar (§7.2) | WIRE |
-| `#/leave-approvals` | manager/leave-approvals | yes | manager.workspace + leave.approve | LeaveApprovals (§7.3) | WIRE |
-| `#/attendance-exceptions` | manager/attendance-exceptions | yes | manager.workspace + attendance.review | AttendanceExceptions (§7.4) | WIRE |
-| `#/team-tasks` | manager/tasks | yes | manager.workspace + task.assign_team | TeamTasks (§7.5) | PLANNED |
-| `#/team-reports` | manager/reports | yes | manager.workspace + team.report.read | TeamReports (§7.6) | PARTIAL |
-| `#/queues` | support/queues | yes | support.workspace + ticket.triage | QueueInbox (§8.1) | PLANNED |
-| `#/assigned-tickets` | support/my-tickets | yes | support.workspace + ticket.assigned | MyAssignedTickets (§8.2) | PLANNED |
-| `#/escalations` | support/escalations | yes | support.workspace + ticket.escalate | SlaEscalations (§8.3) | PLANNED |
-| `#/knowledge-base` | support/knowledge-base | yes | support.workspace + knowledge.read | KnowledgeBase (§8.4) | PLANNED |
-| `#/queue-analytics` | support/reports | yes | support.workspace + queue.report.read | QueueAnalytics (§8.5) | PLANNED |
-
-**Current preview gaps:** `data/demoAccess.js` gives HR and Multi-role no `attendance.read_hr`, so their HR attendance route is denied. HR's `queue.report.read` alone cannot enter Queue Analytics without `support.workspace`. Likewise employee `knowledge.read` does not grant entry to the Support knowledge route. These are observations, not authorization to change live grants. `#/leave-approvals` does not accept fallback permission; fallback has its own URL.
-
-## 3. Global shell, shared controls and state
-
-### 3.1 Shell control inventory
-
-**Source:** `client/src/layouts/DashboardLayout/DashboardLayout.jsx`; `client/src/hooks/auth.hooks.jsx`; `client/src/data/demoAccess.js`; `client/src/hooks/appData.hooks.jsx`.
-
-The shell exists only inside the protected application, not Login, AcceptInvitation, or standalone auth/crash failures.
-
-| Control / field / counter | Current behavior and source | Desired demo behavior (not implemented by F01) |
+| Entry or control | Current behavior | Source |
 |---|---|---|
-| Primary navigation links; active indicator | `permittedItems(NAV_ITEMS, permissions)` supplied by App; click changes hash and closes mobile drawer. | Keep route gates and scope-aware links. |
-| All Apps collapse/expand; Open menu; Close menu; backdrop | Local booleans; labels remain visible in mobile drawer; media-query listener closes drawer above 900px. Escape handler does not close drawer. | Keyboard/focus-complete drawer; responsive verification in F04. |
-| Sidebar Workspace select | Entry-capability-filtered workspaces plus Employee dashboard when dashboard.read; writes nx:workspace then navigates dashboard. Employee-only users still see a selector. Reads storage in render; does not update DashboardHome's local preferred state directly. | Synchronize both selectors; preserve distinct System and HR workspaces. |
-| Demo role select: Live auth, Employee, Manager, HR Administrator, Support Agent, System Administrator, Multi-role | DEV only; nx:demoRole session key; replaces auth context using demo-role user IDs. No related employee graph or reset. | Fictional personas, isolated data adapters, session lifetime and manual reset (F02/F03). |
-| Search text; Ctrl/Cmd+K; Enter; Escape; outside click | Searches visible permitted sidebar labels (max 4), not every registered route or requests. Focus lazily calls getDirectory when directory.read (max 5 people). Enter uses first page or Employees. Escape/outside clears query. | Include permitted destinations and fictional people; accessible result navigation. |
-| Search Page / People results; No matches | Page result navigates its hash. All person results navigate Employees without selected ID/query. Directory failures log only; no loading/error/retry UI, and cached people are not refreshed by mutations. | Preserve selection handoff; visible loading/error/empty states. |
-| Notification bell / unread badge; panel | Always rendered, no notification.read check. Badge derives provider unread count; fixture seed in data/notifications.js. | Scope to persona/capability; persistent demo indicator. |
-| Mark all read; notification row click | Provider-only read flags; row click does not navigate to an entity. Relative timestamps computed on render. Empty text exists; seed failures appear as empty. | Shared scoped notification records and meaningful handoffs. |
-| Notification settings footer | Always rendered; navigates Settings; route may deny preferences.self. | Capability-appropriate control. |
-| Account menu button; identity display; My Profile; Settings | Auth profile/user data, local popover; links always rendered; target route gates only. Outside click/Escape close popovers; no focus restoration logic. | Fictional identity in demo and capability-aware menus. |
-| Logout | Calls auth signOut -> logoutUser -> Supabase signOut, including while previewing a demo role; failure logs only. Does not clear nx:demoRole. | Demo exit must remain isolated; preserve live sign-out. |
-| Brand/logo | Presentational NexusLogo; no brand navigation or persistent demo footer badge. | Preserve identity; F04 adds accurate mode visibility. |
+| F01 · empty hash and `#/login` | REAL KEEP. Empty hash selects login. Public-only guard redirects authenticated users to an exact permitted return target or home. Email, password, submit, busy and error states use Auth. Forgot opens a mail link. | `hooks/useNavigation.js`, `pages/Login/Login.jsx`, `components/ProtectedRoute/ProtectedRoute.jsx`, `api/auth.api.js` |
+| F01 · alternate entry | DEMO-ONLY. Development persona dropdown and Open isolated demo bypass normal session selection. Six identities include a multi-role example. | `pages/Login/Login.jsx`, `data/demoMode.js`, `data/demoAccess.js`, `data/demoPersonas.js` |
+| F01 · sign-out and refresh | REAL KEEP. Logout handles failure. Auth changes, focus and one-minute refresh resolve current permissions. User changes clear identity-bound navigation state. DEMO-ONLY sign-out instead exits the persona. | `hooks/auth.hooks.jsx`, `layouts/DashboardLayout/DashboardLayout.jsx` |
+| F02 · `#/accept-invitation` | REAL KEEP. Separate onboarding branch shows verification guidance, password, ownership checkbox, submit, busy, failure and sign-out. Auth password update precedes `accept_staff_invitation`. DEMO-ONLY refusal branch. | `App.jsx`, `pages/Workspace/AcceptInvitation.jsx`, `api/staff.api.js` |
+| F03 · authentication and child guards | REAL KEEP. Loading prevents premature private UI. Anonymous users return to login. Invalid or missing grants, access failures and forbidden children have distinct handling. Retry and sign-out remain available when applicable. | `App.jsx`, `components/ProtectedRoute/ProtectedRoute.jsx`, `utils/access.js`, repository-root `shared/authorization.js` |
+| F03 · 404 and recovery | REAL KEEP. Unknown hashes reach NotFound after authentication. Error pages use permitted links, last valid route, back, home, login and reload as appropriate. Render faults use the error boundary. | `pages/ErrorPage/ErrorPage.jsx`, `pages/ErrorPage/errorContent.js`, `components/ErrorBoundary/ErrorBoundary.jsx`, `main.jsx` |
+| Registered fallback | REAL KEEP. `PageStub` handles a registered page missing its component. All current entries have mappings. Several mapped pages still use samples. | `App.jsx` → `RouteContent`, `pages/PageStub/PageStub.jsx` |
 
-### 3.2 Shared primitives
+## Shared shell
 
-**Source:** `client/src/components/SharedUI.jsx` (all exports); `client/src/styles/global.css` and page/layout CSS for presentation.
+**Evidence** in `layouts/DashboardLayout/DashboardLayout.jsx`, `hooks/workspace.hooks.js`, `pages/Workspace/DashboardHome.jsx`, `pages/Workspace/Workspace.jsx`, `data/nav.js`, `components/SharedUI.jsx` and `hooks/useModalDialog.js`.
 
-| Primitive | Current behavior / limitation | Desired demo contract |
-|---|---|---|
-| DemoBanner / Dismiss | Defaults PLANNED; literal `Data mode: {mode} — sample data` plus note. Dismiss writes nx:demoBannerDismissed=1 and hides this instance. New instances read that key; concurrently mounted instances do not subscribe to it. No reset/show-again control. Not conditional on demoRole. | Persistent, accurate isolated-demo indicator, independent of temporary notices. |
-| DataTable | Columns render supplied values; rows use id or array index; empty row says No data. Optional row onClick on a non-focusable tr; no sorting, pagination, keyboard row activation or selection semantics. | Stable IDs and accessible selection; do not invent current sorting controls. |
-| DetailPanel / Close | Conditional aside, title/aria-label, close button. No Escape, initial focus, focus trap or restore. | Correct panel/dialog behavior for the owning page. |
-| ConfirmDialog / Cancel / Confirm | Conditional aria-modal dialog; callbacks only, no validation, title association or focus handling. No routed caller currently uses it. | Accessible reusable confirmations when needed. |
-| WorkspaceSwitcher / RoleSwitcher | Controlled select wrappers; no permissions/storage logic within wrappers; shell uses its own selects. No routed usage of these wrappers. | Parent must supply scoped options and persistence. |
-| PageHeader / MetricCard / StatusBadge / EmptyState / FilterBar / FormField | Presentational title/action slots, metrics, status text/class, empty copy/action, container and wrapping label/hint. No automatic capability gate, calculation, fetch or error handling. | Owning page provides accurate values, permission and state handling. |
-
-### 3.3 Storage and isolation baseline
-
-**Source:** `App.jsx:ProtectedApplication`, `hooks/auth.hooks.jsx`, `hooks/appData.hooks.jsx`, `hooks/useClock.js`, `pages/Settings/Settings.jsx`, `data/settings.js`.
-
-| State | Current lifetime / consumers | Required future distinction |
-|---|---|---|
-| notifications, tasks, leaveRequests | AppDataProvider seeded by dynamic imports. App keys provider by user.id; demo persona switch remounts it. Survives ordinary page navigation, not refresh/persona changes. No persistence/reset. | Single demo source, stable entity IDs, session persistence across personas. |
-| Seed readiness/errors | ready gates TaskBox only; failure logs and sets ready=true, leaving empty lists. TimeManagement and bell can show initial empties before seeds load; pre-seed mutation can be overwritten. | Distinguish loading, empty and error. |
-| Clock/punches/corrections; inline workspace mutations | Per-page state. Dashboard and TimeManagement each instantiate useClock independently. | Shared attendance with history and scoped operations. |
-| Demo role, banner dismissal, preferred workspace | nx:demoRole, nx:demoBannerDismissed, nx:workspace in sessionStorage. No shared domain records stored there. | Demo records last for the tab session, with reset. |
-| Navigation/auth bookkeeping | nx:lastValidRoute, nx:returnTo, nx:identity; last permitted route/return destination; identity changes clear last-route/workspace. | Keep separate from demo entity store. |
-| Settings | nx:prefs:notifications and nx:prefs:datetime in localStorage; no user/mode key. | Demo preferences must not cross into live mode or survive tab end. |
-| Live-call pages in role preview | Profile, directory, Org, Accounts, Roles, Audit, search and auth helpers still call live adapters. No demo interception exists in staff.api.js/auth.api.js. | F02 must isolate both reads and writes before treating preview as a safe demo. |
-
-## 4. Shared pages
-
-Every route inherits its manifest permission plus shell controls above. Every listed sample banner has Dismiss as specified in §3.2. Unless noted, filters and edits below are local; no extra in-page permission check exists. Desired behavior is a follow-up card requirement, not current implementation.
-
-### 4.1 Dashboard — `#/dashboard`
-
-**Source:** `pages/Workspace/DashboardHome.jsx`, `pages/Workspace/Workspace.jsx`, `pages/Dashboard/Dashboard.jsx` under `client/src`; `client/src/data/apps.js`, `data/requests.js`, `data/calendarEvents.js`, `data/shift.js`; `hooks/useClock.js`, `hooks/appData.hooks.jsx`.
-
-| Control / display | Current behavior |
+| Card and control | Classification and behavior |
 |---|---|
-| DashboardHome Workspace select | Shown when more than one allowed workspace/employee choice; local preferred initialized from nx:workspace; changes local state and storage. authorizedWorkspace uses preferred or priority admin, hr, manager, support. |
-| Workspace landing links; My employee dashboard | Lists permitted module links, or no-tools text. All current modules available=true. Employee link appears with dashboard.read. No role metrics or banner on landing. |
-| Quick Links (8 apps) | data/apps.js mapped without per-link capability filtering; click/Enter navigate; target route enforces access. |
-| Company Highlights | Hardcoded Townhall announcement; no action. No My Tasks widget. |
-| Clock In/Out; time/date; shift; progress; View Policies | Separate local clock; progress derives time of day versus SHIFT_START/END, not logged hours. Policy button navigates hr-policies; no in-page time.self/policy.read gate. |
-| Requests pending count | Derived from provider leaveRequests with status pending. This is a real source-level handoff from TimeManagement. |
-| View All; Add to list (dots) | Opens RequestSidebar view/add mode. Search only in view mode; view rows have no action. Add rows toggle custom div checkboxes, selected count; Save updates local chosen IDs; Cancel/X/backdrop close. No session persistence, focus management or keyboard checkbox handling. |
-| Request catalog (14 entries) | Apply Leave, Apply Checkin Request, Apply Attendance Request navigate time-management; Raise Helpdesk Issue navigates helpdesk. No form is auto-opened. Initiate Flow, Request Letter, Request Feedback, Create Advance, Create Expense, Initiate Separation, Apply Shift Change, Apply Overtime, Apply Travel Request, Apply Training Request have no route/handler. Six defaults. Routed request articles have tabIndex but no key handler. |
-| Leave / Birthdays / Anniversaries tabs | Fixture preview (up to two); empty message. Leave uses future start dates; birthdays/anniversaries use next annual occurrence. No event click. |
+| F03 · sidebar, tool links, active indicator, breadcrumbs, brand, skip link | REAL KEEP. Nine primary entries and 31 hidden entries. Authorized workspace links use their registered feature hashes. Active route, current workspace and main focus track navigation. |
+| F03 · desktop collapse, mobile drawer, close, Escape, focus return, resize | REAL KEEP. The drawer uses modal focus handling and closes on navigation or breakpoint change. |
+| F03 · sidebar and home workspace selects, employee shortcut | REAL KEEP. Both selectors use permitted workspaces and the tab preference. Selecting a workspace cannot create grants. The employee shortcut requires `dashboard.read`. |
+| F03 · persona selector, reset dialog, exit, notices, fictional header and sidebar modes | DEMO-ONLY. Development mode can replace the current identity, reset the tab state or restore live sign-in. `App.jsx` also handles a broken simulated session. |
+| F03 · profile menu, keyboard navigation, profile and settings links, logout | REAL KEEP. Links check `profile.self` and `preferences.self` separately. Logout has busy and retry behavior. The fictional identity and exit labels are DEMO-ONLY. |
+| F04 · page search, Ctrl/Cmd+K, arrows, Enter, Escape, outside click | REAL KEEP. Results filter the permission registry, including eligible hidden tools. No matches and retained query are supported. |
+| F04 · people search, details, retry and Open employee directory | REAL KEEP. `directory.read` gates lazy `getDirectory()` and work-safe detail. The link opens the directory without a selected record. Alternate people supplied by `demo.select` are DEMO-ONLY. |
+| F05 · bell visibility and settings link | REAL KEEP. `notification.read` gates the bell and `preferences.self` gates settings. |
+| F05 · badge, rows, relative times, read state, mark-all, reload | SAMPLE. The live provider imports `data/notifications.js`. Row and mark-all clicks update memory only. DEMO-ONLY operations persist read flags per persona. No entity navigation is implemented. |
+| Tables, loading, empty/error feedback, retry, detail panels, cancel, confirmation, focus handling | REAL KEEP. `DataTable`, `DetailPanel`, `ConfirmDialog` and `useModalDialog` are reusable. Callback persistence depends on the caller. Fictional dialog notices are DEMO-ONLY. |
+| Headers, metrics, empty states, filters, icons and logo | REAL presentation. `components/Icon/Icon.jsx` and `components/NexusLogo/NexusLogo.jsx` do not supply business records. `StatusBadge`, `FormField` and `WorkspaceSwitcher` have no active JSX consumer in the routed UI. Their unmounted uses are DEAD. |
+| `DemoBanner` and `RoleSwitcher` | DEMO-ONLY infrastructure. `DemoBanner` also labels samples inside the normal session. The actual branch follows `demoRole` and ignores historical `mode` props. `RoleSwitcher` itself is unused. The live workspace selectors are separate. |
 
-**Desired demo:** shared clock/count/events and scoped shortcuts; remember tile choices for tab session; explain unsupported requests. Workspace dashboard and selector behavior remain distinct from the employee view. S01/F04 own completion.
+## Employee controls
 
-### 4.2 My Dashboard — `#/my-dashboard` (hidden)
-
-**Source:** `client/src/App.jsx:PAGE_COMPONENTS`, `client/src/pages/Dashboard/Dashboard.jsx`.
-
-Mounts Dashboard directly: inherits every employee control, fixture, counter, panel and limitation in §4.1, without DashboardHome's workspace selector/landing. The global sidebar selector still exists. No distinct compact implementation. **Desired demo:** S02 shares the employee dashboard's data and behavior rather than forking records.
-
-### 4.3 Task Box — `#/task-box`
-
-**Source:** `client/src/pages/TaskBox/TaskBox.jsx` (`TaskBox`, `CreateTaskModal`), `data/people.js` (`ME`, `ROSTER`), `data/tasks.js`, `hooks/appData.hooks.jsx`, `utils/format.js`.
-
-| Control / display | Current behavior |
+| Flow and path | Current controls, records and limitations |
 |---|---|
-| Assigned to Me / Raised by Me tabs and badges | Filter by fixed fixture ME.id against assignee/assigner, not current auth persona. Counts derive provider tasks. |
-| All / High / Med / Low priority buttons and counts | Filter active tab list; no Urgent filter although creation supports it. |
-| Task cards / detail | Click/Enter selects, fallback first visible task. Detail read-only: issue type, status, overdue indicator, priority, due/created dates, description, assignee, reporter, labels, linked issues, attachment filenames. No status/reassign/edit/download action. |
-| Create modal; X/backdrop/Cancel | Opens/unmounts modal, body scroll lock; aria dialog/title; no Escape, initial focus/trap/restore implementation. Closing loses draft. |
-| Title; Issue Type; Description; priority radio-buttons | Task/Bug/Question/Feature; Urgent/High/Medium/Low. Trimmed title required; inline error retains draft. Native buttons with radio roles but no roving arrow-key behavior. |
-| Assignee / Reporter | Fixed ME+ROSTER options; no role scope. Assigning others is possible with only task.self. |
-| Labels text, suggestions, Create label, remove X | Local chips; Enter adds custom text; suggestion li clicks lack keyboard activation. |
-| Due Date; Attachments | Urgent requires date via native validation; missing nonurgent date becomes now. File picker stores names only, replaces selection; accept hint and 10 MB copy, no size validation/upload or custom drop handler. |
-| Create Task | Builds TASK-Date.now ID, OPEN status, current ME assigner; preserves supplied fields in provider; selects created task and relevant tab, resets priority filter, closes. No explicit success notice. |
-| Loading / empty | ready spinner; no tasks/select-task states. Seed failure not distinguished from empty. |
+| E01 · `#/dashboard`, `#/my-dashboard` · `pages/Dashboard/Dashboard.jsx` | REAL KEEP workspace selection and same employee dashboard component. REAL shortcut navigation and View Policies. `data/apps.js` lists eight hardcoded links without per-tile permission filtering. Route guards still apply. |
+| E01 · clock and daily focus | REAL current time and date. SAMPLE fixed shift, progress, local clock buttons, timestamps and hardcoded company highlight. `hooks/useClock.js` creates a separate punch state on each mount. `data/shift.js` fixes the shift. |
+| E01 · requests and upcoming tabs | SAMPLE pending badge from provider requests, event tabs from `data/calendarEvents.js`, and temporary customization. View All, search, toggle, cancel and save only affect the local selection. `data/requests.js` maps leave, check-in and attendance to Time Management and helpdesk to Helpdesk. The other ten catalog entries are DEAD as workflows. `REQUEST_TILES` is unused. |
+| E02 · `#/profile` · `pages/Profile/Profile.jsx` | REAL KEEP account identity, portal roles and `LiveEmployment` via `my_staff_record`. The live Edit profile button is disabled. `api/auth.api.js` retains a restricted update method with no current page caller. Keep the service. |
+| E02 · private editor | DEMO-ONLY. Phone, address, pronouns, birth date, emergency details, dialog save, cancel and success notice read the fictional store. No live private editor or active display-name form exists here. |
+| E03 · `#/employees` · `pages/Employees/Employees.jsx` | REAL KEEP `getDirectory`, search by name or position, department chips, reset, details, close, work mail link and no-match states. DEMO-ONLY alternate directory and email-as-text branch. |
+| E04 · `#/org-view` · `pages/Organization/Organization.jsx`, `components/OrgChartView/OrgChartView.jsx` | REAL KEEP `getDirectory`, count summaries, search/clear, chart, tree, list, collapse/expand, work mail and print. `utils/staff-tree.js` and `utils/orgData.js` retain cycles and orphan warnings. DEMO-ONLY session subscription and email variant. |
+| E05 · `#/time-management` · `pages/TimeManagement/TimeManagement.jsx` | SAMPLE `ClockCard` punches, in/out, quick stats, weekly/monthly chart, tooltip data, legend, metrics and history use `hooks/useClock.js` and `data/timeManagement.js`. No attendance RPC is called. |
+| E06 · same page, `CorrectionForm` | SAMPLE date, punch type, time, reason, validation and submit. A local array receives the correction. Manager review never receives it. |
+| E07 · same page, balances, holidays and requests | SAMPLE balance rings, show more/less, Apply, holiday expansion, request rows, new/empty actions. The pending panel renders the supplied list without restricting it to pending status. |
+| E07 · leave sidebar | SAMPLE type, recipient lookup/chips, dates, reason, message, file picker/drop/remove, cancel, close and validation. The normal provider adds an in-memory request. Files are names only. DEMO-ONLY adapter submission rejects unsupported files and manual routing. |
+| E08 · `#/calendar` · `pages/Calendar/Calendar.jsx` | REAL month arrows, Today and filter menu. SAMPLE holidays, leave, birthdays, anniversaries, legend, grid and upcoming list from `data/calendarEvents.js`. DEAD team distinction because the filter does not restrict team members. Event chips and overflow counts have no detail action. |
+| E09 · `#/task-box` · `pages/TaskBox/TaskBox.jsx` | SAMPLE assigned/raised tabs, priority counts and filters, selected row, details, dates, overdue marker, labels, linked issues and attachment labels use `data/tasks.js` and `data/people.js`. Status is read-only. No download is wired. |
+| E09 · Create Task | SAMPLE title, type, priority, description, assignee, reporter, labels, due date, file names, validation, cancel and submit. Creation updates the provider. DEMO-ONLY alternate people and store adapter. Create offers Urgent while the filter offers High, Medium and Low. |
+| E10 · `#/helpdesk` · `pages/Helpdesk/Helpdesk.jsx` | SAMPLE `data/helpdesk.js` powers categories, tickets and FAQ expansion. New Ticket, subject validation, category, priority, description, cancel and submit operate locally. DEAD description persistence and detail opening. The draft description is discarded. |
+| E11 · `#/hr-policies` · `pages/HRPolicies/HRPolicies.jsx` | SAMPLE titles, summaries, versions, dates and acknowledgment badges from `data/policies.js`. Search, category chips and clear work on fixtures. No document-opening or acknowledgment action exists. |
+| E12 · `#/settings` · `pages/Settings/Settings.jsx` | REAL device-local reads, writes, tabs and save feedback. SAMPLE event catalog, email, CC, mobile and bell switches plus date/time/timezone defaults from `data/settings.js`. No delivery service consumes the switches. `utils/format.js` does not read the saved format choices. DEMO-ONLY per-persona preferences. |
 
-**Desired demo:** stable IDs, scoped persona tasks/assignees, shared Manager task changes, session persistence, meaningful validation and honest file metadata. No real upload. Completion cards S05 and M05 own the flow.
+## Manager controls
 
-### 4.4 Profile — `#/profile`
+All six entries use `pages/Manager/ManagerPages.jsx`. Each requires `manager.workspace` plus its [registered feature gate](execution-roadmap.md#manager).
 
-**Source:** `client/src/pages/Profile/Profile.jsx`, `hooks/auth.hooks.jsx`, `api/auth.api.js:updateUserProfile`, `api/staff.api.js:staffRpc`.
-
-| Control / display | Current behavior |
+| Flow and export | Current controls, records and limitations |
 |---|---|
-| Hero/Portal roles | Auth display name, initials, auth email and roles; staff job title/department from my_staff_record. No avatar picker. |
-| Employment details | Live-call staff number, company, department, job title, reporting manager, start date, company timezone; Not set fallback. Read-only. |
-| Edit display name; First name; Last name; Save display name | Edit button toggles form; required/max100 fields initialized from profile. Save trims names, directly updates profiles via Supabase, refreshes access, closes on success. No dedicated Cancel. |
-| Busy / error / success | Save disabled while busy; success/failure status text. Failed save retains draft; read error asks refresh, no Retry control. Employment loading status. |
+| M01 · `#/team` · `TeamOverview` | SAMPLE. `LiveTeamOverview` uses inline `TEAM` for search, status cards, roster and details. DEMO-ONLY `pages/Manager/DemoTeamOverview.jsx` supplies edit, title, department, manager, reason, validation, discard, transfer and history actions. |
+| M02 · `#/team-calendar` · `TeamCalendar` | SAMPLE. The person filter and empty/results table use `TEAM_LEAVE_EVENTS` and `TEAM`. |
+| M03 · `#/leave-approvals` · `LeaveApprovals` | SAMPLE pending rows, count, detail, approve/reject and history from `INITIAL_APPROVALS`. Decisions update local status. DEAD reason persistence. |
+| M04 · `#/attendance-exceptions` · `AttendanceExceptions` | SAMPLE `INITIAL_EXCEPTIONS` and `INITIAL_CORRECTIONS`. Approve and Reject both set an exception to resolved. The separate correction rows have no review action. |
+| M05 · `#/team-tasks` · `TeamTasks` | SAMPLE `INITIAL_TEAM_TASKS`, assignee filter, proposed assignee select and per-row reassign. No connection to Task Box. |
+| M06 · `#/team-reports` · `TeamReports` | SAMPLE roster, calculated sample attendance and fixed leave/completion metrics. DEAD range effect and Export. |
 
-No personal phone/email/address/emergency-contact form; no employment editor. **Desired demo:** employee edits own fictional personal/emergency details with history as applicable; work fields remain scoped; demo saves never call the live adapter. Keep current live name update intact.
+## HR Administration controls
 
-### 4.5 Time Management — `#/time-management`
+`pages/HR/HRPages.jsx` owns the following exports, including the re-export of Employee Records. Require `hr.workspace` plus the [feature gate](execution-roadmap.md#hr-administrator).
 
-**Source:** `client/src/pages/TimeManagement/TimeManagement.jsx` (all panels), `data/timeManagement.js`, `data/calendarEvents.js`, `hooks/useClock.js`, `hooks/appData.hooks.jsx`.
-
-| Control / display | Current behavior |
+| Flow and export | Current controls, records and limitations |
 |---|---|
-| Clock In/Out; timestamps; Today's punches | Local clock and punches list; empty state. No shared clock, attendance RPC, policy checks or midnight rollover of punches. |
-| Quick stats; attendance metrics | Fixture QUICK_STATS/QUICK_STAT_CONFIG and ATTENDANCE_METRICS, not derived from punches. |
-| Week / Month; chart/legend/tooltips; history | Switches ATTENDANCE_WEEK/MONTH chart data; metric values unchanged. History always ATTENDANCE_WEEK. History empty markup exists; no date filter. |
-| Leave Balances View All/Show Less; Apply | Shows first two/all fixture cards. Remaining=total-used and percent ring; labels say hours. Apply opens sidebar with type. No ledger update. |
-| Upcoming holidays View All/Show Less | First four/all HOLIDAYS derived from PH_HOLIDAYS, independent of HR holiday editor. |
-| Pending Requests; New Request / empty Create Request | Displays entire provider leaveRequests, including nonpending status rows. No row detail/cancel. Does not wait for provider ready. |
-| Leave dialog Leave Type; Date From/To; Reason; Message | Required type/start/end/reason; start<=end; validation errors preserve input. Message optional. No hours/overlap/balance/working-day validation. |
-| Recipient search; suggestions; chips/remove | Fixed RECIPIENTS; arbitrary optional multiple recipients. No manager/fallback resolution; clickable suggestions lack keyboard handling. |
-| Attachment drop zone/picker; remove | Up to three File objects locally, submit retains names only. No upload; excess silently truncated, no content validation. Hidden picker reached by clickable div. |
-| Submit Request | Adds lr-Date.now record with recipients/message/names/status pending to provider; closes dialog. No notification, approval queue, ledger or calendar mutation. |
-| Dialog X/Cancel/backdrop | Unmounts draft. aria-modal present; no title association, focus trap/restoration or Escape handler. |
-| Attendance correction Date / Punch Type / Time / Reason; Submit | Clock in/out select; date/time/reason truthiness validation (whitespace reason accepted). On success prepends mc-Date.now to page-local corrections, clears form; failure retains fields. List displays date/type/time/reason, no review/status. |
+| H01 · `#/people-administration` · `HrPeopleDirectory` | SAMPLE `EMPLOYEES`, headcount, status, search, department, results, detail. DEMO-ONLY scoped employment edit, title, department, reporting manager, reason, save and cancel. No live directory read here. |
+| H02 · `#/employee-records` · `pages/HR/EmployeeRecords.jsx` | DEMO-ONLY employee selector, identity, employment, leave and history panels. Documents already explains unavailability. The normal branch displays a message directing users back to persona selection. |
+| H03 · `#/attendance-administration` · `HrAttendance` | SAMPLE employee/date filters and attendance rows use `EMPLOYEES` and `ATTENDANCE`. |
+| H04 · `#/employee-lifecycle` · `EmployeeLifecycle` | SAMPLE status columns and local Move actions. DEAD invite instruction with no corresponding button on the board. |
+| H04 · `pages/Workspace/StaffAdministration.jsx` | REAL KEEP staff read, add/edit, staff number, names, work email, job title, start date, department creation and selection, reporting manager, reason, save/cancel, request provisioning and retry. DEAD route connection. `App.jsx` currently instantiates this component only with `accounts`, suppressing its HR form. |
+| H05 · `#/leave-policies` · `LeavePolicies` | SAMPLE `LEAVE_TYPES`, paid/attachment flags, effective date, accrual, cap and negative-balance inputs. DEAD save path. |
+| H06 · `#/leave-adjustments` · `LeaveAdjustments` | SAMPLE employee/type, signed hours, reason, validation and submit prepend to local `LEDGER`. The starting value comes from the first row or a fixed fallback. |
+| H07 · `#/holiday-administration` · `HolidayCalendarHr` | SAMPLE `HOLIDAYS`, fixed year selector, Add Holiday, date, name and paid checkbox. DEAD Save. |
+| H08 · `#/policy-administration` · `PolicyAdministration` | SAMPLE `POLICIES`, version, audience and acknowledgment figures. DEAD Publish returns the same array. Archive has no action. |
+| H09 · `#/people-requests` · `HrRequests` | SAMPLE `HR_REQUESTS` table and planned message. No case workflow. |
+| H10 · `#/people-reports` · `HrReports` | SAMPLE headcount and department grouping from `EMPLOYEES`. Turnover and leave hours are constants. |
 
-**Desired demo:** shared attendance/balances/leave; computed hours; mandatory reason/history for manager corrections; route leave to actual manager or fallback; retain drafts after invalid submissions; honest attachment metadata. Employee, Manager, HR and calendar pages must all consume the same entities before Q01 verifies the flow.
+## Support Operations controls
 
-### 4.6 Employees — `#/employees`
+`pages/Support/SupportPages.jsx` supplies all five views. Require `support.workspace` plus the [feature gate](execution-roadmap.md#support-agent).
 
-**Source:** `client/src/pages/Employees/Employees.jsx`, `api/staff.api.js:getDirectory`.
-
-Live-call `staff_directory({team_only:false})`; search name/position, All/derived unit chips and Clear filters. Header counts total people/units; status counts filtered/total. Cards show name, job, department, reporting manager, work-email mailto and derived Lead badge. No detail click or profile link. Loading spinner; error text asks refresh; empty search has reset. `teamOnly` component prop exists but this route does not pass it; `#/team` uses ManagerPages instead.
-
-**Desired demo:** fictional shared employee directory, safe work fields only, scoped search/detail as its card requires; no personal contacts. Preserve live directory call in live mode.
-
-### 4.7 Calendar — `#/calendar`
-
-**Source:** `client/src/pages/Calendar/Calendar.jsx`, `data/calendarEvents.js`.
-
-Today and previous/next month change local date; filter dropdown has View All, All Leave, My Team Leave, My Leave, Pending Leave, Birthdays, Anniversaries. Outside click closes it; no Escape handler. `team` behaves like all leave (no reporting filter), `mine` uses fixture isMe. Holidays appear only in all. Day cells/event chips/title tooltips/+N overflow are inert; no detail modal. Legend is static; upcoming next-30-day list is anchored to module TODAY, not selected month; empty copy exists. No page fetch or loading/error state beyond App Suspense. No mutable event store.
-
-**Desired demo:** shared holidays and scoped leave, consistent self/team filters, truthful event details; no inferred handoff from mere shared fixture imports.
-
-### 4.8 HR Policies — `#/hr-policies`
-
-**Source:** `client/src/pages/HRPolicies/HRPolicies.jsx`, `data/policies.js`.
-
-Dynamic fixture import; search title/summary, Clear search, All/category chips (Code of Conduct, Leave & Attendance, Compensation & Benefits, IT & Security, Health & Safety, Remote Work), filtered/total count and empty Clear filters. Read-only rows show title, summary, category, version, owner, updated date, acknowledgment-required badge. No document/detail/download/acknowledge action. Loading spinner and refresh-only error.
-
-**Desired demo:** shared published policies and persona acknowledgments; HR publishing must update this source. Any unavailable file operation must be explained, not simulated as a real download/upload.
-
-### 4.9 Helpdesk — `#/helpdesk`
-
-**Source:** `client/src/pages/Helpdesk/Helpdesk.jsx`, `data/helpdesk.js`.
-
-New Ticket toggles inline form. Subject, Category, Priority, Description are controlled. Submit validates trimmed subject only (retains fields on failure); blank category defaults first; creates HD-(1000+list.length+1), Open, dates, category/priority/subject. **Description is omitted then cleared.** Success closes form; Cancel hides it but retains draft until route unmount. No success notice. My Tickets lists static/provider-independent page-local tickets; no search/filter/detail/status/comments/assignment. FAQ buttons expand one answer, with aria-expanded/controls. Loading, error asking refresh and empty ticket text exist. No Support handoff. FAQ claims about personal contact editing and days-based balances are not evidence of working UI.
-
-**Desired demo:** shared tickets routed to Support, retained description, stable requester/queue IDs, scoped ticket threads/statuses. No real email or upload.
-
-### 4.10 Org View — `#/org-view`
-
-**Source:** `client/src/pages/Organization/Organization.jsx`, `components/OrgChartView/OrgChartView.jsx`, `api/staff.api.js`, `utils/staff-tree.js`, `utils/orgData.js`.
-
-Live-call getDirectory -> staffTree -> org statistics. Header employee badge and Total Employees, Departments, Reporting Levels, Individual Contributors derive tree. Search name/role and Clear; Org chart/Tree/List buttons. Chart/tree dim unmatched nodes (ancestor opacity also affects descendants); list filters name/position/email. Tree branch div click toggles children without keyboard handler. List work-email mailto. Export calls `window.print()`, not a generated data export. No zoom/pan/selected-node detail/editor. Loading, read error asking refresh, no-active-staff state; no dedicated no-search-results message.
-
-**Desired demo:** same fictional shared reporting graph and safe work fields; manager/HR changes reflected; keyboard-operable tree. Keep live read/print behavior.
-
-### 4.11 Settings — `#/settings` (hidden)
-
-**Source:** `client/src/pages/Settings/Settings.jsx`, `data/settings.js`, `utils/format.js`.
-
-Notifications / Preferences tabs. Notification grid spans 17 event definitions in HR Docs, Recognition, Attendance, Task Delegation, Leave, Other; Email, Email CC, Mobile, Bell switches render only where corresponding has* flags are true, otherwise dash. Each switch has event-specific aria-label and aria-checked. Preferences selects: Date format (6), Time format (2), Timezone (5). Writes immediately to browser localStorage, flashes Saved for 1.8 seconds; no Save/reset button. Bad stored JSON falls back; write exceptions have no user-facing handler. Dynamic fixture load/error states. No security/session/theme/density/locale controls. Format helpers do not consume these preferences; bell contents/read flags are unaffected.
-
-**Desired demo:** scoped session preferences applied consistently where promised; accurate local-save/error feedback; retain existing live-mode behavior separately.
-
-## 5. System Administration
-
-All routes require admin.workspace plus their manifest capability. No implicit HR permission.
-
-### 5.1 Accounts — `#/accounts`
-
-**Source:** `client/src/App.jsx:RouteContent`, `client/src/pages/Workspace/StaffAdministration.jsx`, `api/staff.api.js`.
-
-Live-call staff_administration loads employee/account provisioning rows: name, work email, status (`employment_status || account_status`), invitation state. No search/filter/counter or roles editor. Loading, error/Retry loading, empty records, success notice and busy-disabled actions exist.
-
-| Control / fields | Current behavior / extra permission |
+| Flow and export | Current controls, records and limitations |
 |---|---|
-| Send / Resend invitation | account.invite and invitation_state in requested/sending/sent. Calls sendInvitation -> POST /api/protected/invitations/:staffId/send with real session. “Sent” label is adapter success, not simulated. |
-| Suspend / Restore access | account.deactivate, not deactivated and not invited; suspended -> active, otherwise -> suspended. Opens inline transition form. |
-| Deactivate | account.deactivate and not already deactivated; opens form. |
-| Reason; Confirm access change; Cancel | Required min3/max500 textarea; submit calls set_staff_access(staff_id,new_status,change_reason). Busy disabled; failure retains form/reason. Success reloads data, closes and resets reason; 23505 gets duplicate error copy. |
-| Retry loading | Increments fetch attempt. Also offered for mutation errors. |
+| S01 · `#/queues` · `QueueInbox` | SAMPLE `QUEUE_TICKETS`, counts, search by ID or subject, detail and SLA strings. DEAD Assign to me. |
+| S02 · `#/assigned-tickets` · `MyAssignedTickets` | SAMPLE `MY_TICKETS`, details and note input. DEAD note persistence and Update Status. No status selector. |
+| S03 · `#/escalations` · `SlaEscalations` | SAMPLE `ESCALATIONS`. At-risk and breached counts match display strings. No running SLA or escalation operation. |
+| S04 · `#/knowledge-base` · `KnowledgeBase` | SAMPLE searchable `ARTICLES`, including a draft. REAL `knowledge.manage` check on the edit affordance. DEAD Edit article action. |
+| S05 · `#/queue-analytics` · `QueueAnalytics` | SAMPLE fixed metrics, response times, SLA percentages and queue breakdown rows. |
 
-**Unreachable branch, not a current Accounts control:** `hr = !accounts && ...` guards Add staff member; Departments disclosure/Department name/Create department; New/Edit staff form (staff number, first/last name, work email, job title, start date, department, reporting manager, reason, Save/Cancel); Edit staff; Request account. The code calls create_department/save_staff_record/request_staff_invitation, but **no App route mounts StaffAdministration without accounts**. HR Lifecycle uses EmployeeLifecycle. Do not count these forms as routed UI or a verified HR-to-invitation handoff.
+## System Administration controls
 
-**Desired demo:** isolated fictional account actions with history and clear simulation; never send an email. HR employee edits remain in HR workspace. Preserve existing live provisioning/access adapters.
+Require `admin.workspace` plus the [feature gate](execution-roadmap.md#system-administrator). A03–A05, A07 and A08 come from `pages/Admin/AdminPages.jsx`.
 
-### 5.2 Roles & Permissions — `#/roles-permissions`
+| Flow and export | Current controls, records and limitations |
+|---|---|
+| A01 · `#/accounts` · `pages/Workspace/StaffAdministration.jsx` | REAL KEEP account list, retry, send/resend, reconciliation, suspend, restore, deactivate, reason, confirm and cancel. `account.invite` gates delivery. `account.deactivate` gates transitions. DEMO-ONLY alternate list and blocked changes. |
+| A02 · `#/roles-permissions` · `pages/Workspace/RoleAdministration.jsx` | REAL KEEP account selection, role checkboxes, reason, validation, save, cancel, permission disclosure, refresh and retry. DEMO-ONLY alternate administration data and disabled editing. |
+| A03 · `#/organization-configuration` · `OrganizationConfig` | SAMPLE `DEPARTMENTS`, row details, name and parent fields. DEAD Save (local) closes the panel. |
+| A04 · `#/feature-flags` · `FeatureFlags` | SAMPLE `INITIAL_FLAGS` and local toggle. DEAD rollout effect. No application feature reads the change. |
+| A05 · `#/integrations` · `Integrations` | SAMPLE `INTEGRATIONS`, connection status, last sync and detail panel. No configuration service. |
+| A06 · `#/security-audit` · `AccessAudit` in `pages/Workspace/RoleAdministration.jsx` | REAL KEEP two protected audit reads, chronological merge, reasons, actors, targets, role differences and retry. DEMO-ONLY empty alternate responses. Current sample/live wording is misleading. |
+| A07 · `#/system-health` · `SystemHealth` | SAMPLE `HEALTH_CARDS` and `JOBS`. The page does not call the existing health endpoints. |
+| A08 · `#/fallback-leave-approvals` · `FallbackLeaveApprovals` | SAMPLE `FALLBACK_REQUESTS`, pending list, detail and local approval/rejection. No live assignment check is demonstrated by those examples. |
 
-**Source:** `client/src/pages/Workspace/RoleAdministration.jsx:RoleAdministration`, `api/auth.api.js`.
+## Data sources and boundaries
 
-get_role_administration live-call table: email, active/inactive, assigned roles (or Unassigned). Edit roles shown when !readOnly and role.assign. Select account initializes checkbox role list and clears reason/notices. Reason textarea required min3/max500; Save role assignments disabled while saving or trimmed reason<3; no-role warning. Calls set_user_roles then refreshProfile and reload. Success closes selection; failures retain it; 22023 shows backend message. Cancel, Retry, Permissions by role disclosure and System Administration dashboard link. Loading status; no explicit empty account state, filters, grant-date editor or client last-admin guard. `readOnly` variant is not routed as Accounts.
+| Source | Current responsibility |
+|---|---|
+| `api/auth.api.js`, `lib/supabaseClient.js`, `hooks/auth.hooks.jsx` | REAL KEEP Supabase password sign-in, logout, access resolution, restricted own-profile update, role administration and audit. DEMO-ONLY alternate resolution, write guards, client pause/resume and response shortcuts. Preserve real Auth lifecycle and service-isolation assertions. |
+| `api/staff.api.js` | REAL KEEP `staffRpc`, directory mapping and bearer-token invitation delivery. DEMO-ONLY alternate RPC dispatch and service guards. |
+| `hooks/appData.hooks.jsx` | SAMPLE `LiveAppDataProvider` dynamically imports `data/notifications.js`, `data/tasks.js` and `data/timeManagement.js`. It prepends tasks and leave requests and marks notifications in memory. DEMO-ONLY `DemoAppDataProvider` subscribes to the tab store and dispatches operations. |
+| `hooks/useAsyncData.js`, `hooks/useTabs.js`, `hooks/useModalDialog.js` | REAL generic loading, selection, focus and dialog behavior. The caller determines whether data is live or sampled. |
+| `data/demoMode.js`, `data/demoAccess.js`, `data/demoCapabilities.js`, `data/demoPersonas.js` | DEMO-ONLY development entry, six synthetic identities, mock grants and access context. |
+| `data/demoEntities.js`, `data/demoContracts.js`, `data/demoMigration.js`, `data/demoSession.js`, `data/demoStore.js` | DEMO-ONLY business seeds, validation, legacy conversion, `nx:demoSession:v1`, `nx:demoRole`, subscription, reset and command dispatch. |
+| `data/demoSelectors.js`, `data/demoOperations.js`, `data/demoPageAdapters.js`, `api/demo.api.js` | DEMO-ONLY record filtering, synthetic write and history logic, compatibility commands, directory and account responses. Several retained checks import these modules directly. |
+| Browser storage | REAL KEEP `nx:identity`, `nx:returnTo`, `nx:lastValidRoute`, `nx:workspace` and Supabase-managed storage. Settings keys `nx:prefs:notifications` and `nx:prefs:datetime` currently use browser-wide local storage. Never clear all storage to remove obsolete keys. |
+| Repository-root `server/app.js`, `server/middleware/auth.middleware.js`, `server/routes/profiles.routes.js`, `server/routes/invitations.routes.js` | REAL KEEP token verification, fresh access, ownership, account metadata, profile allowlist, invitation delivery and health routes. Static distribution is public. No business JSON endpoint exists or is required. |
+| Repository-root `server/services/invitations.service.js`, `server/services/identity-sync.service.js`, `server/utils/supabaseAdmin.js`, `scripts/sync-identity.mjs` | REAL KEEP leased invitation delivery, reconciliation, revision-aware identity sync and server-only privileged credentials. |
+| Repository-root `supabase/migrations/006_rbac.sql`, `007_hr_support_authorization.sql`, `008_identity_foundation.sql`, `009_permission_gaps.sql`, `010_attendance_leave.sql` | REAL KEEP database definitions for grants, eligibility, RLS, staff, dedicated permissions, attendance, leave and fallback. Migration files alone do not confirm deployment. |
+| Planned `client/public/data/portal-preview.v1.json` | Future P2 source. No asset or loader added in P0. See the [public data contract](execution-roadmap.md#preview-account-and-json-contract). |
 
-**Desired demo:** fictional assignments/history with simulated rules only; preserve live grants and avoid live calls from demo.
+## Conflicts resolved by source inspection
 
-### 5.3 Organization Configuration — `#/organization-configuration`
+| Earlier claim or assumption | Current evidence and execution rule |
+|---|---|
+| README presented attendance and leave as operational and listed PrimeReact. | `TimeManagement.jsx` uses local data. Root `package.json` declares React, Vite and Chart.js without PrimeReact. The README now separates these facts. |
+| The previous roadmap treated HR People and Lifecycle as live. | H01 uses inline records and H04 mounts the sample board. The existing real staff form is in `StaffAdministration.jsx`. `tests/identity.browser.mjs` expects that form on the lifecycle route. |
+| The [glossary](permission-matrix-and-glossary.md) attributes queue analytics to HR through migration 007. | The 007 grant condition assigns `queue.report.read` to Support. The registry also requires `support.workspace`. Preserve actual resolved grants. |
+| The glossary lists Team Calendar under `calendar.read` and additional edit rights for Employee Records. | `data/nav.js` requires `manager.workspace` + `team.read` and `hr.workspace` + `employee.read_private` respectively. Keep both registered policies. |
+| Entering an authorized route guarantees its data call. | Migration 008 `staff_directory` checks `directory.read` even for Org View. `staff_administration` checks `employee.update_employment` or `account.invite` even when the Accounts route admits `account.read`. Keep both layers and handle service denial. |
+| The [slice contract](attendance-leave-slice-contract.md) begins with “No code yet” and lists REST paths. | Its implementation section and migration 010 establish database functions. `server/app.js` has no attendance, leave or calendar REST router. Current UI actions do not use those functions. |
+| Old control notes described a working live name editor, unrestricted menu links and banner mode props as authoritative. | Current `Profile.jsx` disables live editing. `DashboardLayout.jsx` checks individual grants. `SharedUI.jsx` reads the current identity branch for its banner. |
 
-**Source:** `client/src/pages/Admin/AdminPages.jsx:OrganizationConfig`, inline DEPARTMENTS.
-
-Table department/parent, row-click DetailPanel/Close, uncontrolled Name/Parent inputs. Save (local) only closes panel; values never read, rows never updated. No add/delete/timezone/company editor. Shared table empty fallback. **Desired demo:** validate and retain actual fictional department edits, shared org state/history; configuration distinct from HR employment edits.
-
-### 5.4 Feature Flags — `#/feature-flags`
-
-**Source:** `client/src/pages/Admin/AdminPages.jsx:FeatureFlags`, INITIAL_FLAGS.
-
-Code/scope/rollout/description table; Toggle changes local Enabled->Disabled, all other values (including Canary)->Enabled. No reason/audit, shared consumers or feature effect. Subtitle's “audited” claim is not implemented. **Desired demo:** explicit simulated changes/history; never claim a live feature rollout.
-
-### 5.5 Integrations — `#/integrations`
-
-**Source:** `client/src/pages/Admin/AdminPages.jsx:Integrations`, INTEGRATIONS.
-
-Read-only name/status/lastSync table; row detail and Close show fixture status/last sync/configuration placeholder. No connection/config fields/secrets/auth/retry action. **Desired demo:** keep clearly fictional/read-only; no simulated real integration.
-
-### 5.6 Security Audit — `#/security-audit`
-
-**Source:** `client/src/pages/Workspace/RoleAdministration.jsx:AccessAudit`, `api/auth.api.js:getAccessAudit`, `api/staff.api.js`.
-
-Promise.all live calls get_access_audit/get_staff_audit; merges with role-/staff- key prefixes, sorts occurred_at descending. Displays time, reason, action, account/staff or Organization, actor, old/new roles where present. Subtitle says latest 100 each and “sample/live”; no frontend fixture branch or frontend limit. System Administration dashboard link; Retry; loading/empty/error. No filters, pagination, export, edit/delete or detail modal. **Desired demo:** isolated visible demo change history; preserve live read path separately.
-
-### 5.7 System Health — `#/system-health`
-
-**Source:** `client/src/pages/Admin/AdminPages.jsx:SystemHealth`, HEALTH_CARDS/JOBS.
-
-Read-only API Healthy, Database Healthy, Worker Degraded fixture cards; job name/status/last run table. Only banner Dismiss is interactive; no check/retry/filter. **Desired demo:** explicit sample statuses, never a claimed live check.
-
-### 5.8 Fallback Leave Approvals — `#/fallback-leave-approvals`
-
-**Source:** `client/src/pages/Admin/AdminPages.jsx:FallbackLeaveApprovals`, FALLBACK_REQUESTS.
-
-Pending-only fixture rows, detail/Close shows type/hours/dates/reason, Approve/Reject update local status and close. Empty routed-requests text. No rejection input, retained decision reason/history, employee handoff or fallback configuration field/save (despite banner mentioning config). All displayed rows are fixed fixtures, not actually routed by selected persona. **Desired demo:** only explicitly routed shared requests for fallback persona; decisions/history reflected in employee view.
-
-## 6. HR Administration
-
-**Source for every subsection:** `client/src/pages/HR/HRPages.jsx`, named export and constants below. No HRPages export calls a live API. Route gates are in §2; no useAuth/action-level check in this file. Local fixture rows are described as HR-scoped but not selected by a current persona/company relationship.
-
-| Section / route / export | Controls, fields, counters and current behavior | Desired demo behavior |
-|---|---|---|
-| **6.1** `#/people-administration` / HrPeopleDirectory | EMPLOYEES; Search people by name, All/department select; row detail/Close shows department/manager/status/start/email. Headcount=4, Onboarding=1, Offboarding=1 derived from full fixture (not filter). Table No data. Banner's Accounts-editor direction is false (§1/§5.1). | Shared HR-scoped people, safe/private field distinction and valid record handoff. |
-| **6.2** `#/employee-records` / EmployeeRecords | Employee select by fixture id; identity/employment/documents/audit tabs. Identity name/email, employment department/manager/status/start. Edit employment (HR) always rendered in employment tab but no handler. Documents and Audit are explicit placeholders. No leave balance/history editor. | Actual scoped employment/private-detail form and history, action gate; preserve invalid drafts. |
-| **6.3** `#/attendance-administration` / HrAttendance | ATTENDANCE; All/employee name filter and Date; read-only employee/date/in/out/hours/exception table, filtered empty state. No counters/mutations. Demo HR/Multi currently denied (§2). | Shared scoped attendance and accurate filters; demo access addressed separately from live grants. |
-| **6.4** `#/employee-lifecycle` / EmployeeLifecycle | Local EMPLOYEES copy; Onboarding/Active/Offboarding columns, per-column empty state; per-card Move to other stages immediately changes status. No reason/history/effective-date input; no invite button, only text claiming an invite affordance. | HR lifecycle operations with visible reasons/history, coherent shared employee state; no email simulation. |
-| **6.5** `#/leave-policies` / LeavePolicies | LEAVE_TYPES table code/name/paid/attachment. Effective date and Accrual hrs/month uncontrolled (default 8); Cap hrs controlled (120), Allow negative checkbox. No Save, selection of a policy/type, add/delete or persistence; edits not consumed. | Validated session policy/type operations with explicit save/cancel, consistent hour-based calculations. |
-| **6.6** `#/leave-adjustments` / LeaveAdjustments | Employee and Leave type selects use names; Signed hours/Reason and Submit Adjustment. Rejects empty hours or trimmed blank reason, retaining fields; does not reject zero. Adds Date.now ID to local LEDGER; before=global first ledger row.after or 100, not selected employee/type. Clears hours/reason on success. Ledger employee/type/hours/reason/before/after read-only. | Scoped balance per employee/type, validated signed amount/reason and visible history; update shared balances. |
-| **6.7** `#/holiday-administration` / HolidayCalendarHr | HOLIDAYS; 2026/2027 filter; Add Holiday toggles inline date/name/paid form; uncontrolled values never read; Save no handler. Filtered table and empty state. No edit/delete. | Real fictional holiday operations shared with calendar/time pages, no silent loss. |
-| **6.8** `#/policy-administration` / PolicyAdministration | POLICIES table title/version/audience/effective/acknowledged-total counts. Publish calls setItems(prev=>prev); Archive no handler. No editor/detail/selection; acknowledgment counts fixed. | Shared versions/audiences/publication and persona acknowledgment totals. |
-| **6.9** `#/people-requests` / HrRequests | HR_REQUESTS read-only requester/type/status/date table; Planned text; no filter/detail/assign/approve fields or actions. Table empty fallback only. | Scoped supported fictional requests; explain unavailable workflows. |
-| **6.10** `#/people-reports` / HrReports | Headcount and department counts derived from EMPLOYEES; Turnover=4%, Leave Hours=128 hardcoded. No filter/export/row action or chart. | Derive supported measures from shared HR-scoped records; label unavailable metrics. |
-
-All ten include their manifest banner/Dismiss. Shared DataTable/DetailPanel limitations apply; no simulated loading/error path for inline fixtures. New interactive states belong to each HR card.
-
-## 7. Manager Workspace
-
-**Source for every subsection:** `client/src/pages/Manager/ManagerPages.jsx`, named exports/constants. Route gates in §2; no per-person authorization or live call in this file. TEAM's “direct reports” comment is a fixture claim, not a computed reporting relationship.
-
-| Section / route / export | Controls, fields, counters and current behavior | Desired demo behavior |
-|---|---|---|
-| **7.1** `#/team` / TeamOverview | TEAM name search, roster row/DetailPanel Close; position, attendance, leave, taskLoad read-only. Present=2, On Leave=1, Exceptions=1 derived from unfiltered TEAM. No employment/balance/attendance editor. | Direct-report selector; immediate job title, department, reporting line, balance and attendance edits with required reason and visible shared history. |
-| **7.2** `#/team-calendar` / TeamCalendar | All/employee name select from TEAM; TEAM_LEAVE_EVENTS table employee/type/from/to; filtered empty. No grid/date navigation/detail/action. | Current direct-report shared approved leave/holidays, useful date/filter controls. |
-| **7.3** `#/leave-approvals` / LeaveApprovals | INITIAL_APPROVALS pending table, pending badge count; row detail/Close type/hours/date/request reason. Rejection reason textarea controlled but discarded. Approve/Reject update status, close and clear reason. History table shows decided employee/type/status only; no reason/actor/time. Empty pending state. No scope/self-approval checks. | Routed shared leave, validated decisions/reasons/history with scoped approver and balance/calendar effects. |
-| **7.4** `#/attendance-exceptions` / AttendanceExceptions | INITIAL_EXCEPTIONS table rows selectable; detail/Close, Approve attendance correction and Reject both mark exception resolved. INITIAL_CORRECTIONS table has no row action; setCorrections unused. No reason field; resolved exceptions stay listed. Separate empty states. | Distinct approve/reject and reason/history; shared attendance corrections and direct edits under approved demo rules. |
-| **7.5** `#/team-tasks` / TeamTasks | INITIAL_TEAM_TASKS; All/assignee filter, target assignee select from TEAM, Reassign tt1/tt2/tt3 buttons for filtered rows. Mutates local assignee name; may disappear under current filter. Empty state. No create/status/detail/history or TaskBox link. | Shared scoped task IDs/assignment, session updates visible to employee. |
-| **7.6** `#/team-reports` / TeamReports | This week/This month select changes range state only; Export has no handler. Attendance Rate=Present/TEAM.length=50%; Leave Hours=24 and Task Completion=62% hardcoded. TEAM name/attendance/taskLoad table. | Accurate shared scoped aggregates and functional or explicitly unavailable export. |
-
-All six include manifest banner/Dismiss and shared primitive limitations. No page loading/error state for inline fixtures. Manager mutations reset on unmount and never update HR or employees.
-
-## 8. Support Operations
-
-**Source for every subsection:** `client/src/pages/Support/SupportPages.jsx`, named exports/constants. Route gates in §2. Only KnowledgeBase checks an additional action permission. Queue/assignment membership is not derived from the active persona.
-
-| Section / route / export | Controls, fields, counters and current behavior | Desired demo behavior |
-|---|---|---|
-| **8.1** `#/queues` / QueueInbox | QUEUE_TICKETS; subject/id search, row detail/Close shows subject/requester/queue/priority/status/SLA. Assign to me has no handler. Open Tickets=all not Resolved (3), Unassigned=2, Urgent=1 derived from full fixtures. No queue tabs/filter/watch. | Shared employee-created tickets in allowed Support queue; actual fictional assignment/history. |
-| **8.2** `#/assigned-tickets` / MyAssignedTickets | MY_TICKETS read-only list; row detail/Close; Internal note uncontrolled textarea never read; Update Status no handler and no status select. Empty fixture state exists. | Assigned-persona shared ticket status, messages and requester-visible updates with internal-note separation. |
-| **8.3** `#/escalations` / SlaEscalations | ESCALATIONS read-only id/subject/priority/SLA/owner/status. At Risk/Breached counts use substring matches on fixture SLA strings (1 each). Empty state; no escalation button/reason field. | Supported fictional escalation/history, honest sample timing; no claim of live SLA monitoring. |
-| **8.4** `#/knowledge-base` / KnowledgeBase | ARTICLES title search, table title/category/status/updated; includes Draft rows. knowledge.manage adds inert Edit article buttons. No detail/editor/category filter. Empty search state. | Scoped shared readable articles and functional demo editor where permitted. |
-| **8.5** `#/queue-analytics` / QueueAnalytics | Fixed Open Tickets=8, Avg First Response=1.4hrs, SLA Met=92%; IT/Facilities open/breached/resolved table. No chart/date filter/action. | Derive available measures from shared scoped tickets and label unsupported metrics. |
-
-All five show PLANNED/Dismiss. DataTable/DetailPanel limitations apply. No live calls, async loading or failure paths. Helpdesk's HD IDs and low/medium/high priorities are separate from Support TKT IDs and urgent/high/normal priorities; repeated TKT-2002 across constants is not shared mutable state.
-
-## 9. Auth, routing, error and fallback views
-
-**Source:** `client/src/App.jsx`, `hooks/useNavigation.js`, `components/ProtectedRoute/ProtectedRoute.jsx`, `pages/Login/Login.jsx`, `pages/Workspace/AcceptInvitation.jsx`, `pages/ErrorPage/ErrorPage.jsx`, `pages/ErrorPage/errorContent.js`, `components/ErrorBoundary/ErrorBoundary.jsx`, `pages/PageStub/PageStub.jsx`, `main.jsx`; adapters in `api/auth.api.js`, `api/staff.api.js`.
-
-| Entry / view | Controls, fields, current state and handoff | Desired demo distinction |
-|---|---|---|
-| Empty browser hash | useNavigation defaults login. Exact hash matching only; #/ alone, query suffixes or internal workspace IDs are not aliases. | Preserve registered routing contract. |
-| `#/login` (publicOnly) | Email required/type email; Password required; Forgot? mailto HR with reset subject; Log In invokes Supabase signInWithPassword. Busy disables submit; alert error retains fields. Auth success redirected by guard to permitted return route or home. Decorative autoplay muted loop video has no controls. No demo entry on login. | Preserve real auth; any demo entry must not create a real session/email. |
-| `#/accept-invitation` (direct App branch) | Session loading text; no user -> invitation instructions/Back to sign in. User -> email, New password required min12, required identity-confirm checkbox; Complete account setup disabled busy/unconfirmed. Calls auth.updateUser then accept_staff_invitation, refreshProfile, dashboard. Failure retains fields; earlier password write may already have succeeded. Sign out catches error visibly. No invitation-role guard here. | Preserve live setup; isolate preview from this write path. |
-| ProtectedRoute loading | Signing you in status/spinner, children not mounted. | Explicit loading also for demo restoration. |
-| Unauthenticated protected entry / 401 | Registered destination saved nx:returnTo; replace login. AuthError 401 transient fallback has Go to Sign In only. | No unauthorized data mount. |
-| Route denied / 403 | AuthError shows role and 403; Go to workspace, Go back, up to four permitted primary quick links. | Simulated demo denial, not backend security. |
-| Access-resolution failure / no permitted home | Standalone ErrorPage 503 for verification failure; 403 for inactive/unresolved access or no home. Retry=refreshProfile; Sign out (reload fallback on failure). | Do not turn errors into fictional success. |
-| Unknown hash / 404 | NotFound inside shell after auth; shows requested hash, Go to workspace, Go back and permitted quick links. Unknown route does not set lastValidRoute. | Explicit not-found state. |
-| ErrorBoundary / 500 | main nests boundary inside AuthProvider; render/chunk failure -> standalone ServerError, Reload only; logs error. No automatic reset on navigation. | Honest recoverable failure UI. |
-| ErrorPage content 400/502/504 | Error copy defined but no current App route/call site selecting these codes. Shared defaults: workspace/back; focus heading on code change. | Inventory definitions without pretending they are routes. |
-| ServerError 503 helper | Export defaults standalone with Reload; actual access 503 above uses ErrorPage Retry/Sign out instead. No dedicated URL. | Preserve distinction between helpers and mounted states. |
-| PageStub | Registered missing-component fallback; icon/title/PLANNED text, no controls. Zero current registered routes reach it. Does not handle unknown URLs. | Explicit unavailable explanation for future unmapped modules only. |
-
-ErrorPage Go back validates nx:lastValidRoute against current permissions, then falls back to home/login (not history.back). Heading receives programmatic focus. Direct denied route does not mount page content, though shell controls can remain visible. Shared shell links may navigate to denied destinations as recorded above.
-
-## 10. Cross-page handoffs and approved future contract
-
-**Evidence:** page sources above plus `client/src/hooks/appData.hooks.jsx`, `hooks/auth.hooks.jsx`, `data/demoAccess.js`, `utils/format.js`, `data/requests.js`. “Present” below means visible in source, not an end-to-end browser pass.
-
-| Handoff / entity | Current implementation | Desired isolated demo behavior |
-|---|---|---|
-| TimeManagement -> Dashboard pending count | Present through provider leaveRequests; retained during page navigation, lost on refresh/persona remount. | Same request IDs and statuses across session. |
-| Leave -> Manager/Fallback -> employee/balance/calendar | Absent: separate INITIAL_APPROVALS, FALLBACK_REQUESTS, TEAM_LEAVE_EVENTS, LEAVE_EVENTS and LEAVE_BALANCES. | Resolve manager/fallback, persist decision/reason/history, update relevant shared views. |
-| Attendance clock -> Dashboard/Manager/HR; correction -> review | Absent: independent clock hooks, local correction arrays, separate fixture histories/exceptions. | Shared employee attendance, immediate authorized manager demo edits with reason/history. |
-| Manager employment edits -> Profile/Directory/Org/HR | No Manager editor; work-field live reads and unrelated TEAM/EMPLOYEES populations. | Stable IDs/reporting graph, direct-report scoped edits, safe directory fields. |
-| Employee personal/emergency details -> scoped record views | No form or shared private-details store. | Self-service fictional private data, withheld from directory/Org and unauthorized roles. |
-| HR leave adjustments/policies/holidays -> employee/calendars/reports | Absent; local ledger uses wrong global before value, policy/holiday saves missing. | Single source for each entity and derived scoped counters. |
-| Helpdesk -> Support queues/assigned/escalations -> requester | Absent; separate IDs/fixtures, description lost; no messages. | Shared tickets routed to Support and scoped threaded updates. |
-| TaskBox -> Manager TeamTasks -> employee | Absent despite TaskBox's provider storage; Manager local task array is independent. | Shared task IDs and scoped assignment/state/history. |
-| HR policy publish -> employee acknowledgment -> totals | Absent; separate policies fixtures, no-op publish/archive, no acknowledgment action. | Shared policy versions and per-persona acknowledgments. |
-| Notifications -> entity / Settings -> notifications and date formatting | Read flags only; no entity navigation; preferences neither filter bell nor configure format helpers. | Scoped notifications, meaningful destinations and applied supported preferences. |
-| Dashboard previews -> Calendar / TimeManagement holidays | Same read-only calendarEvents fixture import; no mutation propagation. Birthdays use annual occurrence on Dashboard but exact dates on Calendar. | Consistent shared event projections. |
-| Global search person -> Employees | Hash-only navigation; person ID not passed. | Preserve selected fictional employee/context. |
-| HR provisioning request -> Accounts send -> invitation accept | HR request branch exists but unrouted; Accounts sends existing requested rows; invitation route is wired. No complete UI flow proven. | Distinct HR/System responsibilities; simulated records/history only, never email/password effects. |
-| Profile name -> shell; role assignment -> access | Live adapter then refreshProfile; no fictional branch. Directory work names remain separate from profile display names. | Preserve live behavior, isolate demo mutation/refresh paths. |
-
-### Approved requirements still to implement
-
-F02/F03/F04 establish a clearly labeled DEV-only isolated demo with fictional related personas and stable IDs. Records must survive refresh and persona changes in the same tab, reset on tab-session end, and support manual reset. This currently does **not** exist. Demo authorization is a presentation/workflow simulation, never backend enforcement.
-
-Employees may edit their own demo personal/emergency details. Managers may immediately edit direct reports' demo job title, department, reporting line, leave balance and attendance with a reason and visible history. HR manages scoped employee/HR records. Leave routes to manager/designated fallback; employee tickets route to Support. System Administration and HR Administration remain separate. These approved rules supersede older mock-only/read-only instructions for future demo work, without changing live permissions.
-
-Each owning page card must complete relevant loading/empty/error/validation/denied/success states and keyboard/focus/responsive behavior. Native fields usually retain draft on failed validation; explicit loss/no-op cases above must be resolved. This source audit has not measured contrast, layout overflow, responsive rendering, screen-reader output or keyboard usability in a browser.
-
-### Deferred backend requirements (not implementation instructions)
-
-- Preserve existing auth, profile, directory, account, role and audit adapters in live mode; demo adapters must never forward fictional reads/writes to them.
-- Any future production employee/private-detail editing, manager mutations, leave/attendance decisions and ledgers require separately authorized backend validation, scope enforcement and audit contracts. F01 does not verify their deployment or grant changes.
-- Production tasks/tickets/messages, policy publication/acknowledgments, preferences/notifications and report calculations need separately verified service contracts; lack of a frontend call does not establish absence of a backend.
-- Real email, uploads/storage, integration operations and health checks stay outside demo simulation. No fake server-persistence success messages.
-- Q01 owns complete cross-role UI verification after participating cards are complete; this inventory only establishes source-level contracts and gaps.
-
-## 11. Verification record
-
-F01 scope: documentation only. Route coverage is checked against the executable nav registry, App mappings, auth branches and error helpers. Every registered route has a manifest entry and control section; hidden routes are counted explicitly. All routed page components, shell, SharedUI and supporting adapters/hooks were inspected. No credentials, live service requests, database checks, dependency changes, commits or application edits are required for this baseline.
-
-Checks completed on 2026-12-07:
-
-- `pnpm build` — passed (146 modules). Existing mixed static/dynamic import warning for staff.api.js and plugin timing warning; no build failure.
-- `pnpm exec node --test tests/protected-route.test.mjs tests/exported-authorization.test.mjs` — 6/6 passed. These use local authorization fixtures (including an in-process test database), not the deployed database or real accounts.
-- One-off source coverage check — passed: 40 manifest rows, 9 visible/31 hidden entries, exact registry capabilities, App mappings, banner props parsed from each exported page component, auth/error entries and 27 explicitly qualified source paths. An initial aggregate-count assertion had the wrong expected PLANNED total (14); it was replaced with per-component comparisons against source. No application defect or edit resulted.
-- `git diff --check` — passed. Only this inventory and the historical-audit notice changed.
-
-These checks do not certify browser cross-page flows, visual/accessibility behavior, deployed backend readiness or live mutations. No live database verification was performed.
+For deletion prerequisites, test filenames and the complete protection boundary, use the [KEEP list](execution-roadmap.md#protected-foundation) and [conditional manifest](execution-roadmap.md#deletion-manifest). No cleanup belongs to P0.

@@ -47,6 +47,8 @@ const LiveAppDataProvider = ({ children }) => {
   const [tasks, setTasks] = useState([]);
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [ready, setReady] = useState(false);
+  const [error, setError] = useState(null);
+  const retry = () => window.location.reload();
 
   useEffect(() => {
     let active = true;
@@ -61,10 +63,11 @@ const LiveAppDataProvider = ({ children }) => {
         setTasks(taskMod.TASKS);
         setLeaveRequests(tm.LEAVE_REQUESTS);
         setReady(true);
+        setError(null);
       })
       .catch((error) => {
         logError("App data seed failed:", error);
-        if (active) setReady(true);
+        if (active) { setError('Sample app data could not be loaded.'); setReady(true); }
       });
     return () => {
       active = false;
@@ -93,6 +96,8 @@ const LiveAppDataProvider = ({ children }) => {
     <AppDataContext.Provider
       value={{
         ready,
+        error,
+        retry,
         notifications,
         unreadCount: notifications.filter((n) => !n.is_read).length,
         markNotificationRead,

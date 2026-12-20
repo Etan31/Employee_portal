@@ -1,662 +1,541 @@
-# Frontend-first UI completion prompt pack
+# Nexus frontend flow cards
 
-This pack covers the shared pages, Manager, HR Administration, Support Operations, System Administration, global controls, and final verification.
+Pick the **one approved ID** from the [roadmap](../execution-roadmap.md#flow-inventory). Each card includes the shared rules and completion checks. “Next” is for a later session. Stop after the chosen card.
 
-## How to use this pack
+[Foundation](#shared-foundation) · [Employee](#employee) · [Manager](#manager) · [HR](#hr-administrator) · [Support](#support-agent) · [System Admin](#system-administrator)
 
-For each session, copy:
+## Shared instructions
 
-1. The **Shared instructions** below.
-2. One prompt card.
-3. Any completed foundation decisions relevant to that card.
+- When planning or replanning, ask **at least five distinct clarifying questions** before finalizing the plan. Follow the [planning rule and source order](README.md). Wait for plan approval before execution.
+- Read the matching [control evidence](../ui-control-inventory.md), `client/src/data/nav.js`, `client/src/App.jsx` and the named files. Frontend paths below start at `client/src/`. Paths starting with `tests/`, `docs/` or `server/` start at the repository root.
+- Preserve Supabase Auth, `get_access_context`, capability codes, both route guards, workspace selection and protected identity services. Keep existing real operations separate from fictional records. Treat server, SQL and security logic as read-only.
+- For preview content, read the [public fictional snapshot](../execution-roadmap.md#preview-account-and-json-contract). Label it “Sample data · Read-only”. Allow temporary form input and validation. Disable submission, explain why, and discard drafts on cancel or exit. Never send fictional input to a real service.
+- No persona switcher, simulated business state, fake persistence, new dependencies, backend work, grant changes, redesign, animation, new domains, new automated tests or unsolicited commits. Use pnpm only. Keep `docs/notes/` intact.
+- Wire first, delete second. Follow the [protection and deletion rules](../execution-roadmap.md#deletion-manifest). Only minimal existing test setup changes may be considered to preserve the same security assertions. If a check cannot survive, block the conflicting removal. Never skip or weaken it.
 
-Run the foundation cards first. Then complete the page cards in the suggested order. Each card has its own **Goal, Read First, Scope, Out of Scope, and Done When**; the shared instructions apply to every card.
+## Completion checks
 
-### Shared instructions
+These checks apply to **every flow card** after implementation is authorized. P0 has no build, browser or test step.
 
-> **Goal:** Complete the specified frontend page or shared capability while preserving the Nexus visual identity and existing live behavior.
->
-> **Read First:** Read `PRODUCT.md`, `DESIGN.md`, `docs/frontend-role-ui-spec.md`, `docs/permission-matrix-and-glossary.md`, `docs/ui-control-inventory.md`, and the files listed in the card. Treat `docs/frontend-ui-audit.md` and the existing prompt pack as historical guidance; verify claims against current code. Use the installed `ui-ux-pro-max` and `impeccable` skills where relevant to the UI work.
->
-> **Scope:** Use a clearly labeled, fully isolated demo mode with fictional personas and records. Demo changes share state across the relevant demo pages, survive refresh and persona changes in the same tab, and reset when the tab session ends. Provide a manual demo reset. Keep live mode's existing integrations intact.
->
-> Apply the approved demo rules:
->
-> - Employees can edit their own demo personal and emergency-contact details.
-> - Managers can immediately change their direct reports' demo job title, department, reporting line, leave balance, and attendance, with a reason and visible history.
-> - HR can manage demo employee and HR records within its scope.
-> - Demo leave goes to the manager or designated fallback approver.
-> - Employee demo tickets go to Support.
-> - System Administration and HR Administration remain distinct workspaces.
->
-> Use stable IDs, a shared source for each demo entity, clear status labels, and role-scoped selectors. Keep personal fields out of general directory and organization views. Demo authorization is a presentation and workflow simulation, not backend security.
->
-> Complete relevant loading, empty, error, validation, denied, success, keyboard, focus, and responsive states. Preserve form input after failed validation. Use existing project dependencies and `pnpm`.
->
-> **Out of Scope:** No new backend/API integration, schema or migration changes, deployment changes, new dependencies, live permission-grant changes, or commits. Never send demo writes to live services or mix fictional and real records in one demo view. Do not simulate a real email, file upload, integration, health check, or server persistence.
->
-> **Done When:** The card's acceptance checks pass, live behavior is preserved, demo data is labeled, no relevant control silently discards input, and `pnpm build` plus relevant targeted checks pass. Record deferred backend requirements clearly. Do not claim a cross-page UI flow is verified until the participating page cards are complete.
->
-> **Execution note:** Use one card per session by default. Cards sharing a component or stylesheet must be coordinated sequentially. A card can verify its shared-state contract before peer pages are complete; Q01 verifies the complete cross-role UI flows.
+1. Exercise the flow in the browser. Preview flows use the server-provided JSON on the real page. Live flows retain their protected source even if the asset fails. Placeholders require no records and explain what is unavailable. Verify the card-specific results below.
+2. Preserve every route and action gate, including direct URL denial. Check plain-language loading, empty, error, retry and denied states where applicable. Check keyboard, focus and narrow-screen behavior for changed controls. Confirm drafts cannot change records.
+3. Run `pnpm build`, `pnpm test:rbac`, `pnpm test:rbac:browser`, `pnpm test:identity:browser` and the relevant retained standalone browser checks with `pnpm exec node tests/<file>.browser.mjs`. The build and existing security checks must pass. Add no new tests.
+4. Record the changed files, source used, browser observations, check results and any unavailable verification. Employee-only access cannot prove an elevated success path. Leave unverified or blocked checks open. Stop for review.
 
----
+## Shared foundation
 
-# Foundation
+### F01 Sign in and out
 
-## F01 - Refresh the control inventory
+`#/login` · Public-only login, authenticated logout · Live Auth
 
-**Goal:** Correct the current-state baseline before implementation.
+- **Goal** Use the normal Supabase session for every entry.
+- **Read first** `pages/Login/Login.jsx`, `hooks/auth.hooks.jsx`, `api/auth.api.js`
+- **Scope** Keep the email and password form, email assistance, existing return destination, refresh and logout recovery. Retire persona entry only after P1 clears the affected assertions.
+- **Out of scope** New recovery flows, alternate login or session rewrites.
+- **Done when** A permitted destination resumes after login, a denied one stays protected and a failed logout leaves the session recoverable. [Completion checks](#completion-checks) pass.
+- **Next** [F02 Accept invitation](#f02-accept-invitation)
 
-**Read First:** `client/src/App.jsx`, `client/src/data/nav.js`, `docs/ui-control-inventory.md`, `docs/frontend-ui-audit.md`, all routed page components and `client/src/components/SharedUI.jsx`.
+### F02 Accept invitation
 
-**Scope:** Inventory each route, tab, modal, field, filter, counter, mutation, data source, permission check, and cross-page handoff. Mark current behavior separately from the desired demo behavior. Correct stale banner and Accounts-editor claims.
+`#/accept-invitation` · Invited Auth session and server acceptance checks · Live invitation
 
-**Out of Scope:** Application behavior changes or database verification.
+- **Goal** Preserve verified account setup.
+- **Read first** `pages/Workspace/AcceptInvitation.jsx`, `api/staff.api.js`, `docs/identity-foundation.md`
+- **Scope** Retain the invitation callback, password and ownership confirmation, acceptance RPC, profile refresh and sign-out. Remove only the obsolete alternate screen when safe.
+- **Out of scope** Creating users, sending email or changing eligibility checks.
+- **Done when** A missing session gets guidance, errors remain recoverable and only confirmed acceptance reaches home. [Completion checks](#completion-checks) pass.
+- **Next** [F03 Workspace home and navigation](#f03-workspace-home-and-navigation)
 
-**Done When:** Every registered route, hidden route, auth route, error/fallback view, and global shell control has an evidence-based inventory entry with source paths.
+### F03 Workspace home and navigation
 
-## F02 - Isolated demo personas and session boundary
+`#/dashboard` · Any of `dashboard.read`, `manager.workspace`, `hr.workspace`, `support.workspace`, `admin.workspace` · Live grants
 
-**Goal:** Create a safe, coherent demo mode across all five base roles and multi-role preview.
+- **Goal** Enter the right workspace from the shared home.
+- **Read first** `pages/Workspace/DashboardHome.jsx`, `pages/Workspace/Workspace.jsx`, `hooks/workspace.hooks.js`, `layouts/DashboardLayout/DashboardLayout.jsx`
+- **Scope** Preserve authorized selection, sidebar, tool links, account menu, breadcrumbs, mobile drawer, focus and recovery. Remove fictional session controls when cleared.
+- **Out of scope** New routes, role-name checks or replacing navigation storage.
+- **Done when** Workspace changes keep the home URL, denied children never mount, and unknown hashes still reach NotFound. [Completion checks](#completion-checks) pass.
+- **Next** [F04 Search pages and people](#f04-search-pages-and-people)
 
-**Read First:** `client/src/hooks/auth.hooks.jsx`, `client/src/data/demoAccess.js`, `client/src/App.jsx`, `client/src/layouts/DashboardLayout/DashboardLayout.jsx`.
+### F04 Search pages and people
 
-**Scope:** Create related fictional personas with stable employee IDs and reporting relationships. Isolate demo reads and writes from live services, including Profile, directory, org chart, Accounts, Roles, and global search. Keep demo state across refresh and persona switches; add a reset. Preserve the current development-only demo boundary and live authentication.
+Header search · Target route gates, `directory.read` for people · Live directory
 
-**Out of Scope:** Changing real authentication, server-side authorization, or production role grants.
+- **Goal** Find permitted pages and real work contacts.
+- **Read first** `layouts/DashboardLayout/DashboardLayout.jsx`, `api/staff.api.js`, `components/SharedUI.jsx`
+- **Scope** Preserve shortcut keys, arrow selection, Enter, Escape, retry with query intact, work details and directory link. Remove fictional search results.
+- **Out of scope** Private fields, snapshot contacts or extra search services.
+- **Done when** A missing directory grant prevents people lookup, hidden unauthorized pages never appear and closing details restores focus. [Completion checks](#completion-checks) pass.
+- **Next** [F05 Notifications](#f05-notifications)
 
-**Done When:** Switching among personas preserves shared fictional changes, refresh preserves the tab session, reset restores seeds, and demo interactions make no live data requests or writes.
+### F05 Notifications
 
-## F03 - Shared demo state and contracts
+Header bell · `notification.read` · `employee.notifications`
 
-**Goal:** Give every simulated workflow one consistent, replaceable frontend data source.
+- **Goal** Read the supplied notification snapshot.
+- **Read first** `layouts/DashboardLayout/DashboardLayout.jsx`, `hooks/appData.hooks.jsx`
+- **Scope** Display timestamps and counts from supplied read flags. Keep the preferences link gated by preferences.self. Make marking read unavailable.
+- **Out of scope** Mutating flags, persisting reads or delivering notifications.
+- **Done when** No bell appears without its grant. Opening or reloading the panel never changes read flags or counts. [Completion checks](#completion-checks) pass.
+- **Next** [E01 Employee dashboard](#e01-employee-dashboard)
 
-**Read First:** `client/src/hooks/appData.hooks.jsx`, `client/src/data/*`, `client/src/pages/Manager/ManagerPages.jsx`, `client/src/pages/HR/HRPages.jsx`, `client/src/pages/Support/SupportPages.jsx`.
+## Employee
 
-**Scope:** Define stable demo contracts and selectors for employees, private details, departments, attendance events and corrections, leave requests and balance entries, holidays, tickets and messages, tasks, policies and acknowledgments, notifications, and change history. Normalize IDs, field names, hours, and status values. Handle the existing provider remount on persona change. Add targeted tests for transitions and role scoping.
+### E01 Employee dashboard
 
-**Out of Scope:** SQL design, server persistence, or wiring every page in this card.
+`#/dashboard`, `#/my-dashboard` · `dashboard.read` · `employee.highlights`, `employee.shifts`, `employee.attendance`, `employee.leaveRequests`, `shared.calendarEvents`
 
-**Done When:** Shared operations update only fictional records, preserve relationships, report invalid transitions, survive session refresh, and can be consumed independently by subsequent page cards.
+- **Goal** Show one consistent employee home through both entries.
+- **Read first** `pages/Dashboard/Dashboard.jsx`, `data/apps.js`, `data/requests.js`, `hooks/useClock.js`
+- **Scope** Reuse the dashboard. Filter shortcuts and widgets by their target capabilities. Display shift, latest punch, pending count, highlights and events from the snapshot. Keep current time distinct from recorded punches.
+- **Out of scope** Duplicate home, clock writes, fake tile saves or unsupported request catalog.
+- **Done when** Both entries agree with Time Management and Calendar for the same snapshot. Links never promise unavailable actions. [Completion checks](#completion-checks) pass.
+- **Next** [E02 My profile](#e02-my-profile)
 
-## F04 - Shell, shared controls, and demo visibility
+### E02 My profile
 
-**Goal:** Complete the global shell and make demo status unmistakable.
+`#/profile` · `profile.self` · Live profile and `my_staff_record`
 
-**Read First:** `client/src/layouts/DashboardLayout/DashboardLayout.jsx`, `client/src/components/SharedUI.jsx`, `client/src/data/nav.js`, `client/src/utils/access.js`.
+- **Goal** Read real identity and employment details.
+- **Read first** `pages/Profile/Profile.jsx`, `api/auth.api.js`, `api/staff.api.js`
+- **Scope** Keep account identity, roles, employment fields and HR guidance. Retire fictional private details and the unusable edit affordance. Preserve the existing restricted profile update adapter.
+- **Out of scope** New writes, private contact editing or employment changes.
+- **Done when** The signed-in user sees only their own permitted fields and can recover from a failed staff read. [Completion checks](#completion-checks) pass.
+- **Next** [E03 Employee directory](#e03-employee-directory)
 
-**Scope:** Complete workspace and persona switching, navigation, global search, notifications, profile menu, mobile drawer, shared tables, panels, and dialogs. Use demo people in demo search. Replace the single globally dismissible demo notice with a persistent, accurate mode indicator. Scope demo notifications to the selected persona.
+### E03 Employee directory
 
-**Out of Scope:** New workspaces or server-side permission changes.
+`#/employees` · `directory.read` · Live `staff_directory`
 
-**Done When:** Navigation and search respect the current mode and demo scope; dialogs and menus are keyboard usable; demo visibility remains clear after navigation and refresh.
+- **Goal** Find active colleagues using work-safe fields.
+- **Read first** `pages/Employees/Employees.jsx`, `api/staff.api.js`, `tests/identity.browser.mjs`
+- **Scope** Preserve search, department selection, clear, details, work email, keyboard dismissal and focus return. Distinguish an empty directory from no search results.
+- **Out of scope** Private fields, alternate directory records or changes to authorization.
+- **Done when** Search and department filters combine, no-match copy matches the applicable existing checks and details exclude private fields. [Completion checks](#completion-checks) pass.
+- **Next** [E04 Organization](#e04-organization)
 
----
+### E04 Organization
 
-# Shared employee-facing pages
+`#/org-view` · `org.read` · Live `staff_directory`, also requires `directory.read`
 
-## S01 - Dashboard
+- **Goal** Explore the real reporting hierarchy.
+- **Read first** `pages/Organization/Organization.jsx`, `components/OrgChartView/OrgChartView.jsx`, `utils/staff-tree.js`, `tests/org-view.test.mjs`
+- **Scope** Preserve search, reset, view switching, tree expansion, work email, counts, print and reporting warnings. Respect the directory service grant independently.
+- **Out of scope** Altering the reporting graph, permission widening or a fallback roster.
+- **Done when** Orphans and cycles remain visible. A denied directory read yields guidance without disclosing people. [Completion checks](#completion-checks) pass.
+- **Next** [E05 Attendance history](#e05-attendance-history)
 
-**Goal:** Make the employee dashboard reflect the same demo data as its source pages.
+### E05 Attendance history
 
-**Read First:** `client/src/pages/Dashboard/Dashboard.jsx`, `client/src/pages/Workspace/DashboardHome.jsx`, `client/src/data/apps.js`, `client/src/data/requests.js`, `client/src/hooks/useClock.js`.
+`#/time-management` · `time.self` · `employee.shifts`, `employee.attendance`
 
-**Scope:** Connect demo clock state, leave count, calendar preview, notifications, and applicable shortcuts to shared demo state. Make request customization work for the tab session. Clearly disable unsupported request types.
+- **Goal** Read recorded hours and attendance history.
+- **Read first** `pages/TimeManagement/TimeManagement.jsx`, `hooks/useClock.js`, `data/timeManagement.js`
+- **Scope** Use supplied business dates, shift, punch pairs, hours and lateness in the clock card, history, charts and metrics. Disable punch actions with an explanation.
+- **Out of scope** Clock writes, generating events or calculating pay.
+- **Done when** Weekly and monthly displays use matching records. Missing punches stay missing and the dashboard agrees. [Completion checks](#completion-checks) pass.
+- **Next** [E06 Attendance corrections](#e06-attendance-corrections)
 
-**Out of Scope:** New dashboard backend or unapproved request workflows.
+### E06 Attendance corrections
 
-**Done When:** A demo clock or leave change is consistent with Time Management and the dashboard; each request tile navigates or explains its unavailability.
+`#/time-management` · `time.self` · `employee.corrections`, `employee.attendance`
 
-## S02 - My Dashboard
+- **Goal** Inspect correction status and preview a request.
+- **Read first** `pages/TimeManagement/TimeManagement.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Show supplied correction history. Allow local date, punch type, time and reason input with validation, cancel and disabled submit.
+- **Out of scope** Creating corrections or changing raw attendance.
+- **Done when** An invalid draft retains input. Cancel or reload discards it and the original history is unchanged. [Completion checks](#completion-checks) pass.
+- **Next** [E07 Leave balances and requests](#e07-leave-balances-and-requests)
 
-**Goal:** Complete the hidden `#/my-dashboard` employee view without diverging from the shared dashboard.
+### E07 Leave balances and requests
 
-**Read First:** `client/src/App.jsx`, `client/src/data/nav.js`, `client/src/pages/Dashboard/Dashboard.jsx`, `client/src/pages/Workspace/DashboardHome.jsx`.
+`#/time-management` · `time.self` · `shared.leaveTypes`, `employee.leaveBalances`, `employee.leaveRequests`, `shared.holidays`
 
-**Scope:** Verify route access, selected persona, shared widgets, navigation, and the relationship to `#/dashboard`. Reuse the same data contract and component behavior where appropriate.
+- **Goal** Understand leave in hours and preview a request.
+- **Read first** `pages/TimeManagement/TimeManagement.jsx`, `hooks/appData.hooks.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Show type, balance, period and status. Separate pending from history, validate date and type inputs, and explain disabled submission, cancellation and upload. Show holidays from the shared list.
+- **Out of scope** RPC wiring, recipient overrides, proof storage or recalculating balances.
+- **Done when** The pending count agrees with E01. Drafts cannot create a request, select a live recipient or change a balance. [Completion checks](#completion-checks) pass.
+- **Next** [E08 Calendar](#e08-calendar)
 
-**Out of Scope:** Creating a separate redesign or duplicate dashboard store.
+### E08 Calendar
 
-**Done When:** Both dashboard entry points show consistent employee data and controls for the selected demo persona.
+`#/calendar` · `calendar.read` · `shared.holidays`, `shared.calendarEvents`, `employee.leaveRequests`
 
-## S03 - Profile
+- **Goal** Browse events without exposing another workspace.
+- **Read first** `pages/Calendar/Calendar.jsx`, `data/calendarEvents.js`
+- **Scope** Keep month controls, Today, legend and upcoming list. Show supported event filters only. Gate own leave by time.self and reserve team leave for M02.
+- **Out of scope** Broad leave visibility, invented events or duplicate team filters.
+- **Done when** The grid and upcoming list agree on the selected filter, and holidays agree with E07 and H07. [Completion checks](#completion-checks) pass.
+- **Next** [E09 Task Box](#e09-task-box)
 
-**Goal:** Complete employee self-service and display authorized employment details.
+### E09 Task Box
 
-**Read First:** `client/src/pages/Profile/Profile.jsx`, `client/src/api/auth.api.js`, `client/src/hooks/auth.hooks.jsx`, F03's demo employee contracts.
+`#/task-box` · `task.self` · `employee.tasks`
 
-**Scope:** Retain live display-name editing. In demo mode, provide personal email, phone, address, emergency contact name/relationship/phone, and optional preferred name, pronouns, and date of birth. Show work email distinctly from sign-in email. Display job title, department, manager, staff number, company, start date, timezone, and roles. Clearly identify demo-only fields.
+- **Goal** Inspect assigned and raised work separately from tickets.
+- **Read first** `pages/TaskBox/TaskBox.jsx`, `data/tasks.js`, `data/people.js`
+- **Scope** Use supplied relationships, status, priorities, dates, descriptions and labels. Preview task creation with fictional choices and disabled submission. Show attachment names as text only if supplied.
+- **Out of scope** Ticket creation, changing assignees or status, file transfer.
+- **Done when** Filters and detail selection agree. Critical is a task priority and previewing a task never inserts a row. [Completion checks](#completion-checks) pass.
+- **Next** [E10 Helpdesk](#e10-helpdesk)
 
-**Out of Scope:** Live personal-data writes, avatar storage, or changing real employment permissions.
+### E10 Helpdesk
 
-**Done When:** Demo self-edits persist in the session; manager/HR demo employment edits appear on the target profile; validation and privacy boundaries are clear.
+`#/helpdesk` · `ticket.self` · `employee.tickets`, `shared.ticketCategories`, `shared.faqs`
 
-## S04 - Time Management
+- **Goal** Read requester-facing tickets and preview a support request.
+- **Read first** `pages/Helpdesk/Helpdesk.jsx`, `data/helpdesk.js`
+- **Scope** Keep FAQ expansion. Show subject, description, category, priority, status and supplied public replies. Allow new-ticket and reply drafts with disabled submission.
+- **Out of scope** Tasks, agent-only notes, queue changes or sending replies.
+- **Done when** Details retain the supplied description. A draft creates no ticket or message, and requester content contains no internal notes. [Completion checks](#completion-checks) pass.
+- **Next** [E11 HR policies](#e11-hr-policies)
 
-**Goal:** Complete a connected demo for leave, attendance, and corrections.
+### E11 HR policies
 
-**Read First:** `client/src/pages/TimeManagement/TimeManagement.jsx`, `client/src/data/timeManagement.js`, `client/src/hooks/useClock.js`, `docs/attendance-leave-slice-contract.md`.
+`#/hr-policies` · `policy.read` · `shared.policies`
 
-**Scope:** Connect demo clock punches, attendance history, correction requests, leave types, hour-based balances, leave submission, status/history, and cancellation to shared state. Route requests to the manager or configured fallback. Treat attachments as simulated metadata unless an actual local-only interaction is provided and clearly labeled.
+- **Goal** Find and read published policy versions.
+- **Read first** `pages/HRPolicies/HRPolicies.jsx`, `data/policies.js`
+- **Scope** Preserve search and category filters. Show supplied version, owner, effective date, content and acknowledgment state. Explain unavailable acknowledgment.
+- **Out of scope** Publishing, draft visibility or writing acknowledgments.
+- **Done when** Only published versions appear. Missing content is explained and opening a policy cannot acknowledge it. [Completion checks](#completion-checks) pass.
+- **Next** [E12 Settings](#e12-settings)
 
-**Out of Scope:** Calling attendance/leave RPCs or uploading files.
+### E12 Settings
 
-**Done When:** A demo request and correction produce correctly scoped shared records; clock state matches Dashboard; approval effects can be verified after M03/M04.
+`#/settings` · `preferences.self` · Local display preferences only
 
-## S05 - Task Box
+- **Goal** Distinguish working device preferences from unavailable delivery settings.
+- **Read first** `pages/Settings/Settings.jsx`, `data/settings.js`, `utils/format.js`
+- **Scope** Keep browser-local display choices that actually affect formatting. Label successful persistence “Saved on this device”. Explain unavailable delivery channels and handle storage failures.
+- **Out of scope** Server preferences, pretending to schedule notifications or storing business data.
+- **Done when** A supported choice takes effect and survives reload on this device. A failed save shows no success notice. [Completion checks](#completion-checks) pass.
+- **Next** [M01 Team overview](#m01-team-overview)
 
-**Goal:** Complete employee demo task creation and management.
+## Manager
 
-**Read First:** `client/src/pages/TaskBox/TaskBox.jsx`, `client/src/data/tasks.js`, `client/src/data/people.js`, F03's task contract.
+### M01 Team overview
 
-**Scope:** Connect create, detail, status, assignment, priority, labels, due date, and filters to shared demo tasks. Include `Urgent` in the relevant filter. Validate the create form and label attachment metadata accurately.
+`#/team` · `manager.workspace` + `team.read` · `manager.team`, `manager.attendance`, `manager.tasks`
 
-**Out of Scope:** A task backend or actual file upload.
+- **Goal** Inspect the supplied direct-report roster.
+- **Read first** `pages/Manager/ManagerPages.jsx`, `pages/Manager/DemoTeamOverview.jsx`
+- **Scope** Display work labels, status, leave indicator and workload where supported. Keep search, clear and detail panel. Use the existing TeamOverview export.
+- **Out of scope** Employment edits, transfer, reasons, private contacts or invented change history.
+- **Done when** Roster figures match supplied rows, no results differs from no reports and the panel has no employment mutations. [Completion checks](#completion-checks) pass.
+- **Next** [M02 Team calendar](#m02-team-calendar)
 
-**Done When:** A created or updated demo task appears for the appropriate persona and can be verified in Team Tasks after M05.
+### M02 Team calendar
 
-## S06 - Employees
+`#/team-calendar` · `manager.workspace` + `team.read` · `manager.calendar`, `shared.holidays`
 
-**Goal:** Complete the directory in live and isolated demo modes.
+- **Goal** See planned team absences.
+- **Read first** `pages/Manager/ManagerPages.jsx`, `data/nav.js`
+- **Scope** Filter approved absence ranges by fictional report and dates. Show company holidays separately and omit personal reasons.
+- **Out of scope** Employee calendar permission substitution, pending cases or changing leave.
+- **Done when** Only approved team events overlapping the range appear and clearing filters restores the supplied set. [Completion checks](#completion-checks) pass.
+- **Next** [M03 Leave review](#m03-leave-review)
 
-**Read First:** `client/src/pages/Employees/Employees.jsx`, `client/src/api/staff.api.js`, F03's employee selectors.
+### M03 Leave review
 
-**Scope:** Preserve the live directory. In demo mode, show work-safe fields from fictional employees; complete search, department filtering, empty results, and selected-person detail. Reflect authorized job, department, and manager changes.
+`#/leave-approvals` · `manager.workspace` + `leave.approve` · `manager.leaveApprovals`
 
-**Out of Scope:** Showing private contact, emergency, or personal details in the shared directory.
+- **Goal** Inspect manager-routed requests and preview a decision.
+- **Read first** `pages/Manager/ManagerPages.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Separate pending from completed examples. Show dates, hours and status. Provide a draft reason and unavailable approval and rejection controls.
+- **Out of scope** Fallback cases, self-approval, decisions, notifications or balance changes.
+- **Done when** No fallback item appears. Closing a draft leaves the pending and history lists unchanged. [Completion checks](#completion-checks) pass.
+- **Next** [M04 Attendance exceptions](#m04-attendance-exceptions)
 
-**Done When:** Search and filters work against the active mode, and a demo employment edit appears for the correct employee.
+### M04 Attendance exceptions
 
-## S07 - Calendar
+`#/attendance-exceptions` · `manager.workspace` + `attendance.review` · `manager.attendance`, `manager.corrections`
 
-**Goal:** Make calendar filters and demo leave/holiday events consistent.
+- **Goal** Distinguish a flagged attendance day from a correction request.
+- **Read first** `pages/Manager/ManagerPages.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Show exception facts separately from proposed punch changes. Attach review previews only to correction records and disable decisions.
+- **Out of scope** Resolving an exception through a local status change or editing a punch.
+- **Done when** An exception with no correction has no decision form. Both lists retain their supplied states. [Completion checks](#completion-checks) pass.
+- **Next** [M05 Team tasks](#m05-team-tasks)
 
-**Read First:** `client/src/pages/Calendar/Calendar.jsx`, `client/src/data/calendarEvents.js`, F03's leave and holiday selectors.
+### M05 Team tasks
 
-**Scope:** Connect demo leave and holidays to shared state; fix "My Team Leave," which currently does not filter by team. Separate leave type from approval status. Complete date navigation, accessible event detail, and empty states.
+`#/team-tasks` · `manager.workspace` + `task.assign_team` · `manager.tasks`, `manager.team`
 
-**Out of Scope:** A live calendar API or unapproved event creation.
+- **Goal** Review workload and preview assignment.
+- **Read first** `pages/Manager/ManagerPages.jsx`, `pages/TaskBox/TaskBox.jsx`
+- **Scope** Filter by supplied team member. Show task details, due dates, task priorities and an unsaved assignee choice with disabled submission.
+- **Out of scope** Changing ownership, ticket triage or using the live directory as a preview target.
+- **Done when** Selecting a proposed assignee changes neither the task nor E09. The filter still uses the recorded assignee. [Completion checks](#completion-checks) pass.
+- **Next** [M06 Team reports](#m06-team-reports)
 
-**Done When:** Demo personal, team, and pending filters show the correct scoped events, and approved leave/holidays match their source records.
+### M06 Team reports
 
-## S08 - HR Policies
+`#/team-reports` · `manager.workspace` + `team.report.read` · `manager.reports`, `manager.attendance`, `manager.tasks`, `manager.calendar`
 
-**Goal:** Complete the employee demo policy library and acknowledgment flow.
+- **Goal** Explain team totals for a supported period.
+- **Read first** `pages/Manager/ManagerPages.jsx`, `data/nav.js`
+- **Scope** Use supplied aggregates or complete matching rows for attendance, leave hours and task completion. Show only working range filters.
+- **Out of scope** Fabricated percentages, export or extrapolation from partial periods.
+- **Done when** Changing period changes the underlying data. Unknown denominators and missing periods display unavailable. [Completion checks](#completion-checks) pass.
+- **Next** [H01 HR people directory](#h01-hr-people-directory)
 
-**Read First:** `client/src/pages/HRPolicies/HRPolicies.jsx`, `client/src/data/policies.js`, `client/src/pages/HR/HRPages.jsx`.
+## HR Administrator
 
-**Scope:** Connect search, category filters, policy detail, version, audience, and demo acknowledgment to shared demo policy state. Make download available only if it actually produces a local file.
+### H01 HR people directory
 
-**Out of Scope:** Real policy publishing, document storage, or legal-content claims.
+`#/people-administration` · `hr.workspace` + `employee.read_private` · `hr.employmentSummaries`
 
-**Done When:** An employee can find and acknowledge an applicable demo policy; the shared acknowledgment can be verified in H08.
+- **Goal** Browse a fictional employment roster.
+- **Read first** `pages/HR/HRPages.jsx`, `pages/HR/EmployeeRecords.jsx`
+- **Scope** Keep search, department and status filters, counts and work details. Use the same fictional records as H02. Explain where real lifecycle work belongs.
+- **Out of scope** Editing employment in the preview or passing a fictional ID to live services.
+- **Done when** Counts reflect the supplied roster and selected work details agree with H02. [Completion checks](#completion-checks) pass.
+- **Next** [H02 Employee Records](#h02-employee-records)
 
-## S09 - Helpdesk
+### H02 Employee Records
 
-**Goal:** Connect employee demo tickets to Support.
+`#/employee-records` · `hr.workspace` + `employee.read_private` · `hr.employmentSummaries`
 
-**Read First:** `client/src/pages/Helpdesk/Helpdesk.jsx`, `client/src/data/helpdesk.js`, `client/src/pages/Support/SupportPages.jsx`.
+- **Goal** Show a limited fictional employment summary.
+- **Read first** `pages/HR/EmployeeRecords.jsx`, `pages/HR/HRPages.jsx`
+- **Scope** Retain the registered export. Show the selected fictional name, title, department, manager label and employment status. Label missing values.
+- **Out of scope** Private identity, personal contact, birth date, documents, leave history, change log, edit or upload.
+- **Done when** Changing selection updates only the work summary. No private tabs, store access or invitation links remain. [Completion checks](#completion-checks) pass.
+- **Next** [H03 HR attendance](#h03-hr-attendance)
 
-**Scope:** Save the entered subject, category, priority, and description in shared demo state. Add ticket detail, status history, search, and applicable filters. Correct FAQ claims that do not match the active UI.
+### H03 HR attendance
 
-**Out of Scope:** A ticket backend, real email, or an HR/Manager ticket inbox.
+`#/attendance-administration` · `hr.workspace` + `attendance.read_hr` · `hr.attendance`, `hr.employmentSummaries`
 
-**Done When:** A submitted demo ticket is searchable by the requester and becomes available to the Support demo queue after U01.
+- **Goal** Review supplied attendance for HR.
+- **Read first** `pages/HR/HRPages.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Filter sample rows by business date and fictional employee. Display in/out, hours and exception facts when present.
+- **Out of scope** Correcting events, changing shifts or inferring absent hours.
+- **Done when** Combined filters and reset work. Missing clock times are distinct from zero hours. [Completion checks](#completion-checks) pass.
+- **Next** [H04 Employee lifecycle](#h04-employee-lifecycle)
 
-## S10 - Org View
+### H04 Employee lifecycle
 
-**Goal:** Keep the live org chart and complete the fictional demo hierarchy.
+`#/employee-lifecycle` · `hr.workspace` + `employee.update_employment` · Live `staff_administration` and existing identity actions
 
-**Read First:** `client/src/pages/Organization/Organization.jsx`, `client/src/components/OrgChartView/OrgChartView.jsx`, `client/src/utils/staff-tree.js`, `client/src/utils/orgData.js`.
+- **Goal** Restore the existing real staff and provisioning-request interface.
+- **Read first** `pages/HR/HRPages.jsx`, `pages/Workspace/StaffAdministration.jsx`, `tests/identity.browser.mjs`, `docs/identity-foundation.md`
+- **Scope** Render the existing StaffAdministration component without the accounts prop inside EmployeeLifecycle. Preserve department creation, staff form, manager choice, reason, cancel and eligible request action. Remove local pipeline moves.
+- **Out of scope** Route changes, email delivery, access transitions or prefill from fictional records.
+- **Done when** The existing identity browser check reaches Add staff member and Save staff record. Only eligible pending records offer Request account. No preview ID reaches an RPC. [Completion checks](#completion-checks) pass.
+- **Next** [H05 Leave policies](#h05-leave-policies)
 
-**Scope:** Use shared demo reporting lines, complete search and accessible tree/list controls, and handle missing managers and cycles without losing people. Reject invalid demo reporting-line changes upstream.
+### H05 Leave policies
 
-**Out of Scope:** Editing private employee details from Org View.
+`#/leave-policies` · `hr.workspace` + `leave.policy.manage` · `shared.leaveTypes`, `hr.leavePolicies`
 
-**Done When:** A valid demo reporting-line change appears in the chart; cyclic or orphaned data cannot break or silently hide the organization.
+- **Goal** Inspect leave rules and preview a policy change.
+- **Read first** `pages/HR/HRPages.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Display supplied paid status, attachment rule, effective date, accrual and cap in hours. Keep unsaved draft inputs and disabled save.
+- **Out of scope** Changing accrual, granting balances or configuring fallback approvers.
+- **Done when** Missing rules display unavailable. Editing a draft cannot change E07 or saved policy values. [Completion checks](#completion-checks) pass.
+- **Next** [H06 Leave adjustments](#h06-leave-adjustments)
 
-## S11 - Settings
+### H06 Leave adjustments
 
-**Goal:** Make preference behavior and persistence understandable.
+`#/leave-adjustments` · `hr.workspace` + `leave.adjust` · `hr.leaveLedger`, `hr.employmentSummaries`, `shared.leaveTypes`
 
-**Read First:** `client/src/pages/Settings/Settings.jsx`, `client/src/data/settings.js`, `client/src/utils/format.js`, global notification components.
+- **Goal** Review movements and preview an adjustment.
+- **Read first** `pages/HR/HRPages.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Filter the ledger by employee and type. Display supplied balances and signed hours. Validate the reason and proposed hours with submission disabled.
+- **Out of scope** Inventing a starting balance, inserting entries or adjusting leave.
+- **Done when** No unrelated ledger row supplies a balance. Canceling a draft preserves all figures. [Completion checks](#completion-checks) pass.
+- **Next** [H07 Holiday calendar](#h07-holiday-calendar)
 
-**Scope:** Complete date/time and notification preferences, observable preview behavior, reset, and honest persistence labels. Keep demo-persona preferences scoped to the session; preserve existing live-mode device-local behavior unless explicitly changed later.
+### H07 Holiday calendar
 
-**Out of Scope:** Notification delivery, account-security operations, or server preferences.
+`#/holiday-administration` · `hr.workspace` + `holiday.manage` · `shared.holidays`
 
-**Done When:** Every retained preference has an observable local effect or an explicit unavailable state; demo personas do not overwrite each other's settings.
+- **Goal** Inspect holidays and preview an entry.
+- **Read first** `pages/HR/HRPages.jsx`, `pages/Calendar/Calendar.jsx`
+- **Scope** Use supplied years, dates, names and paid flags. Permit an unsaved add form with validation and disabled save.
+- **Out of scope** Adding holidays, shifting dates in other views or inventing official holidays.
+- **Done when** Filtering shows the correct year. A draft never changes E07 or E08. [Completion checks](#completion-checks) pass.
+- **Next** [H08 Policies and acknowledgments](#h08-policies-and-acknowledgments)
 
-## S12 - Login and invitation
+### H08 Policies and acknowledgments
 
-**Goal:** Verify the existing authentication UI and make demo entry/exit understandable.
+`#/policy-administration` · `hr.workspace` + `policy.publish` · `hr.policySummaries`, `shared.policies`
 
-**Read First:** `client/src/pages/Login/Login.jsx`, `client/src/pages/Workspace/AcceptInvitation.jsx`, `client/src/components/ProtectedRoute/ProtectedRoute.jsx`, `client/src/hooks/auth.hooks.jsx`.
+- **Goal** Review versions and supplied acknowledgment totals.
+- **Read first** `pages/HR/HRPages.jsx`, `pages/HRPolicies/HRPolicies.jsx`
+- **Scope** Show version, audience labels, effective date and available totals. Preview publishing with final actions disabled.
+- **Out of scope** Publishing, archiving, generating acknowledgments or listing real readers.
+- **Done when** Published versions agree with E11. Missing totals remain unknown and no preview changes visibility. [Completion checks](#completion-checks) pass.
+- **Next** [H09 HR requests](#h09-hr-requests)
 
-**Scope:** Check labels, autocomplete, loading, validation, error feedback, return navigation, and demo-mode exit. Preserve the existing live login and invitation calls.
+### H09 HR requests
 
-**Out of Scope:** New authentication providers, invitation backend, or production demo access.
+`#/people-requests` · `hr.workspace` + `hr.request.read` · PLACEHOLDER, no data
 
-**Done When:** Live auth flows remain intact, invalid states are understandable, and demo entry/exit is clearly differentiated from real sign-in.
+- **Goal** Explain that HR request handling is unavailable.
+- **Read first** `pages/HR/HRPages.jsx`, `pages/PageStub/PageStub.jsx`
+- **Scope** Keep the guarded export and show PageStub with plain guidance and a permitted way back.
+- **Out of scope** Fictional case queue, case details or an intake workflow.
+- **Done when** The authorized view explains the gap without sample cases. A denied user still sees the normal access error. [Completion checks](#completion-checks) pass.
+- **Next** [H10 HR reports](#h10-hr-reports)
 
----
+### H10 HR reports
 
-# Manager workspace
+`#/people-reports` · `hr.workspace` + `hr.report.read` · `hr.reports`, `hr.employmentSummaries`, `hr.leaveLedger`
 
-All cards below also read `client/src/pages/Manager/ManagerPages.jsx` and F03's relevant demo selectors.
+- **Goal** Read supported HR summaries.
+- **Read first** `pages/HR/HRPages.jsx`, `data/nav.js`
+- **Scope** Derive headcount by department from supplied employment rows or use explicit totals. Show leave and turnover only with sufficient period data.
+- **Out of scope** Hardcoded metrics, private drill-down or support analytics.
+- **Done when** Every figure has a source and period. Missing turnover or leave data never becomes zero. [Completion checks](#completion-checks) pass.
+- **Next** [S01 Queue inbox](#s01-queue-inbox)
 
-## M01 - Team Overview
+## Support Agent
 
-**Goal:** Give managers a scoped demo team view and authorized editing.
+### S01 Queue inbox
 
-**Read First:** Manager source, `client/src/data/nav.js`, S03, S06, and S10.
+`#/queues` · `support.workspace` + `ticket.triage` · `support.queueTickets`, `shared.ticketCategories`
 
-**Scope:** Complete direct-report search, details, job title, department, and reporting-line edits. Require a reason and record history. Validate self-management and cycles.
+- **Goal** Inspect tickets in the supplied queue view.
+- **Read first** `pages/Support/SupportPages.jsx`, `pages/Helpdesk/Helpdesk.jsx`
+- **Scope** Search ID and subject. Show requester label, category, queue, priority, status and assignment. Explain disabled claim or assignment.
+- **Out of scope** Granting queue access, claiming tickets or treating a task as a ticket.
+- **Done when** Inbox counts use the intended supplied set. Assignment previews leave the queue and S02 unchanged. [Completion checks](#completion-checks) pass.
+- **Next** [S02 Assigned tickets](#s02-assigned-tickets)
 
-**Out of Scope:** Editing non-direct reports or exposing private employee fields.
+### S02 Assigned tickets
 
-**Done When:** A valid change updates shared demo employee data; profile, directory, and org views can display it after their cards are complete.
+`#/assigned-tickets` · `support.workspace` + `ticket.assigned` · `support.assignedTickets`
 
-## M02 - Team Calendar
+- **Goal** Review assigned work and preview agent responses.
+- **Read first** `pages/Support/SupportPages.jsx`, `pages/Helpdesk/Helpdesk.jsx`
+- **Scope** Show supplied ticket details and public-safe example messages. Separate reply and internal-note draft labels. Disable send, save and status update.
+- **Out of scope** Persisting notes, exposing drafts to requesters or sending messages.
+- **Done when** Closing the draft clears it. No note appears in E10 and the recorded ticket status stays unchanged. [Completion checks](#completion-checks) pass.
+- **Next** [S03 SLAs and escalations](#s03-slas-and-escalations)
 
-**Goal:** Show the manager's scoped demo leave calendar.
+### S03 SLAs and escalations
 
-**Read First:** Manager source, S07, and shared leave/holiday selectors.
+`#/escalations` · `support.workspace` + `ticket.escalate` · `support.escalations`
 
-**Scope:** Complete date navigation and employee filtering over direct-report approved leave and demo holidays.
+- **Goal** Identify tickets with supplied SLA flags.
+- **Read first** `pages/Support/SupportPages.jsx`, `data/nav.js`
+- **Scope** Use explicit snapshot classifications, owner labels and as-of times. Count flagged rows and explain unavailable escalation.
+- **Out of scope** Live timers, escalation delivery or deriving breaches from display strings.
+- **Done when** Counts match classified records and unclassified tickets never imply a met SLA. [Completion checks](#completion-checks) pass.
+- **Next** [S04 Knowledge base](#s04-knowledge-base)
 
-**Out of Scope:** Company-wide private leave details or real calendar integration.
+### S04 Knowledge base
 
-**Done When:** A manager sees the correct direct-report events and cannot see unrelated employees' private leave details.
+`#/knowledge-base` · `support.workspace` + `knowledge.read` · `support.articles`
 
-## M03 - Leave Approvals
+- **Goal** Read published support articles.
+- **Read first** `pages/Support/SupportPages.jsx`, `data/nav.js`
+- **Scope** Show approved text, categories and dates. Remove the inert editor. Keep knowledge.manage as the additional gate if any existing edit preview is retained.
+- **Out of scope** New authoring, drafts in published results or policy management.
+- **Done when** Only published articles are readable. Knowledge read alone cannot expose an editing control. [Completion checks](#completion-checks) pass.
+- **Next** [S05 Queue analytics](#s05-queue-analytics)
 
-**Goal:** Complete the demo manager approval workflow.
+### S05 Queue analytics
 
-**Read First:** Manager source, S04, and F03's leave transition contract.
+`#/queue-analytics` · `support.workspace` + `queue.report.read` · `support.reports`, `support.queueTickets`
 
-**Scope:** Show routed pending requests, detail, approval, rejection reason, decision history, balance effects, and employee notification. Prevent duplicate decisions and self-approval.
+- **Goal** Explain queue performance from supplied records.
+- **Read first** `pages/Support/SupportPages.jsx`, `data/nav.js`
+- **Scope** Break down available open, breached and resolved totals. Show response time or SLA rates only when supported by matching data.
+- **Out of scope** Hardcoded service metrics or granting reporting through an HR capability alone.
+- **Done when** Displayed periods and queues match supplied coverage. Missing inputs cannot produce percentages. [Completion checks](#completion-checks) pass.
+- **Next** [A01 Invitations and accounts](#a01-invitations-and-accounts)
 
-**Out of Scope:** Changing live approval routing or calling RPCs.
+## System Administrator
 
-**Done When:** Approve and reject produce distinct shared outcomes; the employee's demo status and applicable balance update correctly.
+### A01 Invitations and accounts
 
-## M04 - Attendance Exceptions
+`#/accounts` · `admin.workspace` + `account.read` · Live `staff_administration`, invitation and access services
 
-**Goal:** Complete manager demo attendance review and direct-report updates.
+- **Goal** Preserve account provisioning and eligibility controls.
+- **Read first** `pages/Workspace/StaffAdministration.jsx`, `api/staff.api.js`, `server/routes/invitations.routes.js`, `tests/identity.browser.mjs`
+- **Scope** Keep accounts mode, delivery and resend with account.invite, transitions with account.deactivate, reason and confirmation. Explain service denial for narrower grants.
+- **Out of scope** HR employment editor, permission changes or sending real invitations during preview.
+- **Done when** Denied reads stay denied. The existing mocked flow preserves suspension and reconciliation behavior without contacting real recipients. [Completion checks](#completion-checks) pass.
+- **Next** [A02 Roles and permissions](#a02-roles-and-permissions)
 
-**Read First:** Manager source, S04, H03, and F03's attendance contract.
+### A02 Roles and permissions
 
-**Scope:** Separate exceptions from correction requests. Implement distinct approve/reject outcomes and reasoned attendance edits with history. Scope all actions to direct reports.
+`#/roles-permissions` · `admin.workspace` + `role.assign` · Live role administration
 
-**Out of Scope:** Live punch edits or new attendance APIs.
+- **Goal** Preserve existing audited role administration.
+- **Read first** `pages/Workspace/RoleAdministration.jsx`, `api/auth.api.js`, `tests/rbac.browser.mjs`
+- **Scope** Keep account selection, role checkboxes, permission listing, reason, cancel, error handling and access refresh. Verify edits only through retained mocked checks.
+- **Out of scope** Changing any actual role or grant, adding a role model or bypassing last-admin protection.
+- **Done when** Existing authorization checks still exercise the real UI path and denied changes never show success. [Completion checks](#completion-checks) pass.
+- **Next** [A03 Organization configuration](#a03-organization-configuration)
 
-**Done When:** Rejection does not create an approved correction; an approved or edited demo record is visible in the employee's attendance history.
+### A03 Organization configuration
 
-## M05 - Team Tasks
+`#/organization-configuration` · `admin.workspace` + `org.configure` · PLACEHOLDER, no data
 
-**Goal:** Connect the team task view to the shared demo task model.
+- **Goal** Explain unavailable organization configuration.
+- **Read first** `pages/Admin/AdminPages.jsx`, `pages/PageStub/PageStub.jsx`
+- **Scope** Keep the guarded component and show PageStub instead of sample departments and local save.
+- **Out of scope** Department editing here or cross-linking to unauthorized HR actions.
+- **Done when** No fake configuration is shown and H04 retains its separate real department action. [Completion checks](#completion-checks) pass.
+- **Next** [A04 Feature flags](#a04-feature-flags)
 
-**Read First:** Manager source, `client/src/pages/TaskBox/TaskBox.jsx`, F03's task contract.
+### A04 Feature flags
 
-**Scope:** Complete assignee filters, task details, status updates, and reassignment using demo employee IDs.
+`#/feature-flags` · `admin.workspace` + `feature_flag.manage` · PLACEHOLDER, no data
 
-**Out of Scope:** Live task services or cross-team assignment.
+- **Goal** Prevent a local flag switch from suggesting a rollout.
+- **Read first** `pages/Admin/AdminPages.jsx`, `pages/PageStub/PageStub.jsx`
+- **Scope** Use PageStub under the existing route and explain flag management is unavailable.
+- **Out of scope** Local toggles, config storage, permission substitution or rollout logic.
+- **Done when** No operational flag state, toggle or success message appears. [Completion checks](#completion-checks) pass.
+- **Next** [A05 Integrations](#a05-integrations)
 
-**Done When:** Reassigning a demo task changes the appropriate employee Task Box and team counts.
+### A05 Integrations
 
-## M06 - Team Reports
+`#/integrations` · `admin.workspace` + `integration.manage` · PLACEHOLDER, no data
 
-**Goal:** Replace disconnected demo report figures with scoped derived metrics.
+- **Goal** Explain that integration management is unavailable.
+- **Read first** `pages/Admin/AdminPages.jsx`, `pages/PageStub/PageStub.jsx`
+- **Scope** Use the guarded stub without sample connection states or sync history.
+- **Out of scope** Providers, credentials, endpoints or connect actions.
+- **Done when** The page offers no connection form, fictional sync status or secret field. [Completion checks](#completion-checks) pass.
+- **Next** [A06 Security audit](#a06-security-audit)
 
-**Read First:** Manager source, F03's attendance, leave, and task selectors.
+### A06 Security audit
 
-**Scope:** Make date filters affect the displayed data; derive attendance, leave, and task metrics from shared demo records. Disable export unless it produces the displayed local data.
+`#/security-audit` · `admin.workspace` + `audit.read_security` · Live `get_access_audit` and `get_staff_audit`
 
-**Out of Scope:** Analytics APIs or invented business definitions.
+- **Goal** Read the existing role and staff security history.
+- **Read first** `pages/Workspace/RoleAdministration.jsx`, `api/auth.api.js`, `api/staff.api.js`
+- **Scope** Preserve the two protected reads, chronological merge, reasons, actor and target labels, retry and empty state. Correct misleading sample wording.
+- **Out of scope** Snapshot audit rows, new audit sources or record changes.
+- **Done when** Both sources stay read-only. A failed source is reported without presenting invented or incomplete history as complete. [Completion checks](#completion-checks) pass.
+- **Next** [A07 System health](#a07-system-health)
 
-**Done When:** Changing the range or a relevant demo record changes the corresponding report, with definitions visible.
+### A07 System health
 
----
+`#/system-health` · `admin.workspace` + `system.health` · PLACEHOLDER, no data
 
-# HR Administration workspace
+- **Goal** Avoid presenting fictional monitoring as live status.
+- **Read first** `pages/Admin/AdminPages.jsx`, `pages/PageStub/PageStub.jsx`, `server/app.js`
+- **Scope** Use the existing guarded PageStub and explain that operational monitoring is unavailable.
+- **Out of scope** Adding health polling, invented jobs or changing existing health routes.
+- **Done when** The page makes no claim about API, database or worker health. [Completion checks](#completion-checks) pass.
+- **Next** [A08 Fallback leave review](#a08-fallback-leave-review)
 
-All cards below also read `client/src/pages/HR/HRPages.jsx`, `client/src/data/nav.js`, and F03's relevant demo contracts.
+### A08 Fallback leave review
 
-## H01 - People Directory
+`#/fallback-leave-approvals` · `admin.workspace` + `leave.approve_fallback` · `admin.fallbackApprovals`
 
-**Goal:** Complete the HR demo people directory and editing entry point.
-
-**Read First:** HR source, `client/src/pages/Workspace/StaffAdministration.jsx`, S03, S06.
-
-**Scope:** Provide employee search, department/status filters, detail, and authorized demo employment editing. Do not direct users to the currently accounts-only editor as though it were an HR editor.
-
-**Out of Scope:** New live staff writes or private data in general directory views.
-
-**Done When:** HR demo edits update the selected employee and are available to the related profile and directory views.
-
-## H02 - Employee Records
-
-**Goal:** Complete the demo per-employee record.
-
-**Read First:** HR source, S03, F03's employee, leave, and history contracts.
-
-**Scope:** Complete employee selection and identity, employment, leave, document, and history tabs. Clearly mark unsupported document storage. Respect the agreed demo field visibility.
-
-**Out of Scope:** Actual document upload or new live private-data endpoints.
-
-**Done When:** The selected demo employee's fields, leave, and change history match the shared records.
-
-## H03 - Attendance Administration
-
-**Goal:** Complete HR's demo attendance view and authorized updates.
-
-**Read First:** HR source, S04, M04, and F03's attendance selectors.
-
-**Scope:** Complete employee/date/department filters, record detail, reasoned demo corrections or edits, and history.
-
-**Out of Scope:** Live payroll, live punch editing, or attendance RPC wiring.
-
-**Done When:** An HR demo update appears for the correct employee and is traceable in shared history.
-
-## H04 - Employee Lifecycle
-
-**Goal:** Make demo lifecycle stages consistent across people views.
-
-**Read First:** HR source, `client/src/pages/Workspace/StaffAdministration.jsx`, F03's employee contract.
-
-**Scope:** Complete supported demo onboarding/offboarding transitions, confirmation, reason, and history. Clearly distinguish demo employment status from account status.
-
-**Out of Scope:** Sending real invitations or changing real account eligibility.
-
-**Done When:** A demo lifecycle transition is reflected consistently in HR records and relevant demo counters.
-
-## H05 - Leave Policies
-
-**Goal:** Complete a usable demo leave policy editor.
-
-**Read First:** HR source, S04, and F03's leave-type and policy contracts.
-
-**Scope:** Complete type selection, policy inputs, validation, save, and visible active settings. Use hours consistently.
-
-**Out of Scope:** Accrual jobs or live policy RPCs.
-
-**Done When:** A saved demo policy updates the applicable demo leave options and invalid inputs show clear errors.
-
-## H06 - Leave Adjustments
-
-**Goal:** Make demo balance adjustments accurate and traceable.
-
-**Read First:** HR source, S04, M01, and F03's leave-balance ledger.
-
-**Scope:** Select employee and leave type by stable ID; show the selected balance; require signed hours and a reason; save a history entry. Fix the current global-last-ledger-row "before" calculation.
-
-**Out of Scope:** Live balance writes or bulk adjustments.
-
-**Done When:** Before/after values belong to the selected employee and leave type, and the employee demo balance reflects the adjustment.
-
-## H07 - Holiday Calendar
-
-**Goal:** Complete demo holiday management.
-
-**Read First:** HR source, S07, M02, and F03's holiday contract.
-
-**Scope:** Complete add/edit, year filtering, validation, duplicate feedback, and shared calendar display.
-
-**Out of Scope:** Live holiday RPCs or automatic external holiday synchronization.
-
-**Done When:** A saved demo holiday appears in the relevant employee and manager calendars.
-
-## H08 - Policies & Acknowledgments
-
-**Goal:** Connect demo HR policy administration to employee policy views.
-
-**Read First:** HR source, `client/src/data/policies.js`, S08.
-
-**Scope:** Complete demo publish/archive, version, audience, and acknowledgment counts. Ensure published records and acknowledgments come from shared state.
-
-**Out of Scope:** Real publishing, legal review, or document storage.
-
-**Done When:** An applicable demo policy and its acknowledgment count agree between HR and employee views.
-
-## H09 - HR Requests
-
-**Goal:** Complete the retained HR demo request queue.
-
-**Read First:** HR source, F03's request contract, `client/src/data/requests.js`.
-
-**Scope:** Add meaningful search/filter, detail, assignment, and status actions for explicitly supported fictional HR requests. Link to separate leave or ticket workflows rather than conflating them.
-
-**Out of Scope:** Inventing live request types or routing Helpdesk tickets to HR.
-
-**Done When:** Actions update the selected shared demo request and unrelated workflows remain separate.
-
-## H10 - People Reports
-
-**Goal:** Derive HR demo reports from shared records.
-
-**Read First:** HR source, H01, H03, H06, and shared selectors.
-
-**Scope:** Derive headcount, department, attendance, and leave figures; make applicable filters affect the data. Label metrics whose definition or source remains unavailable.
-
-**Out of Scope:** Live analytics, payroll metrics, or invented turnover history.
-
-**Done When:** Report totals agree with the filtered shared demo records.
-
----
-
-# Support Operations workspace
-
-All cards below also read `client/src/pages/Support/SupportPages.jsx`, S09, and F03's ticket contract.
-
-## U01 - Queue Inbox
-
-**Goal:** Make employee-created demo tickets available to Support.
-
-**Read First:** Support source, `client/src/pages/Helpdesk/Helpdesk.jsx`, `client/src/data/helpdesk.js`.
-
-**Scope:** Complete search, category/status/priority filters, ticket detail, and "Assign to me" over shared demo tickets.
-
-**Out of Scope:** A ticket backend or real SLA commitments.
-
-**Done When:** A new employee demo ticket appears in the queue and assignment updates the shared ticket.
-
-## U02 - My Assigned Tickets
-
-**Goal:** Complete assigned-ticket demo management.
-
-**Read First:** Support source, U01, F03's ticket-message and history contracts.
-
-**Scope:** Complete assigned-list filtering, detail, status updates, resolution, requester-visible replies, and separately scoped internal notes.
-
-**Out of Scope:** Real message delivery or backend note permissions.
-
-**Done When:** A Support demo status or public reply appears on the employee's ticket; internal notes remain Support-only in the demo.
-
-## U03 - SLAs & Escalations
-
-**Goal:** Make demo escalation controls consistent with ticket state.
-
-**Read First:** Support source, U01, U02, F03's ticket contract.
-
-**Scope:** Add meaningful demo filtering, escalation reason/action, and shared ticket status. Label sample SLA values and definitions.
-
-**Out of Scope:** A live SLA engine or operational guarantees.
-
-**Done When:** Escalating a demo ticket updates its queue and detail views, and sample SLA information is not presented as live.
-
-## U04 - Knowledge Base
-
-**Goal:** Complete demo knowledge browsing and editing.
-
-**Read First:** Support source, F03's knowledge/article contract, S09 FAQ content.
-
-**Scope:** Complete search, article detail, authorized demo editing, draft/published labels, and empty results.
-
-**Out of Scope:** Real publication, document storage, or automatic policy synchronization.
-
-**Done When:** A demo article edit is visible in the appropriate demo view and remains clearly simulated.
-
-## U05 - Queue Analytics
-
-**Goal:** Derive demo support metrics from shared tickets.
-
-**Read First:** Support source, U01-U03, F03's ticket selectors.
-
-**Scope:** Complete applicable queue/date filters and derive open, assigned, escalated, and resolved counts. Label any metric without enough evidence as unavailable.
-
-**Out of Scope:** Live reporting APIs or fabricated response-time calculations.
-
-**Done When:** Ticket assignment, escalation, resolution, and filters change the relevant demo figures.
-
----
-
-# System Administration workspace
-
-All cards below also read `client/src/pages/Admin/AdminPages.jsx`, `client/src/data/nav.js`, and F03's relevant demo contracts.
-
-## A01 - Accounts
-
-**Goal:** Preserve real account administration while adding an isolated demo experience.
-
-**Read First:** `client/src/pages/Workspace/StaffAdministration.jsx`, `client/src/api/staff.api.js`, `client/src/App.jsx`.
-
-**Scope:** Verify the current accounts-only mode, invitations, access transitions, feedback, and demo account equivalents. Keep employment editing in the authorized HR/Manager demo flows rather than assuming the live Accounts route exposes it.
-
-**Out of Scope:** Real staff-editor expansion, invitation delivery changes, or real permission changes.
-
-**Done When:** Demo account actions affect fictional records only and existing live account actions remain intact.
-
-## A02 - Roles & Permissions
-
-**Goal:** Preserve live role administration and complete fictional role simulation.
-
-**Read First:** `client/src/pages/Workspace/RoleAdministration.jsx`, `client/src/api/auth.api.js`, `client/src/data/demoAccess.js`.
-
-**Scope:** Provide demo role assignment, reasons, and simulated history; refresh the affected persona's demo navigation and controls. Preserve the existing live role flow.
-
-**Out of Scope:** Changing real role grants, RLS, or server enforcement.
-
-**Done When:** Demo role changes affect only fictional personas and do not call live role-write services.
-
-## A03 - Organization Configuration
-
-**Goal:** Make demo organization configuration coherent.
-
-**Read First:** Admin source, S06, S10, and F03's department contract.
-
-**Scope:** Complete supported demo department name/parent edits and validation; reflect them in related demo views. Replace the current "Save" behavior that only closes the panel.
-
-**Out of Scope:** Live department writes or company branding upload.
-
-**Done When:** A valid demo change updates the shared department; invalid hierarchy changes are rejected.
-
-## A04 - Feature Flags
-
-**Goal:** Make sample flag controls truthful and usable.
-
-**Read First:** Admin source and F03's demo configuration contract.
-
-**Scope:** Complete local toggle feedback and explain whether each flag changes an actual demo behavior. Keep demo flag state isolated.
-
-**Out of Scope:** Live flag evaluation or rollout infrastructure.
-
-**Done When:** No toggle implies it changes production behavior, and each retained control has an observable, accurately described result.
-
-## A05 - Integrations
-
-**Goal:** Complete the integration placeholder experience without implying real connections.
-
-**Read First:** Admin source and shared detail-panel components.
-
-**Scope:** Complete integration detail, empty/error presentation, and any explicitly simulated controls. Label simulated state.
-
-**Out of Scope:** OAuth, credentials, real connect/disconnect, or secret storage.
-
-**Done When:** No card presents a fictional integration as genuinely connected.
-
-## A06 - Security Audit
-
-**Goal:** Preserve the real read-only audit and provide separate demo history.
-
-**Read First:** `client/src/pages/Workspace/RoleAdministration.jsx`, F03's demo history contract.
-
-**Scope:** Keep live audit reads intact. In demo mode, show scoped fictional actor, action, target, reason, and timestamp for relevant changes. Add meaningful local filters.
-
-**Out of Scope:** Live audit writes, deletion, or retention changes.
-
-**Done When:** Demo employment, balance, attendance, and role changes can be traced without mixing in live audit rows.
-
-## A07 - System Health
-
-**Goal:** Present system-health placeholders honestly.
-
-**Read First:** Admin source and shared metric/table components.
-
-**Scope:** Label sample services and jobs; complete detail or refresh controls only if their simulated behavior is explicit.
-
-**Out of Scope:** Real service probes, incident management, or fabricated live uptime.
-
-**Done When:** A user can distinguish sample status from a real health check on every card.
-
-## A08 - Fallback Leave Approvals
-
-**Goal:** Complete demo fallback assignment and decision handling.
-
-**Read First:** Admin source, S04, M03, and F03's leave-routing contract.
-
-**Scope:** Select a fictional fallback approver, route applicable requests, and complete approve/reject with reasons and history.
-
-**Out of Scope:** Changing real approval routing or calling fallback RPCs.
-
-**Done When:** A demo request without an available manager reaches the configured fallback and the decision updates shared employee leave state.
-
----
-
-# Final verification
-
-## Q01 - Cross-role workflow verification
-
-**Goal:** Prove that the completed demo behaves coherently across personas.
-
-**Read First:** F01-F04, the completed page cards, and the refreshed control inventory.
-
-**Scope:** Exercise:
-
-1. Employee personal edit and Manager/HR employment edits.
-2. Manager reporting-line change and cycle rejection.
-3. Leave submission, manager approval, fallback approval, rejection, cancellation, balances, calendar, and notifications.
-4. Attendance clock, correction approval/rejection, and reasoned Manager/HR edits.
-5. Employee ticket creation, Support assignment, public update, internal note, and resolution.
-6. Task reassignment, policy acknowledgment, holiday updates, role changes, and audit history.
-7. Persona switch, refresh, manual reset, and live/demo isolation.
-
-**Out of Scope:** Production data, database changes, or real delivery integrations.
-
-**Done When:** The flows pass in the browser with fictional personas; relevant targeted automated checks pass; failures and deferred backend requirements are recorded.
-
-## Q02 - Whole-project control and accessibility sweep
-
-**Goal:** Verify every page and shared control against the refreshed inventory.
-
-**Read First:** `docs/ui-control-inventory.md`, `client/src/data/nav.js`, `client/src/App.jsx`, shared components, and the completed cards.
-
-**Scope:** Check every route, hidden route, workspace home, modal, table action, filter, counter, menu, empty/error/denied state, keyboard path, and responsive layout. Check that demo indicators remain visible and live integrations remain intact.
-
-**Out of Scope:** A new redesign, backend implementation, or unrelated cleanup.
-
-**Done When:** Each inventoried control is working, clearly unavailable with a reason, or explicitly recorded as deferred; `pnpm build` and relevant tests pass.
-
----
-
-## Suggested execution order
-
-1. **F01 -> F02 -> F03 -> F04**
-2. **S03, S06, S10, M01, H01, H02** - employee identity and reporting.
-3. **S04, M03, M04, H03, H05-H07, A08, S07, M02** - leave and attendance.
-4. **S09 -> U01 -> U02 -> U03 -> U05** - Helpdesk and Support.
-5. **S05 -> M05 -> M06**, then **S08 -> H08**, then remaining HR pages.
-6. Remaining shared and System Administration pages.
-7. **Q01 -> Q02**.
-
-The individual cards can validate their shared-state behavior as they are completed; the final cross-role checks run after all participating pages exist. SQL and live integration work remain a separate later phase.
+- **Goal** Inspect only explicitly fallback-routed examples.
+- **Read first** `pages/Admin/AdminPages.jsx`, `docs/attendance-leave-slice-contract.md`
+- **Scope** Show supplied fallback cases, dates and hours. Permit unsaved decision review and disable approval or rejection.
+- **Out of scope** Company-wide leave history, HR attendance, fallback configuration or decisions.
+- **Done when** Ordinary manager cases are absent. No action changes requests, ledgers or another page. [Completion checks](#completion-checks) pass.
+- **Next** [C01 cleanup review](../execution-roadmap.md#execution-order)
