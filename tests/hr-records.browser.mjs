@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+const origin = 'http://127.0.0.1:5193';
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5193', '--strictPort'], { env: { ...process.env, VITE_SUPABASE_URL: 'http://127.0.0.1:59999', VITE_SUPABASE_PUBLISHABLE_KEY: 'test-only-key' }, stdio: 'pipe', windowsHide: true });
+let browser;
+try {
+  await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Preview failed to start')), 20000); server.stdout.on('data', data => { if (data.toString().includes('127.0.0.1')) { clearTimeout(timer); resolve(); } }); server.on('exit', code => reject(new Error(`Preview exited ${code}`))); });
+  browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [], services = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => { const url = new URL(route.request().url()); if (url.origin === 'http://127.0.0.1:59999' || url.pathname.startsWith('/api/')) services.push(url.href); return url.origin === origin ? route.continue() : route.abort(); });
+  await page.addInitScript(() => { if (!sessionStorage.getItem('h02-start')) { sessionStorage.setItem('h02-start', '1'); sessionStorage.setItem('nx:demoRole', 'hr'); } });
+  await page.goto(`${origin}/#/employee-records`);
+  await page.getByRole('heading', { name: 'Employee Records' }).waitFor();
+  await page.getByText('Fictional emergency contact').waitFor();
+  await page.evaluate(async () => { const { dispatchDemoOperation: run } = await import('/client/src/data/demoStore.js');
+    run('employee', { type: 'private.update', payload: { changes: { phone: '555-0199' } } });
+    run('manager', { type: 'employment.update', payload: { employee_id: 'demo-emp-001', changes: { job_title: 'Senior Demo Specialist' }, reason: 'Demo promotion' } });
+    run('employee', { type: 'leave.submit', payload: { leave_type_id: 'demo-leave-annual', start_date: '2026-12-21', end_date: '2026-12-21', hours: 8, reason: 'Demo holiday' } });
+    run('manager', { type: 'leave.adjust', payload: { employee_id: 'demo-emp-001', leave_type_id: 'demo-leave-annual', hours: 8, reason: 'Demo adjustment' } });
+  });
+  await page.getByText('555-0199').waitFor();
+  await page.getByRole('button', { name: 'Employment', exact: true }).click();
+  await page.getByText('Senior Demo Specialist').waitFor();
+  await page.getByRole('button', { name: 'Leave', exact: true }).click();
+  await page.getByText('128 hours').waitFor();
+  await page.getByText('2026-12-21', { exact: true }).first().waitFor();
+  await page.getByText('Pending', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await page.getByText('Reason: Demo promotion').waitFor();
+  await page.getByText('Reason: Demo adjustment').waitFor();
+  await page.getByText('Phone: Not set → 555-0199').waitFor();
+  await page.getByLabel('Employee', { exact: true }).selectOption('demo-emp-002');
+  await page.getByText('No demo changes for this employee yet.').waitFor();
+  await page.getByRole('button', { name: 'Documents', exact: true }).click();
+  await page.getByText('This demo does not store or upload employee documents.').waitFor();
+  await page.reload();
+  await page.getByLabel('Employee', { exact: true }).selectOption('demo-emp-001');
+  await page.getByText('555-0199').waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.screenshot({ path: 'tests/artifacts/h02-mobile.png', fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByLabel('Demo role', { exact: true }).selectOption('multi');
+  await page.goto(`${origin}/#/employee-records`);
+  const options = await page.getByLabel('Employee', { exact: true }).locator('option').allTextContents();
+  assert.ok(options.includes('Maya Solis')); assert.ok(!options.includes('Noah Finch'));
+  assert.deepEqual(errors, []); assert.deepEqual(services, []);
+  console.log('H02 shared updates, employee isolation, HR scope, document state, persistence and mobile width passed.');
+} finally { await browser?.close(); server.kill(); }
+
+

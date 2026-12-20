@@ -1,1 +1,14 @@
-/* HR workspace page styles. */
+/* HR workspace page styles. *//* Employee record layout follows the shared workspace controls. */
+.hr-record-select { display: grid; gap: .4rem; max-width: 24rem; margin: 1.25rem 0; font-weight: 600; }
+.hr-record-select select { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; }
+.hr-record-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.hr-record-section { padding: 1.5rem; }
+.hr-record-section h2 { margin: 0 0 1rem; }
+.hr-record-section h3 { margin: 1.5rem 0 .75rem; }
+.hr-record-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 1.5rem; margin: 1rem 0; }
+.hr-record-details dt { font-size: .875rem; font-weight: 600; }
+.hr-record-details dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.hr-record-history { padding-left: 1.5rem; }
+.hr-record-history > li { padding: .75rem 0; }
+.hr-record-history p { margin: .35rem 0; }
+.hr-record-history ul { margin: .5rem 0; padding-left: 1.25rem; }
