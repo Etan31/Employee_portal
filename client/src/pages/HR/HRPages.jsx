@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
-import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState, StatusBadge } from "../../components/SharedUI.jsx";
-import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState } from "../../components/SharedUI.jsx";
+import { useAuth } from "../../hooks/auth.hooks.jsx";
+import { useAppData } from "../../hooks/appData.hooks.jsx";
 import "./HR.css";
 
 // HR-scoped sample data (authorized work fields only; no salary/performance).
@@ -44,94 +45,76 @@ const HR_REQUESTS = [
 ];
 
 export function HrPeopleDirectory() {
+  const { demoRole, permissions } = useAuth();
+  const { demo } = useAppData();
   const [query, setQuery] = useState("");
-  const [department, setDepartment] = useState("All");
-  const [selected, setSelected] = useState(null);
-  const departments = useMemo(() => [...new Set(EMPLOYEES.map((e) => e.department))], []);
-  const filtered = useMemo(() => EMPLOYEES.filter((e) => (department === "All" || e.department === department) && e.name.toLowerCase().includes(query.toLowerCase())), [query, department]);
-
-  return (
-    <div>
-      <DemoBanner mode="WIRE" note="Employee rows are sample; the real editor is Admin → Accounts (staff_administration RPC)." />
-      <PageHeader title="HR People Directory" subtitle="Employment records within authorized HR scope." />
-      <div className="nx-filter-bar">
-        <MetricCard label="Headcount" value={EMPLOYEES.length} unit="people" />
-        <MetricCard label="Onboarding" value={EMPLOYEES.filter((e) => e.status === "Onboarding").length} unit="people" />
-        <MetricCard label="Offboarding" value={EMPLOYEES.filter((e) => e.status === "Offboarding").length} unit="people" />
-      </div>
-      <FilterBar>
-        <input placeholder="Search people" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select value={department} onChange={(e) => setDepartment(e.target.value)}>
-          <option>All</option>
-          {departments.map((d) => <option key={d}>{d}</option>)}
-        </select>
-      </FilterBar>
-      <DataTable
-        columns={[
-          { key: "name", label: "Employee" },
-          { key: "department", label: "Department" },
-          { key: "manager", label: "Manager" },
-          { key: "status", label: "Status" },
-          { key: "start", label: "Start Date" },
-        ]}
-        rows={filtered}
-        onRowClick={setSelected}
-      />
-      <DetailPanel open={Boolean(selected)} title={selected?.name || "Employee"} onClose={() => setSelected(null)}>
-        {selected && (
-          <>
-            <p>Department: {selected.department}</p>
-            <p>Manager: {selected.manager}</p>
-            <p>Status: {selected.status}</p>
-            <p>Start: {selected.start}</p>
-            <p>Email: {selected.email}</p>
-            <p className="nx-small">HR-only fields shown under authorized scope.</p>
-          </>
-        )}
-      </DetailPanel>
-    </div>
-  );
+  const [department, setDepartment] = useState("");
+  const [status, setStatus] = useState("");
+  const [selectedId, setSelectedId] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  let people = EMPLOYEES, departments, managers = [];
+  if (demoRole) {
+    try {
+      people = demo.select('employees', { scope: 'hr' }).map(row => ({ ...row, manager: row.manager_name || 'Not assigned', status: row.employment_status, start: row.hire_date, email: row.work_email }));
+      departments = demo.select('departments', { scope: 'hr' });
+      managers = demo.select('employees', { scope: 'directory' });
+    } catch (failure) {
+      return <div role="alert">Demo people could not be loaded: {failure.message}</div>;
+    }
+  } else departments = [...new Set(people.map(row => row.department))].map(name => ({ id: name, name }));
+  const selected = people.find(row => row.id === selectedId);
+  const statuses = [...new Set(people.map(row => row.status).filter(Boolean))];
+  const filtered = people.filter(row => (!department || (row.department_id || row.department) === department) &&
+    (!status || row.status === status) && [row.name, row.job_title, row.email].some(value => (value || '').toLowerCase().includes(query.trim().toLowerCase())));
+  const labelStatus = value => value ? value.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase()) : 'Not set';
+  function beginEdit() {
+    setDraft({ job_title: selected.job_title || '', department_id: selected.department_id, manager_id: selected.manager_id || '' });
+    setReason(''); setError(''); setNotice('');
+  }
+  function save(event) {
+    event.preventDefault();
+    const changes = {};
+    if (draft.job_title.trim() !== selected.job_title) changes.job_title = draft.job_title.trim();
+    if (draft.department_id !== selected.department_id) changes.department_id = draft.department_id;
+    if ((draft.manager_id || null) !== (selected.manager_id || null)) changes.manager_id = draft.manager_id || null;
+    if (!Object.keys(changes).length) { setError('Change an employment field before saving.'); return; }
+    const result = demo.execute({ type: 'employment.update', payload: { employee_id: selected.id, changes, reason } });
+    if (!result.ok) { setError(result.error.message); return; }
+    setDraft(null); setError(''); setNotice('Employment details saved for this demo session.');
+  }
+  return <div>
+    <DemoBanner note="Employee rows are sample; live HR employment editing is not available here." />
+    <PageHeader title="HR People Directory" subtitle="Employment records within authorized HR scope." />
+    <div className="nx-filter-bar"><MetricCard label="Headcount" value={people.length} unit="people" />
+      <MetricCard label="Active" value={people.filter(row => row.status?.toLowerCase() === 'active').length} unit="people" /></div>
+    <FilterBar>
+      <label>Search people <input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
+      <label>Department <select aria-label="Department filter" value={department} onChange={event => setDepartment(event.target.value)}><option value="">All departments</option>{departments.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+      <label>Status <select aria-label="Status filter" value={status} onChange={event => setStatus(event.target.value)}><option value="">All statuses</option>{statuses.map(value => <option key={value} value={value}>{labelStatus(value)}</option>)}</select></label>
+    </FilterBar>
+    <p role="status">Showing {filtered.length} of {people.length} people</p>
+    <DataTable caption="HR people" columns={[{ key: 'name', label: 'Employee' }, { key: 'job_title', label: 'Job title' }, { key: 'department', label: 'Department' }, { key: 'manager', label: 'Manager' }, { key: 'status', label: 'Status', render: labelStatus }, { key: 'start', label: 'Start date' }]} rows={filtered} onRowClick={row => { setSelectedId(row.id); setDraft(null); setError(''); setNotice(''); }} emptyMessage="No people match these filters." />
+    <DetailPanel open={Boolean(selected)} title={selected?.name || 'Employee'} onClose={() => { setSelectedId(null); setDraft(null); }}>
+      {selected && <><p>Job title: {selected.job_title || 'Not set'}</p><p>Department: {selected.department}</p><p>Manager: {selected.manager}</p><p>Status: {labelStatus(selected.status)}</p><p>Start: {selected.start || 'Not set'}</p><p>Work email: {selected.email}</p>
+        {notice && <p role="status">{notice}</p>}
+        {demoRole && permissions.includes('employee.update_employment') && !draft && <button type="button" className="nx-btn nx-btn--primary" onClick={beginEdit}>Edit employment</button>}
+        {draft && <form onSubmit={save} className="nx-workspace__form"><h3>Edit employment</h3><p>Changes apply to fictional records in this tab.</p>
+          {error && <p role="alert">{error}</p>}
+          <label>Job title<input required maxLength={100} value={draft.job_title} onChange={event => setDraft({ ...draft, job_title: event.target.value })} /></label>
+          <label>Department<select aria-label="Employment department" required value={draft.department_id} onChange={event => setDraft({ ...draft, department_id: event.target.value })}>{departments.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+          <label>Reporting manager<select aria-label="Reporting manager" value={draft.manager_id} onChange={event => setDraft({ ...draft, manager_id: event.target.value })}><option value="">No assigned manager</option>{managers.filter(row => row.id !== selected.id).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+          <label>Reason<textarea required maxLength={2000} value={reason} onChange={event => setReason(event.target.value)} /></label>
+          <div className="nx-filter-bar"><button className="nx-btn nx-btn--primary">Save employment</button><button type="button" className="nx-btn nx-btn--secondary" onClick={() => { setDraft(null); setError(''); }}>Cancel</button></div>
+        </form>}
+      </>}
+    </DetailPanel>
+  </div>;
 }
 
-export function EmployeeRecords() {
-  const [tab, setTab] = useState("identity");
-  const [selected, setSelected] = useState(EMPLOYEES[0]);
-  return (
-    <div>
-      <DemoBanner mode="PARTIAL" note="Records and the documents/audit tabs are sample; no staff_leave_requests RPC is called." />
-      <PageHeader title="Employee Records" subtitle="Per-employee record with HR-owned tabs." />
-      <FilterBar>
-        <select value={selected.id} onChange={(e) => setSelected(EMPLOYEES.find((x) => x.id === e.target.value))}>
-          {EMPLOYEES.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-        </select>
-      </FilterBar>
-      <div className="nx-filter-bar">
-        {["identity", "employment", "documents", "audit"].map((t) => (
-          <button key={t} className={`nx-btn ${tab === t ? "nx-btn--primary" : "nx-btn--secondary"}`} onClick={() => setTab(t)}>
-            {t}
-          </button>
-        ))}
-      </div>
-      {tab === "identity" && (
-        <div className="nx-card">
-          <p>Name: {selected.name}</p>
-          <p>Email: {selected.email}</p>
-        </div>
-      )}
-      {tab === "employment" && (
-        <div className="nx-card">
-          <p>Department: {selected.department}</p>
-          <p>Manager: {selected.manager}</p>
-          <p>Status: {selected.status}</p>
-          <p>Start: {selected.start}</p>
-          <button className="nx-btn nx-btn--secondary">Edit employment (HR)</button>
-        </div>
-      )}
-      {tab === "documents" && <EmptyState title="Documents placeholder" description="No document workflow in this phase." />}
-      {tab === "audit" && <EmptyState title="Audit placeholder" description="Audit entries will appear here." />}
-    </div>
-  );
-}
+export { EmployeeRecords } from './EmployeeRecords.jsx';
 
 export function HrAttendance() {
   const [employee, setEmployee] = useState("All");
@@ -206,7 +189,7 @@ export function EmployeeLifecycle() {
 }
 
 export function LeavePolicies() {
-  const [types, setTypes] = useState(LEAVE_TYPES);
+  const [types] = useState(LEAVE_TYPES);
   const [allowNegative, setAllowNegative] = useState(false);
   const [cap, setCap] = useState(120);
 
