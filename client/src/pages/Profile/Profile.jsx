@@ -95,7 +95,7 @@ export function Profile() {
     <header className="ph-header"><div className="ph-identity"><div className="ph-avatar" aria-hidden="true">{`${profile?.first_name?.[0] || ''}${profile?.last_name?.[0] || ''}` || 'N'}</div>
       <div className="ph-identity-copy"><h1>{`${profile?.first_name || ''} ${profile?.last_name || ''}`.trim() || user.email}</h1><p>Sign-in email: {user.email}</p></div></div>
       <div className="ph-header-action"><button type="button" className="nx-workspace__button nx-workspace__button--primary" disabled={!demoRole} onClick={() => setEditing(true)}>Edit profile</button>
-        {!demoRole && <p>Personal detail editing is available in demo mode.</p>}</div>
+        {!demoRole && <p>Personal detail editing is not available yet. Contact HR for changes.</p>}</div>
     </header>
     <div className="ph-content">{demoRole ? <DemoContent key={`${demoRole}-${demoResetRevision}`} demo={demo} persona={demoRole} editing={editing} setEditing={setEditing} /> : <LiveEmployment />}
       <section className="ph-section"><div className="ph-section-heading"><div><h2>Portal roles</h2></div></div><p>{roles.map(role => role.name).join(', ') || 'No assigned role'}</p></section>
