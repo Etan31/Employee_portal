@@ -4,6 +4,23 @@ Pick the **one approved ID** from the [roadmap](../execution-roadmap.md#flow-inv
 
 [Foundation](#shared-foundation) · [Employee](#employee) · [Manager](#manager) · [HR](#hr-administrator) · [Support](#support-agent) · [System Admin](#system-administrator)
 
+## Suggested execution order
+
+P0 is complete. Continue only when the relevant phase or card is authorized. Work on one card per session and stop for review before starting another.
+
+1. **P1 — Protection baseline.** Trace retained security assertions and imports. Record baseline failures and block incompatible removals.
+2. **P2 — Read-only asset and loader.** Prepare the public-safe JSON asset and its frontend loader. Preserve live identity services when the asset is unavailable.
+3. **F01–F05 — Shared foundation.** Preserve sign-in, invitations, workspace navigation and search, then connect read-only notifications.
+4. **E01–E12 — Employee.** Complete dashboard, profile, directory, organization, attendance, corrections, leave, calendar, tasks, helpdesk, policies and settings.
+5. **M01–M06 — Manager.** Complete team overview, calendar, leave review, attendance exceptions, tasks and reports.
+6. **H01–H10 — HR Administrator.** Complete the people views, reconnect the existing lifecycle form, and finish the remaining previews, placeholder and reports.
+7. **S01–S05 — Support Agent.** Complete the queue, assigned tickets, escalations, knowledge base and analytics.
+8. **A01–A08 — System Administrator.** Preserve accounts, roles and audit, then finish the guarded placeholders and fallback leave review.
+9. **C01 — Conditional cleanup.** Recheck imports and the deletion manifest. Remove only authorized items whose replacements and retained checks are ready.
+10. **V01 — Final reconciliation.** Verify the route inventory and flow cards, run the existing checks, and report any unverified role or blocked deletion.
+
+The [roadmap](../execution-roadmap.md#execution-order) defines each phase and its exit condition. Cross-page data must agree when its participating cards are complete.
+
 ## Shared instructions
 
 - When planning or replanning, ask **at least five distinct clarifying questions** before finalizing the plan. Follow the [planning rule and source order](README.md). Wait for plan approval before execution.
