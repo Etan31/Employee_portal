@@ -1,12 +1,10 @@
-import { createContext, useContext, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import { logError } from "../utils/logger.js";
 import { useAuth } from './auth.hooks.jsx';
 import { useNavigation } from './useNavigation.js';
 import { ROUTES } from '../data/nav.js';
 import { canAccess } from '../utils/access.js';
 import { loadPortalPreview } from '../api/portalPreview.api.js';
-import { demoSessionSnapshot, subscribeDemoSession, dispatchDemoOperation, executeDemoOperation, readDemoEntities } from '../data/demoStore.js';
-import { legacyDemoAppData, legacyDemoTaskCommand, legacyDemoLeaveCommand } from '../data/demoPageAdapters.js';
 
 /**
  * App-wide mutable data shared across pages: notifications (bell + settings),
@@ -17,9 +15,8 @@ const AppDataContext = createContext(null);
 const PreviewDataContext = createContext(null);
 
 export const AppDataProvider = ({ children }) => {
-  const { demoRole, user, permissions, accessError, loading } = useAuth();
-  return demoRole ? <DemoAppDataProvider persona={demoRole}>{children}</DemoAppDataProvider>
-    : <PreviewDataProvider key={JSON.stringify([user?.id, [...permissions].sort(), accessError, loading])}>
+  const { user, permissions, accessError, loading } = useAuth();
+  return <PreviewDataProvider key={JSON.stringify([user?.id, [...permissions].sort(), accessError, loading])}>
       <LiveAppDataProvider>{children}</LiveAppDataProvider>
     </PreviewDataProvider>;
 };
@@ -64,10 +61,10 @@ function PreviewDataProvider({ children }) {
 // eslint-disable-next-line react-refresh/only-export-components
 export function usePortalPreview(requiredPermission) {
   const context = useContext(PreviewDataContext);
-  const { user, permissions, accessError, loading, demoRole } = useAuth();
+  const { user, permissions, accessError, loading } = useAuth();
   const { active } = useNavigation();
   const route = ROUTES.find(item => item.route === `#/${active}`);
-  const allowed = Boolean(context && user && !demoRole && !loading && !accessError &&
+  const allowed = Boolean(context && user && !loading && !accessError &&
     canAccess(route, permissions) && (!requiredPermission || permissions.includes(requiredPermission)));
   const load = context?.load;
 
@@ -75,34 +72,9 @@ export function usePortalPreview(requiredPermission) {
     if (allowed) load();
   }, [allowed, load]);
 
-  if (!context && !demoRole) throw new Error('usePortalPreview must be used within AppDataProvider');
+  if (!context) throw new Error('usePortalPreview must be used within AppDataProvider');
   if (!allowed) return { status: 'denied', data: null, error: null, retry: () => {} };
   return { status: context.status, data: context.data, error: context.error, retry: () => load(true) };
-}
-
-function DemoAppDataProvider({ children, persona }) {
-  const snapshot = useSyncExternalStore(subscribeDemoSession, demoSessionSnapshot, demoSessionSnapshot);
-  const session = JSON.parse(snapshot);
-  const records = legacyDemoAppData(session, persona);
-  const [error, setError] = useState('');
-  const change = (command, report = true) => {
-    try {
-      const result = dispatchDemoOperation(persona, command);
-      setError('');
-      return result;
-    } catch (failure) { if (report) setError(failure.message); throw failure; }
-  };
-  return <AppDataContext.Provider value={{ ...records, ready: true,
-    demo: {
-      select: (entity, options) => readDemoEntities(persona, entity, options),
-      execute: command => executeDemoOperation(persona, command),
-    },
-    unreadCount: records.notifications.filter(row => !row.is_read).length,
-    markNotificationRead: id => change({ type: 'notification.read', payload: { id } }),
-    markAllNotificationsRead: () => change({ type: 'notification.read' }),
-    addTask: task => change(legacyDemoTaskCommand(session, persona, task), false),
-    addLeaveRequest: request => change(legacyDemoLeaveCommand(session, request), false),
-  }}>{error && <p role="alert">{error}</p>}{children}</AppDataContext.Provider>;
 }
 
 const LiveAppDataProvider = ({ children }) => {
