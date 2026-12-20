@@ -8,23 +8,6 @@ The portal keeps its existing sign-in, identity services, route registry and per
 
 [Execution order](#execution-order) · [Flow inventory](#flow-inventory) · [Data contract](#preview-account-and-json-contract) · [KEEP list](#protected-foundation) · [Deletion manifest](#deletion-manifest) · [Decisions](#decision-changelog)
 
-## Execution order
-
-| Phase | Deliverable | Exit condition |
-|---|---|---|
-| P0 | Roadmap, [control inventory](ui-control-inventory.md), [prompt guide](prompt/README.md), [flow cards](prompt/frontend-first-ui-completion-prompts.md), project hook | Docs agree on decisions and constraints. Stop for review. |
-| P1 | Protection baseline | Trace every retained security assertion and static or dynamic import before touching a dependency. Record baseline failures and incompatible removals. |
-| P2 | Read-only asset and loader | One validated public-safe file is available through existing static serving. Failures are recoverable and isolated from live identity. |
-| F01–F05 | Shared foundation | Normal sign-in, invitations, workspace shell, search and notifications retain their gates. |
-| E01–E12 | Employee | Both dashboard entries agree. Existing employee services remain live and previews cannot write. |
-| M01–M06 | Manager | Team views and review drafts stay within the supplied examples. |
-| H01–H10 | HR Administrator | Fictional HR summaries are separate from the existing live staff form. |
-| S01–S05 | Support Agent | Tickets, knowledge and analytics use supplied support data. |
-| A01–A08 | System Administrator | Protected account, role and audit services stay intact. Unsupported tools explain their limits. |
-| C01 | Conditional cleanup | Recheck the manifest and all imports. Remove only explicitly authorized, unreferenced items with retained coverage intact. Report blocked items. |
-| V01 | Final reconciliation | Reconcile the 40 URLs and 46 cards with observed behavior, build and existing checks. Report unverified roles separately. |
-
-Use **one card per session**. Read the [prompt guide](prompt/README.md) before starting. For planning or replanning, ask **at least five distinct clarification questions** about unresolved decisions. Wait for answers, document the decisions, present the plan and stop for approval. Do not reopen the seven settled choices below during routine execution.
 
 ### Approved choices
 
