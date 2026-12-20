@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
-import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState, StatusBadge } from "../../components/SharedUI.jsx";
-import { Icon } from "../../components/Icon/Icon.jsx";
+import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState } from "../../components/SharedUI.jsx";
+import { useAuth } from "../../hooks/auth.hooks.jsx";
+import { DemoTeamOverview } from "./DemoTeamOverview.jsx";
 import "./Manager.css";
 
 // Team-scoped sample data (direct reports only).
@@ -37,6 +38,11 @@ const TEAM_LEAVE_EVENTS = [
 ];
 
 export function TeamOverview() {
+  const { demoRole, demoResetRevision } = useAuth();
+  return demoRole ? <DemoTeamOverview key={`${demoRole}-${demoResetRevision}`} /> : <LiveTeamOverview />;
+}
+
+function LiveTeamOverview() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const filtered = useMemo(() => TEAM.filter((m) => m.name.toLowerCase().includes(query.toLowerCase())), [query]);
@@ -45,17 +51,17 @@ export function TeamOverview() {
   const exceptions = TEAM.filter((m) => m.attendance === "Late").length;
 
   return (
-    <div>
+    <div className="mgr-overview mgr-overview--live">
       <DemoBanner mode="WIRE" note="Roster and daily status are sample; no team_attendance RPC is called." />
       <PageHeader title="Team Overview" subtitle="Direct-report roster and daily status." />
-      <div className="nx-filter-bar">
+      <div className="mgr-overview__live-metrics">
         <MetricCard label="Present" value={present} unit="people" />
         <MetricCard label="On Leave" value={onLeave} unit="people" />
         <MetricCard label="Exceptions" value={exceptions} unit="today" />
       </div>
-      <FilterBar>
-        <input className="nx-form-field__input" placeholder="Search team" value={query} onChange={(e) => setQuery(e.target.value)} />
-      </FilterBar>
+      <section className="mgr-overview__roster" aria-labelledby="mgr-live-roster-title">
+      <div className="mgr-overview__roster-heading"><div><h2 id="mgr-live-roster-title">Direct reports</h2><p>Review the sample roster and daily status.</p></div><span className="mgr-overview__count">{filtered.length} {filtered.length === 1 ? 'person' : 'people'} shown</span></div>
+      <div className="mgr-overview__filters"><label className="mgr-overview__search"><span>Search team</span><span className="mgr-overview__search-input"><input placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} /></span></label></div>
       <DataTable
         columns={[
           { key: "name", label: "Employee" },
@@ -67,6 +73,7 @@ export function TeamOverview() {
         rows={filtered}
         onRowClick={setSelected}
       />
+      </section>
       <DetailPanel open={Boolean(selected)} title={selected?.name || "Employee"} onClose={() => setSelected(null)}>
         {selected && (
           <>
@@ -174,7 +181,7 @@ export function LeaveApprovals() {
 
 export function AttendanceExceptions() {
   const [exceptions, setExceptions] = useState(INITIAL_EXCEPTIONS);
-  const [corrections, setCorrections] = useState(INITIAL_CORRECTIONS);
+  const [corrections] = useState(INITIAL_CORRECTIONS);
   const [selected, setSelected] = useState(null);
 
   const resolve = (id, listSetter) => {

@@ -59,7 +59,7 @@ export function EmptyState({ title, description, action }) {
   );
 }
 
-export function DetailPanel({ open, title, onClose, children }) {
+export function DetailPanel({ open, title, subtitle, onClose, children }) {
   const { demoRole } = useAuth();
   const ref = useModalDialog(open);
   const titleId = useId();
@@ -67,13 +67,12 @@ export function DetailPanel({ open, title, onClose, children }) {
   return (
     <dialog ref={ref} className="nx-detail-panel" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}>
       <header className="nx-detail-panel__header">
-        <h2 id={titleId} className="nx-detail-panel__title">{title}</h2>
+        <div className="nx-detail-panel__heading"><h2 id={titleId} className="nx-detail-panel__title">{title}</h2>{subtitle && <p className="nx-detail-panel__subtitle">{subtitle}</p>}</div>
         <button type="button" className="nx-detail-panel__close" onClick={onClose} aria-label="Close">
           <Icon name="x" size={20} />
         </button>
       </header>
-      {demoRole && <p className="nx-demo-banner">Demo mode · Fictional records</p>}
-      <div className="nx-detail-panel__body">{children}</div>
+      <div className="nx-detail-panel__body">{demoRole && <p className="nx-detail-panel__mode">Demo mode · Fictional records</p>}{children}</div>
     </dialog>
   );
 }
