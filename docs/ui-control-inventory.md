@@ -137,7 +137,7 @@ Require `admin.workspace` plus the [feature gate](execution-roadmap.md#system-ad
 | Repository-root `server/app.js`, `server/middleware/auth.middleware.js`, `server/routes/profiles.routes.js`, `server/routes/invitations.routes.js` | REAL KEEP token verification, fresh access, ownership, account metadata, profile allowlist, invitation delivery and health routes. Static distribution is public. No business JSON endpoint exists or is required. |
 | Repository-root `server/services/invitations.service.js`, `server/services/identity-sync.service.js`, `server/utils/supabaseAdmin.js`, `scripts/sync-identity.mjs` | REAL KEEP leased invitation delivery, reconciliation, revision-aware identity sync and server-only privileged credentials. |
 | Repository-root `supabase/migrations/006_rbac.sql`, `007_hr_support_authorization.sql`, `008_identity_foundation.sql`, `009_permission_gaps.sql`, `010_attendance_leave.sql` | REAL KEEP database definitions for grants, eligibility, RLS, staff, dedicated permissions, attendance, leave and fallback. Migration files alone do not confirm deployment. |
-| Planned `client/public/data/portal-preview.v1.json` | Future P2 source. No asset or loader added in P0. See the [public data contract](execution-roadmap.md#preview-account-and-json-contract). |
+| `client/public/data/portal-preview.v1.json`, `api/portalPreview.api.js`, `hooks/appData.hooks.jsx` | P2 adds a public fictional asset and a permission-aware read-only hook for future cards. Existing pages still use their current sources. See the [public data contract](execution-roadmap.md#preview-account-and-json-contract). |
 
 ## Conflicts resolved by source inspection
 

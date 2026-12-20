@@ -150,13 +150,13 @@ Every route requires **`admin.workspace`** plus its listed capability. System Ad
 
 Use one normal Supabase Auth test user with **Employee access only**. Keep its usual sign-in, access refresh, RLS and logout. No credentials, account selection, special claims, grant changes or provisioning scripts. The account can verify employee behavior and denied elevated routes. Use only existing authorized access for elevated manual checks. Mark any unavailable success path unverified.
 
-P2 will supply `client/public/data/portal-preview.v1.json`. The browser reads `GET /data/portal-preview.v1.json` on the same origin. [Vite](../vite.config.js) already uses `client/public` and `client/dist`. [Vercel](../vercel.json) serves the built asset directly. [Express](../server/app.js) serves the same output on Render. No upload handler or business API is required.
+P2 supplies `client/public/data/portal-preview.v1.json`. The browser reads `GET /data/portal-preview.v1.json` on the same origin. [Vite](../vite.config.js) already uses `client/public` and `client/dist`. [Vercel](../vercel.json) serves the built asset directly. [Express](../server/app.js) serves the same output on Render. No upload handler or business API is required.
 
 **The file is public.** Anyone can request every collection without signing in. RLS protects existing database operations only. The entire file must be safe for public distribution, including HR, support and fallback examples. Exclude real or copied personal data, sensitive case details, private notes, credentials, tokens, Auth identifiers, grants, live audit data, attachments and document URLs. Never supply identity, permissions or access decisions from JSON.
 
 ### Version 1 shape
 
-An empty array means a valid, empty collection. Required keys are shown below. This example specifies the future asset and creates no file.
+An empty array means a valid, empty collection. Required keys are shown below. The asset contains fictional examples in addition to these collection keys.
 
 ```json
 {
@@ -214,6 +214,8 @@ Keep shared examples consistent across collections by ID, version and period. Ro
 3. Keep the snapshot in memory. Distinguish loading, valid empty data, failed or unsupported data and lack of permission. No silent fixture fallback. Show the snapshot date and keep the current browser time separate.
 4. Allow query, selection, form drafting, validation and cancel. Disable final actions and block keyboard submission. No fake new rows, success notices, uploads, status changes or local business persistence.
 5. On logout, account change or revoked access, discard affected data and drafts and ignore stale requests. Leave existing Auth storage and legitimate navigation preferences alone.
+
+P2 exposes `usePortalPreview(requiredPermission)` from `client/src/hooks/appData.hooks.jsx` for later protected pages and controls. The hook checks the active registered route and any additional capability before requesting data. It returns `idle`, `loading`, `ready`, `error` or `denied`, plus immutable data and an explicit retry. Existing pages have not yet adopted it. Live identity and existing page data remain independent of snapshot failures.
 
 ### Open assumptions for later review
 

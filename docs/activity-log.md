@@ -282,3 +282,10 @@ ode tests/rbac.browser.mjs passes (admin/hr/manager/support/employee, returnTo, 
 - Kept all 23 existing test files in the protection list. Incompatible security or isolation checks block future removals. Preserved all files, including the entire notes directory.
 - Disabled only the unconditional Design deep pass Stop entry in the project hook configuration. The existing PostToolUse entry is unchanged.
 - Reviewed documentation links, IDs, route coverage, JSON syntax and hook configuration. No build, application test, browser run, deletion or commit. Stopped after P0 for review.
+
+## 2026-12-20 — P2 read-only preview asset and loader
+
+- Added a public fictional JSON snapshot, version and record validation, and a read-only hook in the existing app-data context. The hook waits for an authorized live route, supports retry and cancels stale requests when identity or access changes.
+- Preserved existing page data and simulation consumers for their later cards. No page has been migrated to the new hook yet. The data is publicly accessible and cannot provide authorization.
+- Verification: pnpm build passed, with the existing mixed-import and plugin-timing warnings. pnpm test:rbac passed 62 checks, pnpm test:rbac:browser passed, and targeted ESLint passed. The production preview served the snapshot to a browser as JSON. Manual loader checks accepted the asset, rejected an HTML fallback and an invalid record, and confirmed frozen data.
+- pnpm test:identity:browser failed at the existing HR lifecycle mismatch. The test expects Add staff member at #/employee-lifecycle while the current route renders the sample board. Reconnecting the existing staff form remains H04. The new hook has no page consumer yet, so its loading and retry UI remain unverified in a real page.
