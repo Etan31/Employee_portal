@@ -1,12 +1,23 @@
 # Nexus Employee Portal
 
-Internal HR self-service tool. Employees submit and track leave requests, view attendance and
-work-hour history, check leave balances, and see upcoming public holidays. See `PRODUCT.md` for
-product intent and design principles.
+Nexus is an internal portal for employees, managers, HR administrators, support agents and
+system administrators. Supabase sign-in, invitations, access checks, staff directory, profile
+reads and account administration already have service integrations. Attendance, leave and
+other business screens still contain sample records and local actions.
+
+## Frontend planning
+
+Start with the [approved roadmap](docs/execution-roadmap.md) for the five roles, route
+decisions and planned read-only JSON contract. Check the [current control inventory](docs/ui-control-inventory.md)
+before using the [one-card prompt guide](docs/prompt/README.md).
+
+P0 covers documentation and the project Stop hook only. The static preview file, page changes
+and cleanup are future work. Existing simulation instructions are historical. When planning
+or replanning, ask at least five clarifying questions and stop for plan approval.
 
 ## Stack
 
-- **Frontend:** React 19 + Vite, PrimeReact, Chart.js (lives at the repo root)
+- **Frontend:** React 19 + Vite, Chart.js (lives at the repo root)
 - **Backend:** Node + Express (`server/`)
 - **Database / Auth:** Supabase (Postgres + Auth, RLS enforced)
 - **Package manager:** pnpm (workspace)
@@ -24,7 +35,8 @@ product intent and design principles.
 │   ├── index.js          Server bootstrap (Render / local)
 │   ├── env.js            Loads .env and validates required vars at startup
 │   ├── middleware/       JWT verification + RBAC guards
-│   ├── routes/           Resource routers (profiles)
+│   ├── routes/           Protected profiles and invitations
+│   ├── services/         Invitation delivery and identity synchronization
 │   └── utils/            supabaseAdmin client, logger
 ├── api/index.js          Vercel serverless entry (re-exports server/app.js)
 └── supabase/             SQL migrations, seed, and RLS policies
@@ -35,8 +47,8 @@ runs from the repo root.
 
 ## Prerequisites
 
-- Node 18+
-- pnpm (`npm install -g pnpm`)
+- Node.js compatible with the locked Vite version (`^20.19.0 || >=22.12.0`). Render uses 22.20.0.
+- pnpm
 
 ## Environment
 
@@ -97,7 +109,8 @@ All `/api/protected/*` routes require `Authorization: Bearer <supabase-jwt>`.
 |--------|------|------|-------------|
 | GET | `/health` | none | Liveness check |
 | GET | `/health/db` | none | Liveness + Supabase reachability |
-| GET | `/api/protected/profiles/me` | JWT | Current user's profile |
+| GET | `/api/protected/access-context` | JWT, active access | Current profile, roles and capabilities |
+| GET | `/api/protected/profiles/me` | profile.self | Current user's profile and roles |
 | GET | `/api/protected/profiles/:userId` | owner + profile.self | Fetch own profile |
 | PUT | `/api/protected/profiles/:userId` | owner + profile.self | Update display name/avatar only |
 | GET | `/api/protected/profiles` | account.read | Company account metadata only |
@@ -112,8 +125,6 @@ All `/api/protected/*` routes require `Authorization: Bearer <supabase-jwt>`.
 ## Notes
 
 - Identity foundation: [migration, invitation workflow and deployment gate](docs/identity-foundation.md).
-- The staff directory, profile and organization now use protected database records.
-  Other business modules still contain prototype data; follow the blueprint phase order.
-
+- See [PRODUCT.md](PRODUCT.md) for product intent. Use the frontend roadmap for execution order.
 - Use pnpm only; npm/yarn lockfiles are gitignored.
 - Never commit `.env` or the Supabase service-role key.

@@ -273,3 +273,12 @@ ode tests/rbac.browser.mjs passes (admin/hr/manager/support/employee, returnTo, 
 - Follow-up: redesigned the shared detail-panel shell and the manager employee details around live selected-record fields and change history, with responsive layout and clearer form controls. Existing dialog behavior and scoped demo operations remain in place.
 - Redesigned Team Overview with scope-derived report and department counts, a searchable roster, clearer employee identity and result counts, and responsive layout. The live sample view retains its existing source and actions. Verified the build, targeted ESLint, and Team Overview browser flow at phone and desktop widths.
 - Fixed document overflow from the roster's visually hidden table labels by containing them within the table scroller; mobile browser checks now verify the app viewport stays fixed while its content remains scrollable.
+
+## 2026-12-20 — P0 frontend planning and prompt helper
+
+- Replaced the active roadmap and current-state inventory. The [prompt guide](prompt/README.md) requires at least five clarifying questions when planning or replanning and one approved flow per execution session.
+- Mapped all 40 registered URLs to the approved scope and linked 46 flow cards. Five guarded tools stay unavailable. Preserved the monolith and RPC-first history and marked all three F0 choices superseded.
+- Recorded the Employee-only preview account, public-safe static JSON proposal, disabled submissions, limited employment summaries, existing HR staff form and evidence-based reports. No account, asset or application change was made.
+- Kept all 23 existing test files in the protection list. Incompatible security or isolation checks block future removals. Preserved all files, including the entire notes directory.
+- Disabled only the unconditional Design deep pass Stop entry in the project hook configuration. The existing PostToolUse entry is unchanged.
+- Reviewed documentation links, IDs, route coverage, JSON syntax and hook configuration. No build, application test, browser run, deletion or commit. Stopped after P0 for review.
