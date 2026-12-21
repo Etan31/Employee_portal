@@ -32,6 +32,14 @@ Reuse `--nx-*` names where possible. Define raw values centrally and use variabl
 
 ## Component contracts
 
+### P3 preview primitives
+
+`client/src/components/PreviewUI.jsx` provides presentation-only `SectionHeading`, `PreviewStatus`, `MetricRow`, `LabeledRows`, `PreviewTable`, `ChartFrame`, `PreviewField`, `PreviewAction`, `PreviewForm`, `PreviewOptions`, `PreviewTabs`, `PreviewDialog` and `PreviewFeedback`. The Employee Dashboard uses the heading, status, chart frame and dialog with its existing P2 classes. Callers must gate every preview and navigation link with real permissions, supply static content and provide a chart text equivalent. Use `PreviewForm` to block submission, `PreviewField` for read-only values, `PreviewAction` for a disabled final command with guidance, and `PreviewOptions` to inspect disabled choices. Tabs switch prepared panels only. The dialog reuses `useModalDialog` for focus containment and restoration; mount it only while open. Existing `SharedUI.jsx` remains available to its operational consumers and must not be substituted for a preview confirmation without reviewing its live callbacks.
+
+`theme.css` supplies the `--nx-*` scale and the preview aliases `--nx-focus-ring`, `--nx-preview-surface`, `--nx-preview-border`, `--nx-preview-muted` and `--nx-preview-disabled-surface`. Global CSS imports this layer before the generated token file. The generated file uses distinct `--color-*`, `--font-*` and `--space-*` names, so neither layer overrides the other's names; legacy shell selectors still use its font variables. Do not edit generated CSS. P2's page styling and the global body use the existing Plus Jakarta Sans stack; the generated Fira font variables remain for existing shell consumers. Type sizes are 12, 13, 14, 16, 18, 22 and 28 px at a 16 px root; spacing is 4, 8, 12, 16, 24, 32 and 48 px; radii are 8, 12 and 18 px. Global focus and reduced-motion rules apply to the preview components. Lucide is used for new interface icons; the Nexus logo remains separate.
+
+Calculated text contrast on the specified opaque colors: `--nx-text-soft` on white 7.58:1, `--nx-primary-600` on white 6.70:1, success-strong on success-soft 4.57:1, and warning-strong on warning-soft 4.51:1. `--nx-text-muted` on white is 2.56:1 and must not be used for ordinary text. These calculations do not replace browser review of actual rendered combinations.
+
 | Pattern | Appearance and states | Interaction |
 |---|---|---|
 | Sidebar, drawer and breadcrumb | Group by task, show a labeled current location and expand the group containing the active page | Collapse groups, open and dismiss the drawer, follow permitted links, preserve workspace selection |
