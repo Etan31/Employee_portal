@@ -7,13 +7,15 @@ other business screens still contain sample records and local actions.
 
 ## Frontend planning
 
-Start with the [approved roadmap](docs/execution-roadmap.md) for the five roles, route
-decisions and planned read-only JSON contract. Check the [current control inventory](docs/ui-control-inventory.md)
-before using the [one-card prompt guide](docs/prompt/README.md).
+The [frontend redesign roadmap](docs/execution-roadmap.md) covers five dashboards and all
+40 registered routes. The [control inventory](docs/ui-control-inventory.md) describes the
+current implementation. The [interface specification](docs/frontend-role-ui-spec.md) and
+[prompt guide](docs/prompt/README.md) describe the planned redesign.
 
-P0 covers documentation and the project Stop hook only. The static preview file, page changes
-and cleanup are future work. Existing simulation instructions are historical. When planning
-or replanning, ask at least five clarifying questions and stop for plan approval.
+P0 updates documentation only. Preserve F01–F03, including sign-in, invitation acceptance,
+RBAC and navigation. Redesigned business pages will show labeled fictional examples from
+shared frontend modules. Keep their existing service implementations in source and
+disconnect them from the new views. No backend work is planned.
 
 ## Stack
 

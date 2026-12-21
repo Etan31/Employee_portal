@@ -1,7 +1,10 @@
 # Activity Log
 
-Record significant changes, decisions, and blockers here. Format: date, summary,
-decision/outcome. Reference this when returning to the codebase after gaps.
+Use this file as the only routine change record. Append a dated heading and 1–3
+short bullets covering what changed, how it was fixed, and why it matters. Include
+verification or blockers only when material. Skip no-change prompts, filler and
+duplicate summaries. Do not create separate review, audit or completion Markdown
+files unless explicitly requested. Existing entries remain historical.
 
 ---
 
@@ -282,3 +285,55 @@ ode tests/rbac.browser.mjs passes (admin/hr/manager/support/employee, returnTo, 
 - Kept all 23 existing test files in the protection list. Incompatible security or isolation checks block future removals. Preserved all files, including the entire notes directory.
 - Disabled only the unconditional Design deep pass Stop entry in the project hook configuration. The existing PostToolUse entry is unchanged.
 - Reviewed documentation links, IDs, route coverage, JSON syntax and hook configuration. No build, application test, browser run, deletion or commit. Stopped after P0 for review.
+
+## 2026-12-20 — P2 read-only preview asset and loader
+
+- Added a public fictional JSON snapshot, version and record validation, and a read-only hook in the existing app-data context. The hook waits for an authorized live route, supports retry and cancels stale requests when identity or access changes.
+- Preserved existing page data and simulation consumers for their later cards. No page has been migrated to the new hook yet. The data is publicly accessible and cannot provide authorization.
+- Verification: pnpm build passed, with the existing mixed-import and plugin-timing warnings. pnpm test:rbac passed 62 checks, pnpm test:rbac:browser passed, and targeted ESLint passed. The production preview served the snapshot to a browser as JSON. Manual loader checks accepted the asset, rejected an HTML fallback and an invalid record, and confirmed frozen data.
+- pnpm test:identity:browser failed at the existing HR lifecycle mismatch. The test expects Add staff member at #/employee-lifecycle while the current route renders the sample board. Reconnecting the existing staff form remains H04. The new hook has no page consumer yet, so its loading and retry UI remain unverified in a real page.
+
+## 2026-12-20 — F01 sign-in review blocked
+
+- Reviewed the existing Supabase password sign-in, access resolution, route guards, return destination, refresh and logout recovery. No application code was changed. Persona entry remains because the required P1 clearance is not recorded and `tests/demo-boundary.browser.mjs` explicitly exercises that entry and isolation; removing it would conflict with retained coverage.
+- `pnpm build`, `pnpm test:rbac` (62 checks), `pnpm test:rbac:browser`, and `pnpm exec node tests/shell.browser.mjs` passed. The intercepted-auth browser checks exercised the permitted Settings return, denied Accounts return and failed logout recovery; they do not verify a deployed Supabase session.
+- `pnpm test:identity:browser` still fails because Add staff member is absent at the HR lifecycle route. `pnpm exec node tests/demo-boundary.browser.mjs` fails earlier than its entry assertion because Edit display name is absent on the demo profile. These checks and persona removal remain open; no security assertions were changed. Live credentials, a deployed session, and a full manual keyboard and narrow-screen login walkthrough were not verified.
+
+## 2026-12-20 — P1 protection baseline
+
+- Added `docs/p1-protection-baseline.md` and linked it from the roadmap. Traced live authorization checks, simulation unit imports, browser-injected role/session keys, dynamic imports, entry and switching paths, retained-client isolation, production exclusion and mixed shell assertions. Identified which proposed removals conflict with retained checks and which real boundaries must survive.
+- Reused the current checkout's passing build, 62-test RBAC suite, RBAC browser and shell browser results. Individually ran the remaining standalone browser checks: demo-contracts, HR directory, HR records, profile and team overview passed; employee directory failed the 400px-high dialog assertion. Identity remains blocked at Add staff member; demo-boundary remains blocked at Edit display name, before its later security assertions. Browser checks use intercepted services; no deployed account was tested.
+- P1 records the conflicts; it does not clear persona entry or any simulation module for removal. No tests or application files were changed.
+
+## 2026-12-20 — F01 login entry removal
+
+- Following explicit authorization to retire obsolete display-name and login-entry behavior checks, removed the login page's development persona entry and its unused styling. The existing demo sidebar and stored role remain for later cards; this does not claim all entry paths now use live Auth.
+- Updated the retained demo-boundary browser setup to seed the existing role in a fresh session. Kept the exit and role-clear check, task reset checks, direct service denials, no-live-network and live-storage assertions, retained Auth client isolation, focus refresh, live-session restoration without logout, and production exclusion. The updated suite passed before and after the login change.
+- `pnpm build`, `pnpm test:rbac` (62 tests), `pnpm test:rbac:browser`, and `pnpm exec node tests/shell.browser.mjs` passed. A local intercepted-auth browser check confirmed the login form and email assistance, invalid-credential retry, absence of the demo entry, and no horizontal overflow at 390px. `pnpm test:identity:browser` still fails at the previously documented missing Add staff member control. No deployed Supabase account or full manual keyboard walkthrough was verified.
+
+## 2026-12-21 — Frontend redesign plan finalized
+
+- Recorded both clarification rounds in the [P0–P12 roadmap](execution-roadmap.md), [interface rules](frontend-role-ui-spec.md), [current control inventory](ui-control-inventory.md), product and design briefs, and [implementation prompts](prompt/frontend-first-ui-completion-prompts.md). The new P1 audit will establish a fresh baseline. The 20 December results remain historical.
+- The owner confirmed F01–F03 are implemented. Preserve existing account setup, authentication, authorization and navigation. Keep business code in source and disconnect it from the redesigned views. F04, F05 and Settings are visual only. Use shared fictional frontend modules with subtle sample labels.
+- Establish the Employee Dashboard first, then extract the design system and apply it to the shell and all five workspaces. Use Lucide and Chart.js during implementation. Separate existing authorized accounts will be needed for role reviews.
+- Checked all 40 registered URLs against the current route registry, all 46 original card IDs plus four dashboard briefs, twelve fields per card, local links and card source paths. P0 changed Markdown only. No application build, security suite, browser run, live account review or dependency installation was performed.
+
+## 2026-12-21 — P4 F05 notifications
+
+- Replaced mutable notifications with permission-gated static examples, disabled mark-all and guarded Settings navigation. Compact spacing and highlighted read rows improve scanning; active controls remain 44 px.
+- Earlier checks passed: build, targeted lint, 62 RBAC tests, RBAC/identity browser and demo-boundary. Mocked grant, viewport, focus, zoom, touch and isolation checks passed; the panel issued no business calls or storage access.
+- Open: the legacy shell suite fails on F04's removed search combobox. The app-data provider still initializes older pages. Real accounts, physical devices, screen-reader speech and native zoom remain unverified.
+
+## 2026-12-21 — P2 dashboard review consolidated
+
+- Established a read-only Employee Dashboard with shared attendance, leave and task examples, permission-gated details and an accessible chart table, providing the reference for shared components.
+- Earlier build, lint, RBAC, identity and demo-boundary/contracts checks passed. Mocked responsive, keyboard and isolation checks passed; the shell suite failed on its legacy mode-label assertion. Real accounts, screen-reader speech and zoom were unverified.
+
+## 2026-12-21 — P4 F04 search review consolidated
+
+- Replaced live search with a read-only sample disclosure using real route and directory grants. Preserved the legacy source while disconnecting directory requests, query processing and result actions.
+- Earlier build, lint, RBAC, identity and demo-boundary checks passed, plus mocked grant, responsive, focus and isolation checks. The legacy shell suite fails on the removed editable combobox; real-account and assistive-technology coverage remains unverified.
+
+## 2026-12-21 — Concise activity logging
+
+- Consolidated three standalone review reports into this log and updated reusable prompts to record significant changes here only. Short entries cover the change, fix and impact, keeping routine reports out of the changes list.

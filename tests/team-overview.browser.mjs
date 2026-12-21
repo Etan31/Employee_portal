@@ -1,58 +1,62 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-
 const origin = 'http://127.0.0.1:5195';
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5195', '--strictPort'], { env: { ...process.env, VITE_SUPABASE_URL: 'http://127.0.0.1:59999', VITE_SUPABASE_PUBLISHABLE_KEY: 'test-only-key' }, stdio: 'pipe', windowsHide: true });
+const service = 'http://127.0.0.1:59999';
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5195','--strictPort'], {env:{...process.env,VITE_SUPABASE_URL:service,VITE_SUPABASE_PUBLISHABLE_KEY:'test-only-key'},stdio:'pipe',windowsHide:true});
 let browser;
 try {
-  await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Preview failed to start')), 20000); server.stdout.on('data', data => { if (data.toString().includes('127.0.0.1')) { clearTimeout(timer); resolve(); } }); server.on('exit', code => reject(new Error(`Preview exited ${code}`))); });
-  browser = await chromium.launch({ channel: 'msedge', headless: true });
-  const context = await browser.newContext({ viewport: process.env.TEAM_DESKTOP ? { width: 1440, height: 1000 } : { width: 390, height: 844 } });
-  const requests = [], errors = [];
-  await context.route('**/*', route => { const url = new URL(route.request().url()); if (url.origin === 'http://127.0.0.1:59999' || url.pathname.startsWith('/api/')) requests.push(url.href); return url.origin === origin ? route.continue() : route.abort(); });
-  const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
-  await page.addInitScript(() => { if (!sessionStorage.getItem('m01-start')) { sessionStorage.setItem('m01-start', '1'); sessionStorage.setItem('nx:demoRole', 'manager'); } });
-  await page.goto(`${origin}/#/team`);
-  await page.getByRole('heading', { name: 'Team Overview' }).waitFor();
-  const scrollLayout = await page.evaluate(() => ({ documentWidth: document.documentElement.scrollWidth, documentHeight: document.documentElement.scrollHeight, viewportWidth: innerWidth, viewportHeight: innerHeight, contentScrollHeight: document.querySelector('.nx-content').scrollHeight, contentHeight: document.querySelector('.nx-content').clientHeight }));
-  assert.ok(scrollLayout.documentWidth <= scrollLayout.viewportWidth, 'roster does not widen the document');
-  assert.ok(scrollLayout.documentHeight <= scrollLayout.viewportHeight, 'document stays within the app viewport');
-  if (!process.env.TEAM_DESKTOP) assert.ok(scrollLayout.contentScrollHeight > scrollLayout.contentHeight, 'long content remains scrollable inside the app');
-  if (process.env.TEAM_PAGE_SCREENSHOT) await page.screenshot({ path: process.env.TEAM_PAGE_SCREENSHOT, fullPage: true });
-  const search = page.getByLabel('Search direct reports');
-  await search.fill('missing'); await page.getByText('No direct reports match your search.').waitFor();
-  await search.fill('Maya');
-  await page.getByRole('button', { name: 'View details for Maya Solis' }).click();
-  let dialog = page.getByRole('dialog', { name: 'Maya Solis' });
-  if (process.env.TEAM_SCREENSHOT) await page.screenshot({ path: process.env.TEAM_SCREENSHOT });
-  await dialog.getByLabel('Job title').fill('Demo Lead');
-  await dialog.getByRole('button', { name: 'Save demo changes' }).click();
-  await dialog.getByText('Enter a reason of 1–2000 characters.').waitFor();
-  assert.equal(await dialog.getByLabel('Job title').inputValue(), 'Demo Lead');
-  assert.equal(await dialog.getByRole('alert').evaluate(element => document.activeElement === element), true);
-  await dialog.getByLabel('Reason for change').fill('Fictional promotion');
-  await dialog.getByLabel('Reports to').selectOption('demo-emp-001');
-  await dialog.getByRole('button', { name: 'Save demo changes' }).click();
-  await dialog.getByText(/does not make this employee their own manager/).waitFor();
-  await dialog.getByLabel('Reports to').selectOption('demo-emp-002');
-  await dialog.getByRole('button', { name: 'Save demo changes' }).click();
-  await page.getByText(/Demo changes saved for Maya Solis/).waitFor();
-  await page.reload();
-  await page.getByRole('button', { name: 'View details for Maya Solis' }).click();
-  dialog = page.getByRole('dialog', { name: 'Maya Solis' });
-  assert.equal(await dialog.getByLabel('Job title').inputValue(), 'Demo Lead');
-  await dialog.getByText('Reason: Fictional promotion').waitFor();
-  await dialog.getByLabel('Reports to').selectOption('demo-emp-006');
-  await dialog.getByLabel('Reason for change').fill('Fictional transfer');
-  await dialog.getByRole('button', { name: 'Save demo changes' }).click();
-  await page.getByText(/no longer your direct report/).waitFor();
-  await page.getByText('You have no fictional direct reports.').waitFor();
-  const projection = await page.evaluate(async () => { const { readDemoEntities } = await import('/client/src/data/demoStore.js'); return { team: readDemoEntities('manager', 'employees', { scope: 'team' }), directory: readDemoEntities('employee', 'employees', { scope: 'directory' }), history: readDemoEntities('multi', 'change_history', { scope: 'team' }) }; });
-  assert.equal(projection.team.length, 0);
-  assert.equal(projection.directory.find(row => row.id === 'demo-emp-001').job_title, 'Demo Lead');
-  assert.ok(projection.history.some(row => row.reason === 'Fictional transfer'));
-  assert.equal(projection.directory.some(row => 'phone' in row || 'personal_email' in row), false);
-  assert.deepEqual(requests, []); assert.deepEqual(errors, []);
-  console.info('M01 team demo: search, scoped edit, validation, history, refresh, transfer and isolation passed.');
+  await new Promise((resolve,reject) => { const timer=setTimeout(() => reject(new Error('Preview failed to start')),20000); server.stdout.on('data',data => { if(data.toString().includes('127.0.0.1')) { clearTimeout(timer); resolve(); } }); server.on('exit',code => { clearTimeout(timer); reject(new Error('Preview exited ' + code)); }); });
+  browser = await chromium.launch({channel:'msedge',headless:true});
+  const context = await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const user = {id:'00000000-0000-0000-0000-000000000001',email:'live@example.test',aud:'authenticated',role:'authenticated'};
+  const permissions = ["dashboard.read","manager.workspace","team.read"];
+  const calls = [], errors = [];
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) return route.continue();
+    if (url.origin !== service) return route.abort();
+    const path = url.pathname; calls.push({path,method:route.request().method(),body:route.request().postData()});
+    let body = {};
+    if (path === '/auth/v1/token') body = {access_token:'fixture-token',refresh_token:'fixture-refresh',expires_in:3600,token_type:'bearer',user};
+    else if (path === '/auth/v1/user') body = user;
+    else if (path.endsWith('/get_access_context')) body = {active:true,profile:{...user,first_name:'Live',last_name:'Employee'},roles:[{code:'fixture',name:'Fixture'}],permissions};
+    else if (path.endsWith('/staff_directory')) body = [
+      {id:'work-1',first_name:'Maya',last_name:'Solis',job_title:'Operations Specialist',department:'Operations',manager_name:'Manager Work',work_email:'maya@example.test',personal_email:'private@example.test',phone:'private'},
+      {id:'work-2',first_name:'Lee',last_name:'Cruz',job_title:'Coordinator',department:'Operations',manager_name:'Manager Work',work_email:'lee@example.test'},
+      {id:'work-3',first_name:'Sam',last_name:'Reyes',job_title:'Analyst',department:'People',manager_name:'Manager Work',work_email:'sam@example.test'}
+    ];
+    else if (path.endsWith('/my_staff_record')) body = {id:'work-1',job_title:'Operations Specialist',department:'Operations',manager_name:'Manager Work',work_email:'maya@example.test',personal_email:'private@example.test',emergency_name:'Secret emergency contact'};
+    else return route.fulfill({status:404,json:{message:'Unexpected service request'}});
+    return route.fulfill({json:body});
+  });
+  await context.addInitScript(() => { if (!sessionStorage.getItem('fixture-started')) { sessionStorage.setItem('fixture-started','1'); sessionStorage.setItem('nx:demoRole','admin'); sessionStorage.setItem('nx:demoSession:v1','old sample must remain untouched'); } });
+  const page = await context.newPage(); page.on('pageerror',error => errors.push(error.message));
+  await page.goto(origin + '/#/login');
+  await page.getByLabel('Email',{exact:true}).fill(user.email);
+  await page.getByLabel('Password',{exact:true}).fill('fixture-password');
+  await page.getByRole('button',{name:'Log In',exact:true}).click();
+  await page.waitForURL('**/#/dashboard');
+  await page.goto(origin + '/#/team');
+  assert.equal(await page.getByLabel('Demo role').count(),0);
+
+    await page.getByRole('heading', {name:'Team Overview'}).waitFor();
+    const search = page.getByLabel('Search team');
+    await search.fill('missing');
+    await page.getByText('No records to show.').waitFor();
+    await search.fill('Ava');
+    await page.getByRole('button', {name:'View details for Ava Reyes'}).click();
+    const dialog = page.getByRole('dialog', {name:'Ava Reyes'}); await dialog.waitFor();
+    assert.equal(await dialog.getByRole('button', {name:'Save demo changes'}).count(), 0);
+    assert.doesNotMatch(await dialog.innerText(), /private@example.test|Secret emergency contact/);
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), 'old sample must remain untouched');
+  assert.equal(calls.some(call => /demo-(emp|user)/.test(call.body || '')), false, 'fictional identifiers cannot reach services');
+  assert.deepEqual(calls.filter(call => !((call.path === '/auth/v1/token' && call.method === 'POST') || (call.path === '/auth/v1/user' && call.method === 'GET') || (call.method === 'POST' && ['/get_access_context','/staff_directory','/my_staff_record'].some(suffix => call.path.endsWith(suffix))))), [], 'no unexpected business service writes');
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log('PASS live team security and behavior');
 } finally { await browser?.close(); server.kill(); }

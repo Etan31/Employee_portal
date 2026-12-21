@@ -22,7 +22,7 @@ export function EmployeeRecords() {
   const { demo } = useAppData();
   const [tab, setTab] = useState('Identity');
   const [selectedId, setSelectedId] = useState('');
-  if (!demoRole) return <div><DemoBanner note="Employee records are available in demo mode only; live private records are not connected." /><PageHeader title="Employee Records" subtitle="Per-employee records" /><EmptyState title="Employee records unavailable" description="Select a demo role to view fictional records." /></div>;
+  if (!demoRole) return <div><PageHeader title="Employee Records" subtitle="Per-employee records" /><EmptyState title="Employee records unavailable" description="Employee records are not available yet." /></div>;
 
   let people, privateRows, balances, requests, history, types, directory, departments;
   try {

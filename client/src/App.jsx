@@ -18,11 +18,7 @@ import "../../design-system/nexus-employee-portal/tokens.css";
 
 // Pages are lazy so each route ships as its own chunk. Login + ErrorPage stay
 // eager: auth/error paths must not depend on a chunk fetch succeeding.
-const Dashboard = lazy(() =>
-  import("./pages/Dashboard/Dashboard.jsx").then((m) => ({
-    default: m.Dashboard,
-  })),
-);
+const EmployeeDashboard = lazy(() => import("./pages/Dashboard/EmployeeDashboard.jsx"));
 const TaskBox = lazy(() =>
   import("./pages/TaskBox/TaskBox.jsx").then((m) => ({ default: m.TaskBox })),
 );
@@ -97,7 +93,7 @@ const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx")
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
 
 const PAGE_COMPONENTS = {
-  'my-dashboard': Dashboard,
+  'my-dashboard': EmployeeDashboard,
   "task-box": TaskBox,
   profile: Profile,
   "time-management": TimeManagement,
@@ -137,12 +133,6 @@ const PAGE_COMPONENTS = {
 
 export default function App() {
   const { active } = useNavigation();
-  const { demoError, resetDemo, setDemoRole } = useAuth();
-  if (demoError) return <main className="nx-workspace nx-onboarding">
-    <h1 className="nx-h1">Demo session unavailable</h1><p role="alert">{demoError}</p>
-    <div className="nx-workspace__actions"><button className="nx-workspace__button" onClick={resetDemo}>Reset demo</button>
-      <button className="nx-workspace__button" onClick={() => setDemoRole(null)}>Return to live sign in</button></div>
-  </main>;
   if (active === 'accept-invitation') return <AcceptInvitation />;
   return active === 'login'
     ? <ProtectedRoute publicOnly><Login /></ProtectedRoute>
@@ -150,7 +140,7 @@ export default function App() {
 }
 
 function ProtectedApplication({ active }) {
-  const { user, permissions, demoRole, demoResetRevision } = useAuth();
+  const { user, permissions } = useAuth();
   const permittedNav = permittedItems(NAV_ITEMS, permissions);
   const requestedItem = ROUTES.find(item => item.route === `#/${active}`);
   const isPermitted = canAccess(requestedItem, permissions);
@@ -158,7 +148,7 @@ function ProtectedApplication({ active }) {
     if (requestedItem && isPermitted) sessionStorage.setItem(LAST_ROUTE_KEY, active);
   }, [active, requestedItem, isPermitted]);
 
-  return <AppDataProvider key={demoRole ? `demo-${user.id}-${demoResetRevision}` : user.id}>
+  return <AppDataProvider key={user.id}>
     <DashboardLayout activeRoute={active} navItems={permittedNav}>
       {requestedItem ? <ProtectedRoute route={requestedItem}>
         <RouteContent item={requestedItem} />
@@ -169,7 +159,7 @@ function ProtectedApplication({ active }) {
 
 function RouteContent({ item }) {
   let content;
-  if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<Dashboard />} />;
+  if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<EmployeeDashboard />} />;
   else if (item.id === 'admin/roles') content = <RoleAdministration />;
   else if (item.id === 'admin/accounts') content = <StaffAdministration accounts />;
   else if (item.id === 'admin/audit') content = <AccessAudit />;

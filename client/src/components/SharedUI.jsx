@@ -188,21 +188,3 @@ export function WorkspaceSwitcher({ workspaces = [], value, onChange }) {
     </select>
   );
 }
-
-export function RoleSwitcher({ roles = [], value, onChange }) {
-  return (
-    <select
-      className="nx-role-switcher"
-      value={value || ''}
-      onChange={(event) => onChange && onChange(event.target.value || null)}
-      aria-label="Demo role"
-    >
-      <option value="">Live auth</option>
-      {roles.map((role) => (
-        <option key={role.key} value={role.key}>
-          {role.label}
-        </option>
-      ))}
-    </select>
-  );
-}

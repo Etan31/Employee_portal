@@ -57,7 +57,7 @@ try {
         await page.getByText('Account access updated.',{exact:true}).waitFor(); assert.equal(suspended.new_status,'suspended');
       } else {
         await page.goto(`${origin}/#/employees`); await page.getByRole('heading',{name:'New Staff',exact:true}).waitFor();
-        await page.getByLabel('Search employees by name or position').fill('missing'); await page.getByText('No one matches your search.').waitFor();
+        await page.getByLabel('Search employees by name or position').fill('missing'); await page.getByText('No one matches your search or department filter.').waitFor();
         await page.goto(`${origin}/#/profile`); await page.getByRole('heading',{name:'Employment details'}).waitFor();
         assert.equal(await page.getByText('private@example.test').count(),0);
       }

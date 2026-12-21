@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "timezone": "Asia/Manila",
+  "source": "fictional-preview",
+  "employee": {
+    "highlights": [{"id":"highlight-1","title":"Team meeting","message":"A team meeting is planned for Monday.","createdAt":"2026-12-18T00:00:00Z"}],
+    "notifications": [{"id":"notice-1","title":"Policy available","message":"A workplace policy is available to read.","category":"policy","isRead":false,"createdAt":"2026-12-18T00:00:00Z"}],
+    "shifts": [{"id":"shift-1","businessDate":"2026-12-18","startAt":"2026-12-18T01:00:00Z","endAt":"2026-12-18T10:00:00Z"}],
+    "attendance": [{"id":"attendance-1","businessDate":"2026-12-18","clockInAt":"2026-12-18T00:55:00Z","clockOutAt":"2026-12-18T10:00:00Z","workedHours":8,"lateMinutes":0,"exception":null}],
+    "corrections": [],
+    "leaveBalances": [{"id":"balance-1","leaveTypeId":"leave-annual","balanceHours":80}],
+    "leaveRequests": [{"id":"leave-request-1","employeeId":"person-1","leaveTypeId":"leave-annual","startDate":"2026-12-28","endDate":"2026-12-28","hours":8,"status":"pending","routing":"manager"}],
+    "tasks": [{"id":"task-1","title":"Review team guide","description":"Review the sample team guide.","creatorLabel":"Team lead","assigneeLabel":"Team member","priority":"medium","status":"open","dueDate":"2026-12-28","labels":["Review"],"assignedToMe":true,"raisedByMe":false}],
+    "tickets": [{"id":"ticket-1","subject":"Access request","description":"Request access to a shared workspace.","categoryId":"category-it","queueLabel":"IT","requesterLabel":"Team member","assigneeLabel":"Support agent","priority":"normal","status":"open","publicMessages":[{"body":"Your request is being reviewed.","createdAt":"2026-12-18T02:00:00Z"}]}]
+  },
+  "shared": {
+    "holidays": [{"id":"holiday-1","date":"2026-12-25","title":"Company holiday","kind":"holiday","paid":true}],
+    "calendarEvents": [{"id":"event-1","date":"2026-12-21","title":"Team meeting","kind":"meeting"}],
+    "leaveTypes": [{"id":"leave-annual","name":"Annual leave","paid":true,"requiresAttachment":false}],
+    "policies": [{"id":"policy-1","title":"Workplace guide","category":"Workplace","content":"This fictional guide describes general workplace practices.","status":"published","owner":"People team","version":"1","effectiveDate":"2026-01-01","acknowledgmentStatus":"not acknowledged"}],
+    "ticketCategories": [{"id":"category-it","name":"IT"}],
+    "faqs": [{"id":"faq-1","question":"Where can I ask for access?","answer":"Use the helpdesk to contact the support team."}]
+  },
+  "manager": {
+    "team": [{"id":"person-1","displayName":"Casey Rivera","jobTitle":"Coordinator","department":"Operations","managerLabel":"Team lead","employmentStatus":"active"}],
+    "attendance": [{"id":"attendance-1","employeeId":"person-1","businessDate":"2026-12-18","clockInAt":"2026-12-18T00:55:00Z","clockOutAt":"2026-12-18T10:00:00Z","workedHours":8,"lateMinutes":0,"exception":null}],
+    "corrections": [],
+    "leaveApprovals": [{"id":"leave-request-1","employeeId":"person-1","leaveTypeId":"leave-annual","startDate":"2026-12-28","endDate":"2026-12-28","hours":8,"status":"pending","routing":"manager"}],
+    "calendar": [],
+    "tasks": [{"id":"task-1","title":"Review team guide","description":"Review the sample team guide.","creatorLabel":"Team lead","assigneeLabel":"Team member","priority":"medium","status":"open","dueDate":"2026-12-28","labels":["Review"]}],
+    "reports": [{"id":"team-report-1","periodStart":"2026-12-18","periodEnd":"2026-12-18","metrics":{"attendanceCount":1},"sourceCount":1}]
+  },
+  "hr": {
+    "employmentSummaries": [{"id":"person-1","displayName":"Casey Rivera","jobTitle":"Coordinator","department":"Operations","managerLabel":"Team lead","employmentStatus":"active"}],
+    "attendance": [{"id":"attendance-1","employeeId":"person-1","businessDate":"2026-12-18","clockInAt":"2026-12-18T00:55:00Z","clockOutAt":"2026-12-18T10:00:00Z","workedHours":8,"lateMinutes":0,"exception":null}],
+    "leavePolicies": [{"id":"leave-policy-1","leaveTypeId":"leave-annual","effectiveDate":"2026-01-01","accrualHours":null,"capHours":null}],
+    "leaveLedger": [{"id":"ledger-1","employeeId":"person-1","leaveTypeId":"leave-annual","date":"2026-01-01","deltaHours":80,"beforeHours":0,"afterHours":80}],
+    "policySummaries": [{"id":"policy-summary-1","policyId":"policy-1","version":"1","audienceLabel":"All staff","acknowledged":0,"total":1}],
+    "reports": [{"id":"hr-report-1","periodStart":"2026-12-18","periodEnd":"2026-12-18","metrics":{"headcount":1},"sourceCount":1}]
+  },
+  "support": {
+    "queueTickets": [{"id":"ticket-1","subject":"Access request","description":"Request access to a shared workspace.","categoryId":"category-it","queueLabel":"IT","requesterLabel":"Team member","assigneeLabel":"Support agent","priority":"normal","status":"open","publicMessages":[{"body":"Your request is being reviewed.","createdAt":"2026-12-18T02:00:00Z"}]}],
+    "assignedTickets": [{"id":"ticket-1","subject":"Access request","description":"Request access to a shared workspace.","categoryId":"category-it","queueLabel":"IT","requesterLabel":"Team member","assigneeLabel":"Support agent","priority":"normal","status":"open","publicMessages":[{"body":"Your request is being reviewed.","createdAt":"2026-12-18T02:00:00Z"}]}],
+    "escalations": [],
+    "articles": [{"id":"article-1","title":"Requesting workspace access","category":"IT","content":"Contact the support team with the workspace name.","status":"published"}],
+    "reports": [{"id":"queue-report-1","periodStart":"2026-12-18","periodEnd":"2026-12-18","queueLabel":"IT","metrics":{"open":1},"sourceCount":1}]
+  },
+  "admin": {"fallbackApprovals": []}
+}

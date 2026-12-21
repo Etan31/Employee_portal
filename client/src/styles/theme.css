@@ -86,4 +86,11 @@
   --nx-radius-sm: 8px;
   --nx-radius: 12px;
   --nx-radius-lg: 18px;
+
+  /* Semantic/component aliases for redesigned preview primitives. */
+  --nx-focus-ring: var(--nx-primary);
+  --nx-preview-surface: var(--nx-surface);
+  --nx-preview-border: var(--nx-border);
+  --nx-preview-muted: var(--nx-text-soft);
+  --nx-preview-disabled-surface: var(--nx-surface-2);
 }
