@@ -14,6 +14,7 @@ Include these rules and the completion checks with every card.
 - Allow permitted routes and temporary visual state only. Open fixed dialogs, details, forms and confirmations. Disable final commands and block implicit submission. Use read-only fields, disabled choices and adjacent guidance. Keep actual permission checks even for preview buttons. Separate true role access from illustrative role labels.
 - Use Lucide icons and Chart.js through the existing React integration. Preserve the Nexus name, logo and primary colors. Build all applicable main, detail, form, confirmation, populated, empty, skeleton, error and unavailable variants. Access denial uses the existing guards. No new routes, artificial delays, persona controls or product switches for preview states.
 - Keep the requested unit isolated. Preserve unrelated edits, underlying code, SQL, server, test files and `docs/notes/`. Use pnpm at the root. Do not deploy, commit, clean up legacy code or start the next unit automatically.
+- Record significant changes only in [activity-log.md](../activity-log.md): a dated heading and 1–3 short bullets covering what changed, how it was fixed, and why it matters. Add material verification or blockers briefly. Skip no-change prompts and filler. Put detailed evidence in the final response; do not create separate review, audit or completion Markdown files unless explicitly requested. Update existing reference documents only when their content needs correcting for the task.
 
 ## Phase prompts
 
@@ -54,7 +55,7 @@ Inspect all roles at representative desktop, tablet and mobile widths, between b
 
 ### P12 Reconcile coverage
 
-Compare the final route registry with the [index](../execution-roadmap.md#flow-inventory). Record 40 entries, the two special screens, five home compositions, F04/F05, all 50 cards and the shared checks. Recheck business service isolation after login, focus, route changes and logout. Verify separate-account coverage and the test baseline. Reconcile the roadmap, control inventory, design guidance and activity log with observed results. List every failure, missing account or unverified path. Stop with a frontend review report.
+Compare the final route registry with the [index](../execution-roadmap.md#flow-inventory). Record 40 entries, the two special screens, five home compositions, F04/F05, all 50 cards and the shared checks. Recheck business service isolation after login, focus, route changes and logout. Verify separate-account coverage and the test baseline. Reconcile the roadmap, control inventory and design guidance with observed results. List every failure, missing account or unverified path in the final response. Append only a concise significant-change entry to the activity log and stop; do not create a review report file.
 
 ## Completion checks
 
@@ -64,7 +65,7 @@ The twelfth field of every card includes the following checklist. P0 requires do
 2. Inspect the applicable visual states on desktop, tablet and mobile. Check keyboard access, focus return, zoom, touch, short screens, reduced motion, programmatic labels, table and chart alternatives. Compare the stated shared examples.
 3. Inspect network activity and storage on entry, focus, open, dismissal and reload. Account for the existing authentication, access and navigation paths separately. No redesigned business control may issue a service call, read preferences, change sample records, open a file picker, persist a draft or claim success. Check keyboard activation as well as clicks.
 4. For the P1 baseline, implementation work and final reconciliation, record `pnpm build`, `pnpm test:rbac`, `pnpm test:rbac:browser`, `pnpm test:identity:browser` and relevant existing `pnpm exec node tests/<name>.browser.mjs` results. Distinguish intercepted browser coverage from authorized-account evidence. Keep failure details if an existing assertion expects a disconnected workflow. Never mark a failed or unexecuted check as passed.
-5. Report changed files, viewport and role evidence, isolation findings, security regressions, test conflicts and open items. A regression in real authentication, authorization or routing blocks completion. Keep unresolved evidence visible and stop after the selected unit.
+5. Report changed files, viewport and role evidence, isolation findings, security regressions, test conflicts and open items in the final response. Append only a concise significant-change entry to `docs/activity-log.md`; do not create a separate report file. A regression in real authentication, authorization or routing blocks completion. Keep unresolved evidence visible and stop after the selected unit.
 
 ## Shared foundation
 

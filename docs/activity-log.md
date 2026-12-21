@@ -1,7 +1,10 @@
 # Activity Log
 
-Record significant changes, decisions, and blockers here. Format: date, summary,
-decision/outcome. Reference this when returning to the codebase after gaps.
+Use this file as the only routine change record. Append a dated heading and 1–3
+short bullets covering what changed, how it was fixed, and why it matters. Include
+verification or blockers only when material. Skip no-change prompts, filler and
+duplicate summaries. Do not create separate review, audit or completion Markdown
+files unless explicitly requested. Existing entries remain historical.
 
 ---
 
@@ -314,3 +317,23 @@ ode tests/rbac.browser.mjs passes (admin/hr/manager/support/employee, returnTo, 
 - The owner confirmed F01–F03 are implemented. Preserve existing account setup, authentication, authorization and navigation. Keep business code in source and disconnect it from the redesigned views. F04, F05 and Settings are visual only. Use shared fictional frontend modules with subtle sample labels.
 - Establish the Employee Dashboard first, then extract the design system and apply it to the shell and all five workspaces. Use Lucide and Chart.js during implementation. Separate existing authorized accounts will be needed for role reviews.
 - Checked all 40 registered URLs against the current route registry, all 46 original card IDs plus four dashboard briefs, twelve fields per card, local links and card source paths. P0 changed Markdown only. No application build, security suite, browser run, live account review or dependency installation was performed.
+
+## 2026-12-21 — P4 F05 notifications
+
+- Replaced mutable notifications with permission-gated static examples, disabled mark-all and guarded Settings navigation. Compact spacing and highlighted read rows improve scanning; active controls remain 44 px.
+- Earlier checks passed: build, targeted lint, 62 RBAC tests, RBAC/identity browser and demo-boundary. Mocked grant, viewport, focus, zoom, touch and isolation checks passed; the panel issued no business calls or storage access.
+- Open: the legacy shell suite fails on F04's removed search combobox. The app-data provider still initializes older pages. Real accounts, physical devices, screen-reader speech and native zoom remain unverified.
+
+## 2026-12-21 — P2 dashboard review consolidated
+
+- Established a read-only Employee Dashboard with shared attendance, leave and task examples, permission-gated details and an accessible chart table, providing the reference for shared components.
+- Earlier build, lint, RBAC, identity and demo-boundary/contracts checks passed. Mocked responsive, keyboard and isolation checks passed; the shell suite failed on its legacy mode-label assertion. Real accounts, screen-reader speech and zoom were unverified.
+
+## 2026-12-21 — P4 F04 search review consolidated
+
+- Replaced live search with a read-only sample disclosure using real route and directory grants. Preserved the legacy source while disconnecting directory requests, query processing and result actions.
+- Earlier build, lint, RBAC, identity and demo-boundary checks passed, plus mocked grant, responsive, focus and isolation checks. The legacy shell suite fails on the removed editable combobox; real-account and assistive-technology coverage remains unverified.
+
+## 2026-12-21 — Concise activity logging
+
+- Consolidated three standalone review reports into this log and updated reusable prompts to record significant changes here only. Short entries cover the change, fix and impact, keeping routine reports out of the changes list.

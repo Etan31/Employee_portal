@@ -14,7 +14,7 @@ This replaces the previous live identity pages, public JSON loader, working filt
 
 ## Execution order
 
-Work on one named card or shared task per session. The order determines dependencies. For the exact instructions use the [phase prompts](prompt/frontend-first-ui-completion-prompts.md#phase-prompts) and the [page index](#flow-inventory). Stop after the requested unit and record its evidence.
+Work on one named card or shared task per session. The order determines dependencies. For the exact instructions use the [phase prompts](prompt/frontend-first-ui-completion-prompts.md#phase-prompts) and the [page index](#flow-inventory). Stop after the requested unit. Report evidence in the final response and append significant changes only to [activity-log.md](activity-log.md), using 1–3 short bullets covering what changed, how it was fixed, and why it matters. Do not create separate review, audit or completion Markdown files unless explicitly requested.
 
 | Phase | Deliverable | Exit evidence |
 |---|---|---|
@@ -269,7 +269,7 @@ Work on P11: Review responsiveness and accessibility. Read docs/prompt/frontend-
 ```
 
 ```text
-Work on P12: Reconcile coverage. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, P12 section, and Completion checks. Produce the frontend review report and stop after P12.
+Work on P12: Reconcile coverage. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, P12 section, and Completion checks. Report findings in the final response, append significant changes only to docs/activity-log.md, and stop after P12. Do not create a separate report file.
 ```
 
 ## Flow inventory
