@@ -1,6 +1,6 @@
 # P1 protection baseline
 
-Reviewed 20 December 2026 against the current checkout. This is an inventory and baseline, not authorization to remove an assertion, test, simulation branch or entry point. The current [protection rules](execution-roadmap.md#protected-foundation) and [deletion manifest](execution-roadmap.md#deletion-manifest) remain in force.
+**Historical results from 20 December 2026.** This audit predates later application changes and the 21 December redesign plan. Its pass/fail results and removal conditions describe that checkout only. Recheck the baseline during the new [P1 audit](prompt/frontend-first-ui-completion-prompts.md#p1-audit-the-current-checkout). Follow the current [protection rules](execution-roadmap.md#protected-foundation) and [retention decision](execution-roadmap.md#deletion-manifest).
 
 **Subsequent F01 change:** The user authorized retiring the obsolete display-name and login-entry behavior checks. The login entry was removed, and the boundary suite now seeds the existing demo role in a fresh test session to retain its exit and storage-clear check. It passed with its live-service isolation, retained-client, session-restoration and production-exclusion assertions intact. The baseline table and inventory below record the earlier state; the sidebar, stored demo mode and other simulation dependencies remain outside this removal.
 
