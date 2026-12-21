@@ -10,7 +10,11 @@
 
 ## Reusable request
 
-> Work on **[phase or card ID]** only. Follow the current roadmap, shared instructions, matching control inventory, applicable interaction rules and completion checks. Preserve F01–F03, existing guards and underlying business code. Use static fictional domain content for redesigned business views. Report changed files, visual and permission evidence, network and storage observations, any failing or unavailable checks, then stop.
+> Work on **[phase or card ID]** only. Follow the current roadmap, shared instructions, matching control inventory, applicable interaction rules and completion checks. Preserve F01–F03, existing guards and underlying business code. Use static fictional domain content for redesigned business views. Report changed files, visual and permission evidence, network and storage observations, and failing or unavailable checks in the final response. Append significant changes only to `docs/activity-log.md`, then stop. Do not create separate report files.
+
+## Change records
+
+Use [activity-log.md](../activity-log.md) as the only routine change record. Append a dated heading and 1–3 short bullets explaining what changed, how it was fixed, and why it matters. Include verification or blockers only when material. Skip prompts that produce no significant change. Avoid filler, repeated summaries and standalone review, audit or completion Markdown files unless the user explicitly requests one.
 
 ## Reading the cards
 
