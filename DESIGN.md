@@ -1,66 +1,61 @@
-# Nexus Design System
+# Nexus design system
 
-Source of truth for all page work. Tokens live in `client/src/styles/theme.css`; shared
-primitives/keyframes in `client/src/styles/global.css`. Brand: professional, clear,
-trustworthy — efficient with warmth, never playful (see PRODUCT.md).
+**Redesign direction · 21 December 2026.** This is the brief for future frontend work. Existing CSS and components still reflect the earlier design. Use [PRODUCT.md](PRODUCT.md) for priorities and the [interaction contract](docs/frontend-role-ui-spec.md#interaction-contract) for behavior.
 
-## Hard rules
+## Start with the Employee Dashboard
 
-1. **No hardcoded colors.** Every color in page CSS must be a `var(--nx-*)` token. The only
-   exceptions: the navy auth gradient (`linear-gradient(160deg, #0f172a 0%, #1e3a5f 55%, #1e40af 100%)`)
-   on standalone screens, rgba() shadows/overlays derived from token colors, and
-   `client/public/favicon.svg` (a standalone file outside the CSS cascade — browsers don't
-   apply page CSS custom properties to it, so its colors are a hardcoded snapshot of
-   `--nx-logo-bg`/`--nx-accent`; keep them in sync if those tokens ever change). The in-app
-   logo mark (`components/NexusLogo/NexusLogo.jsx`) uses the real `var(--nx-*)` tokens and
-   is the source of truth for the same dark-box "N" glyph. `--nx-logo-bg` itself is scoped
-   to the logo only (see its comment in theme.css) — don't reuse it as a general surface color.
-   Cool-gray hexes (`#111827 #374151 #6b7280 #9ca3af #e5e7eb #e8eaed #f8f9fb`) map to slate
-   tokens: `--nx-ink / --nx-text / --nx-text-soft / --nx-text-muted / --nx-border / --nx-border / --nx-bg`.
-2. **Type scale only** (`--nx-fs-*`): page h1 = `xl`/600, section h2 = `lg`/600, card h3 =
-   `md`/600, body = `base`, meta/secondary = `sm`, badges/labels = `xs`. One h1 per page.
-   Real heading elements (h1/h2/h3), not styled divs. No px font sizes, no odd rem values.
-3. **Spacing scale only** (`--nx-sp-1..7` = 4/8/12/16/24/32/48). Page shell padding:
-   `var(--nx-sp-6) var(--nx-sp-6)` desktop, `var(--nx-sp-4)` phone. No `7px 13px`-style values.
-4. **Breakpoints: 1200 / 900 / 560 only.**
-5. **Fonts:** Plus Jakarta Sans is loaded once in global.css. Delete any `@import url(...fonts...)`
-   from page CSS. No `font-family` declarations in page CSS (inherit from body). Exception:
-   Login's Cormorant Garamond tagline keeps its own import.
-6. **Status colors:** success/danger/warning/violet tokens + their `-soft`/`-strong` pairs.
-   Text on soft backgrounds uses the `-strong` variant (AA contrast). Use the shared
-   `.nx-status-pill` + modifiers from global.css — do NOT define your own pill/badge base.
-7. **Class naming:** every class is page-prefixed (`nxdb-`, `nxtb-`, `nxtm-`, `cal-`, `ph-`,
-   `org-`, `hrp-`, `hd-`, `emp-`, `set-` ...) except shared `nx-*` primitives already in
-   global.css. Before adding any class that sounds generic, grep the other page CSS files
-   for the same name — CSS here is global and lazy-loaded page CSS persists across navigation.
-8. **Motion:** entrances use the canonical keyframes (`nx-fade-in`, `nx-slide-in`,
-   `nx-scale-in` — do not redefine) with `var(--nx-dur*)` and `var(--nx-ease*)`; stagger list
-   items ≤60ms steps, total entrance ≤400ms. Transitions: named properties only (never
-   `transition: all`), `var(--nx-dur-fast)`. A global reduced-motion blanket exists in
-   global.css — page-level overrides no longer required, but never rely on animation for
-   content visibility (content must be visible if animations never run).
-9. **Radius:** `--nx-radius-sm` (8) controls, `--nx-radius` (12) inputs/buttons/tiles,
-   `--nx-radius-lg` (18) cards. Buttons follow Login's pattern: primary = `--nx-primary` bg,
-   white text, hover `filter: brightness(0.88)` + `translateY(-1px)`; secondary = 1.5px
-   `--nx-border-strong` border, hover border/text `--nx-primary`.
-10. **Data-driven:** no user-visible strings/numbers hardcoded in JSX that belong to data
-    (lists, stats, options). They live in `client/src/data/*.js` modules, loaded via
-    `useAsyncData(() => import("../data/x.js"))` where the data is page-sized; module-level
-    static import is fine for tiny constant sets (nav, month names). Show loading state via
-    `.nx-page-loading` / skeleton while data resolves. Derive computed stats (counts, sums) —
-    never hardcode them.
-11. **Accessibility:** WCAG AA contrast (soft-bg text uses `-strong` tokens); color never the
-    only signal (pair with label/icon); focus-visible styles on interactive elements;
-    `aria-expanded`/`aria-label` on toggles and icon-only buttons.
-12. **No new dependencies. No emojis in code or comments. No console.log** (use
-    `client/src/utils/logger.js`). One-line comments only where logic is non-obvious.
+P2 establishes the reference screen against the existing shell. Let an employee find shift status, leave balance, the next task and a pending request at a glance. Lead with the current shift and a compact hours comparison. Pair leave by type with the relevant period. Give tasks and requests distinct lists with dates and status. Keep links next to their subject. Omit any module the account cannot access.
 
-## Shared infrastructure (already built — use, don't recreate)
+Use a quiet canvas, clear headings, readable numbers and aligned columns. Reserve visual emphasis for the most urgent information. Use one coherent plot for a comparison and a list for named items. Avoid a wall of identical tiles, decorative charts and large welcome banners. Keep the primary content near the top on every device.
 
-- `hooks/useAsyncData.js` — `{ data, loading, error }` over a dynamic import loader.
-- `hooks/appData.hooks.jsx` — `useAppData()` → `{ notifications, markNotificationRead,
-  markAllNotificationsRead, tasks, addTask, leaveRequests, addLeaveRequest }` (provider is in main.jsx).
-- `utils/orgData.js` — `flattenOrgTree()`, `getOrgStats()` derived from `data/orgSample.js`.
-- `data/notifications.js`, `data/settings.js` — shaped like the real Supabase tables.
-- `components/Icon/Icon.jsx` — `<Icon name size className/>`, stroke inherits currentColor.
-- `pages/ErrorPage/ErrorPage.jsx` — `NotFound`, `AuthError`, `ServerError` (do not re-implement).
+In P3 extract only the patterns that work in this composition. Compare the extracted version against P2 before applying them across the portal. P4 applies the system to the shared shell. The four later dashboards share the components and each has its own content hierarchy.
+
+## Identity and implementation
+
+- Preserve the Nexus name, [logo](client/src/components/NexusLogo/NexusLogo.jsx), favicon and primary blue family including `--nx-primary` (#2563eb), deep blue (#1e40af) and sky accent (#38bdf8). Keep the dark logo background scoped to the mark.
+- Typography, spacing, sidebar styling, shape, elevation and secondary colors can evolve. Start with the current Plus Jakarta Sans and review legibility with real-length labels and tabular numbers. Decide and record the final type scale in P3. Use one h1 per page, descriptive h2 sections and meaningful heading order.
+- Use **Lucide** via `lucide-react` for redesigned interface icons. Import the needed names, maintain consistent size and stroke, hide decorative glyphs from assistive technology and name icon-only buttons. Preserve the custom brand mark. The package is planned for implementation, absent from the root manifest at P0.
+- Use **Chart.js** with the existing `react-chartjs-2` integration for charts. Choose a line for a dated trend, bars for group comparisons and text for a single measure. Specify axes, units and period. Keep tooltips visual and provide a readable summary or table for the same data. No live updates, interactive legend filtering or animated chart reveals.
+- Keep React, Vite, CSS and pnpm. Use the root package manifest. Retain working legacy components for existing consumers during migration. No second UI framework is planned.
+
+## Tokens and CSS
+
+Inspect [theme.css](client/src/styles/theme.css), [global.css](client/src/styles/global.css), [generated tokens](design-system/nexus-employee-portal/tokens.css) and the imports in [App.jsx](client/src/App.jsx). Trace which variables actually win. Preserve the primary Nexus colors across both systems. Do not hand-edit generated output or introduce a competing palette.
+
+| Layer | Purpose | Example in the redesign |
+|---|---|---|
+| Primitives | Shared raw color, size, weight, radius and duration scales | Existing blue and slate scales, 4 px spacing base |
+| Semantic aliases | Meaning across the interface | Primary action, focus, surface, border, ink, muted text, success, warning, danger |
+| Component aliases | Local uses of semantic choices | Selected sidebar background, table header text, disabled button fill, chart series |
+
+Reuse `--nx-*` names where possible. Define raw values centrally and use variables in page CSS. Document each addition and its consumers. Start with the current spacing scale of 4, 8, 12, 16, 24, 32 and 48 px. Keep a shared scale for text, radii and shadows. Use page prefixes for global selectors and `nx-` for shared primitives. Test for leakage after visiting several lazy-loaded pages.
+
+## Component contracts
+
+| Pattern | Appearance and states | Interaction |
+|---|---|---|
+| Sidebar, drawer and breadcrumb | Group by task, show a labeled current location and expand the group containing the active page | Collapse groups, open and dismiss the drawer, follow permitted links, preserve workspace selection |
+| Header and action row | Title, context, subtle **Sample data** text near fictional content, relevant actions | Real navigation stays distinct from preview openers |
+| Metric and chart | Value, unit, time window, comparison and a text equivalent for the plot | Tooltip only. Show unknown values as unavailable |
+| Table and list | Caption, aligned headers, tabular figures, text statuses, right-aligned amounts and clear detail affordance | A labeled row action opens fixed detail. Sort and pagination remain disabled |
+| Tabs and accordions | Selected section is evident by text and shape as well as color | Keyboard selection reveals a prepared panel |
+| Filter bar and search | Clear labels, fixed examples, closed and expanded states, empty example | Options can be inspected. No typing, selection effects or query processing |
+| Form and settings | Persistent labels, read-only fields, static choices, help and example error text | Open, inspect and dismiss. Disable changes, upload, export and submission |
+| Details, dialogs and confirmations | Clear title, context, consequence, disabled final action and reachable close control | Move focus inside modal surfaces, contain it, dismiss with Escape and restore focus |
+| Feedback | Populated, empty, skeleton, error, unavailable and access-denied states as applicable | No artificial waits or simulated requests. Real access recovery stays functional |
+
+Use visible hover, pressed, selected and keyboard focus treatments for active controls. Disabled actions have no active hover effect. Pair them with a short nearby explanation such as “Saving is unavailable in this preview.” Gate controls before rendering. A disabled control still requires its permission.
+
+## Responsive behavior
+
+Use the existing 1200, 900 and 560 px breakpoints as starting points. Check intermediate widths and short windows.
+
+- **Desktop** — align the primary chart, compact summaries and tables on a consistent grid. Use a grouped collapsible sidebar. A detail view can use a side panel.
+- **Tablet** — reduce columns, wrap action bars and switch the sidebar to a drawer as space requires. Keep the comparison labels legible.
+- **Mobile** — prioritize the next item and status, stack summaries, and use labeled rows or a contained table scroller for genuine comparisons. Use a single-column form and a scrollable full-width dialog with reachable close controls. Avoid whole-page horizontal scrolling.
+
+## Accessibility and motion
+
+Target WCAG AA contrast. Use text and icon cues as well as color. Keep visible focus, logical tab order, skip links, labeled regions, native controls, touch-friendly targets and alternatives to hover. Preserve loading and access announcements. Verify keyboard-only use, 200% zoom, a short viewport and reduced motion.
+
+Use subtle hover feedback and short dropdown, dialog, drawer and sidebar transitions. Reuse named duration and easing tokens. Transition specific properties only. Under `prefers-reduced-motion` remove nonessential movement and make the final state immediately available. No motion should gate reading or keyboard access.
