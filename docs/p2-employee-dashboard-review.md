@@ -1,0 +1,35 @@
+# P2 Employee Dashboard reference
+
+E01 renders the same dashboard at `#/dashboard` when Employee is selected and at `#/my-dashboard`. Both entries retain their existing guards. The existing shell, workspace selection and elevated workspaces remain in place. The page still supplies the employee heading anchor exercised by the multi-workspace RBAC browser case. [P1 audit](p1-current-checkout-audit.md), [E01 card](prompt/frontend-first-ui-completion-prompts.md#e01-employee-dashboard), [dispatch](../client/src/App.jsx).
+
+## Layout and behavior
+
+- Shift and attendance lead. Scheduled and actual punches share a blue-tinted block. The Chart.js comparison pairs recorded and scheduled hours for 14–18 December 2026 with an explicit Manila time snapshot, labeled hours, pointer tooltips and a keyboard-operated table of the same values.
+- Leave balances sit beside attendance on a wide dashboard and below it in a single column on the phone. Tasks and pending requests each show dates and statuses with row buttons for fixed, labeled details. The existing Time management and Task Box routes are the two dashboard shortcuts.
+- `time.self` gates attendance, leave, pending requests and the Time management link. `task.self` gates assigned tasks and the Task Box link. The dashboard checks a detail's grant again before rendering the dialog. With neither grant, the permitted dashboard shows an explanation. A denied dashboard request uses the existing 403.
+- The content uses static attendance, leave and task modules under `client/src/data/`, with a visible **Sample data** label in the dashboard and details. The 37 recorded hours match the five chart/table values and the 80 leave hours match the three balances. The attendance correction uses the recorded and proposed punches for the same date. These examples can be reused in E05–E07 and E09 as their views are converted.
+- Main, detail, empty lists, a chart skeleton, chart error with table fallback, and unavailable punch states are covered. A create/edit form, confirmation and search/no-results state do not apply to the E01 controls. Dialogs disclose read-only facts without submission controls. The pending state is tied to the real lazy chart import. The error and empty variants were reviewed through isolated browser fixtures.
+
+P2 keeps the heading/link arrangement, status treatments, list rows, detail layout, and chart/summary pairing local to the dashboard stylesheet and components. Those are the pieces available for comparison with P3. The date that accompanies sample content is fixed. The real signed-in identity continues to appear in the shell. [Dashboard](../client/src/pages/Dashboard/EmployeeDashboard.jsx), [styles](../client/src/pages/Dashboard/EmployeeDashboard.css), [Chart.js integration](../client/src/pages/Dashboard/EmployeeHoursChart.jsx).
+
+## Browser review
+
+Headless Edge and the existing exported Employee grants were used with intercepted Supabase Auth/access requests. Test captures use the local, ignored `tests/artifacts/p2-e01/` directory. External font requests were blocked during this review.
+
+| Viewport | Entries and results | Reference captures |
+|---|---|---|
+| Desktop 1440×960 | Both hashes show the same four sections with tasks and requests in view. Friday's tooltip reports 5.5 h and the table matches it. Enter opens a detail, Tab stays inside, and Escape restores focus. Reload preserves the sample content. | [Dashboard](../tests/artifacts/p2-e01/desktop-dashboard.png), [shortcut](../tests/artifacts/p2-e01/desktop-my-dashboard.png) |
+| Tablet 820×1040 | Both hashes fit inside the existing drawer shell. The four sections, table disclosure and dialog keyboard checks passed. | [Dashboard](../tests/artifacts/p2-e01/tablet-dashboard.png), [shortcut](../tests/artifacts/p2-e01/tablet-my-dashboard.png) |
+| Mobile 390×844 | Both hashes stack shift first without horizontal overflow. Tap opens/closes details, Tab stays inside and closing restores focus. The hours table works by keyboard. | [Dashboard](../tests/artifacts/p2-e01/mobile-dashboard.png), [shortcut](../tests/artifacts/p2-e01/mobile-my-dashboard.png), [scrolled](../tests/artifacts/p2-e01/mobile-balances-and-activity.png) |
+| Short viewport 320×400 | Shortcut detail fits the viewport. Page Down scrolls the body while the close control stays accessible. | [Short detail](../tests/artifacts/p2-e01/short-viewport-detail.png) |
+
+The isolated variant pass includes a [chart skeleton](../tests/artifacts/p2-e01/chart-loading.png), a [chart error with the table open](../tests/artifacts/p2-e01/chart-error.png), and [empty activity lists](../tests/artifacts/p2-e01/empty.png). Task-only, time-only and dashboard-only permission cases were checked at both hashes, plus direct denial of restricted destinations. Neither entry mounted E01 when `dashboard.read` was absent. At 901px both dashboard shortcuts reached their permitted pages and browser Back returned to E01. Both standard entries have the same card content and chart values. No separate authorized account, screen reader or browser zoom session was exercised.
+
+## Isolation and baseline
+
+- The legacy dashboard and CSS remain in source. E01 never imports or mounts that component, its clock, data context hook, request search or tile selection. Across entry, focus refresh, disclosure, dismissal and reload the browser probe saw Auth/access calls only. It recorded no dashboard clock interval, JSON preview request, preference-key access or demo-session access. Closing and reopening details left the sample values and statuses identical.
+- The existing shell still initializes its `AppDataProvider` and loads its notification, task and time-management seed modules. F04 and F05 retain their existing behavior. This ambient initialization is outside E01 and remains as identified in P1. The dashboard uses only the Auth permission context. The screenshot notification badge belongs to the existing shell.
+- `pnpm build` passed with the existing mixed import warning for `staff.api.js`. Focused ESLint passed for the changed JavaScript. `pnpm test:rbac` passed all 62 tests. `pnpm test:rbac:browser` passed all 10 scenarios, and `pnpm test:identity:browser` passed HR, Admin, Employee and intercepted invitation cases. `pnpm exec node tests/demo-boundary.browser.mjs` and `pnpm exec node tests/demo-contracts.browser.mjs` passed.
+- `pnpm exec node tests/shell.browser.mjs` failed. The first run stopped at the drawer resize assertion at [line 92](../tests/shell.browser.mjs#L92). The rerun passed that assertion and reproduced the P1 timeout at [line 145](../tests/shell.browser.mjs#L145), where the test still expects `.nx-header__mode`. Later limited-account search, failed logout and notification recovery assertions were not reached. The shell source and tests were left intact.
+
+Application changes are limited to the two dashboard dispatches, new E01 components and CSS, three static domain modules, and root `lucide-react` with `1.94.0` locked. Tests, server, SQL and the existing shell stay preserved. [Shared completion checks](prompt/frontend-first-ui-completion-prompts.md#completion-checks).
