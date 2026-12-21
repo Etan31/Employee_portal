@@ -1,13 +1,13 @@
 import { Component, lazy, Suspense, useState } from 'react';
 import {
-  ArrowRight, CalendarDays, ChevronRight, CircleAlert, ClipboardList, Clock3, FileClock, Wallet, X,
+  CalendarDays, ChevronRight, CircleAlert, ClipboardList, Clock3, FileClock, Wallet, X,
 } from 'lucide-react';
 import { ROUTES } from '../../data/nav.js';
 import { sampleAttendanceCorrections, sampleAttendanceWeek } from '../../data/sampleAttendance.js';
 import { sampleLeaveBalance, sampleLeaveRequests } from '../../data/sampleLeave.js';
 import { sampleAssignedTasks } from '../../data/sampleTasks.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
-import { useModalDialog } from '../../hooks/useModalDialog.js';
+import { PreviewDialog, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { canAccess } from '../../utils/access.js';
 import './EmployeeDashboard.css';
 
@@ -16,17 +16,12 @@ const timeRoute = ROUTES.find(({ id }) => id === 'time-management');
 const taskRoute = ROUTES.find(({ id }) => id === 'task-box');
 const pendingRequests = [...sampleLeaveRequests, ...sampleAttendanceCorrections];
 
-function PanelHeading({ icon: Icon, title, id, route, linkLabel }) {
-  return <header className="edash-panel-heading">
-    <h2 id={id}><span className="edash-panel-icon"><Icon size={18} aria-hidden="true" /></span>{title}</h2>
-    {route && <a className="edash-link" href={route.route}>
-      {linkLabel}<ArrowRight size={15} aria-hidden="true" />
-    </a>}
-  </header>;
+function PanelHeading(props) {
+  return <SectionHeading {...props} className="edash-panel-heading" iconClassName="edash-panel-icon" linkClassName="edash-link" />;
 }
 
-function Status({ children, tone = 'neutral' }) {
-  return <span className={`edash-status edash-status--${tone}`}>{children}</span>;
+function Status(props) {
+  return <PreviewStatus {...props} className="edash-status" />;
 }
 
 class HoursPlotBoundary extends Component {
@@ -141,23 +136,19 @@ function ActivityPanel({ id, icon, title, route, linkLabel, rows, empty, onOpen 
 }
 
 function ActivityDetail({ item, onClose }) {
-  const ref = useModalDialog(true);
-  return <dialog ref={ref} className="edash-detail" aria-labelledby="edash-detail-title"
-    onCancel={event => { event.preventDefault(); onClose(); }}>
-    <header className="edash-detail-header">
+  return <PreviewDialog className="edash-detail" bodyClassName="edash-detail-body" onClose={onClose}
+    header={id => <header className="edash-detail-header">
       <div>
         <p className="edash-detail-id">{item.id} <span aria-hidden="true">·</span> Sample data</p>
-        <h2 id="edash-detail-title">{item.title}</h2>
+        <h2 id={id}>{item.title}</h2>
       </div>
       <button type="button" className="edash-detail-close" aria-label="Close details" onClick={onClose}>
         <X size={21} aria-hidden="true" />
       </button>
-    </header>
-    <div className="edash-detail-body">
+    </header>}>
       <Status tone={item.tone}>{item.status}</Status>
       <dl>{item.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    </div>
-  </dialog>;
+    </PreviewDialog>;
 }
 
 export default function EmployeeDashboard() {

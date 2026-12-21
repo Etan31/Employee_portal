@@ -1,5 +1,6 @@
 import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
+import { ChartFrame } from '../../components/PreviewUI.jsx';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
 
@@ -57,8 +58,8 @@ export default function EmployeeHoursChart({ days }) {
     ],
   };
 
-  return <div className="edash-plot">
+  return <ChartFrame className="edash-plot">
     <Bar data={data} options={options} role="img"
       aria-label="Daily recorded and scheduled hours. The View daily hours table lists each value." />
-  </div>;
+  </ChartFrame>;
 }
