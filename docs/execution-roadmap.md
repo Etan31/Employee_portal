@@ -2,7 +2,7 @@
 
 **Final direction · 21 December 2026 · P0 documentation only.** Both clarification rounds are complete. The owner reports F01–F03 implemented. Preserve those flows. P1–P12 are planned work. No application changes, package installation, deployment, cleanup or account changes belong to P0.
 
-[Sequence](#execution-order) · [Route and prompt index](#flow-inventory) · [Interaction rules](frontend-role-ui-spec.md#interaction-contract) · [Current behavior](ui-control-inventory.md) · [How to use a prompt](prompt/README.md)
+[Sequence](#execution-order) · [Copy-ready prompts](#copy-ready-prompts) · [Route and prompt index](#flow-inventory) · [Interaction rules](frontend-role-ui-spec.md#interaction-contract) · [Current behavior](ui-control-inventory.md) · [How to use a prompt](prompt/README.md)
 
 ## Scope
 
@@ -31,6 +31,246 @@ Work on one named card or shared task per session. The order determines dependen
 | P10 | Complete remaining secondary interfaces and visual states | Per-page state checklist reconciled, including dialogs, confirmations and short screens |
 | P11 | Audit responsiveness, accessibility and consistency across roles | Keyboard, touch, zoom, reduced motion and viewport findings resolved or listed |
 | P12 | Verify frontend coverage and reconcile documentation | Route, account, permission, network and storage evidence recorded with outstanding limitations |
+
+## Copy-ready prompts
+
+P1 and P2 have already been prompted, according to the project owner. Start with P3 after confirming the P2 reference has been reviewed. Use a **new session for each prompt**, in the order below. Each code block is one prompt. If a session reports blocking failures or unfinished work, resolve them before moving on. Record failures and unverified evidence as directed by the completion checks.
+
+These prompts refer Codex to the authoritative [shared instructions, cards and completion checks](prompt/frontend-first-ui-completion-prompts.md), so you do not need to paste those sections separately. P3 may also be split into independently requested groups if needed.
+
+### P3 — Shared components
+
+```text
+Work on P3: Extract shared components. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, P3 section, and Completion checks. Use the reviewed P2 reference. Report the results and stop before P4.
+```
+
+### P4 — Shared shell, search and notifications
+
+Use a new session for each of these three prompts.
+
+```text
+Work on P4: Restyle the shared shell only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, the P4 section, the F03 preservation check, and Completion checks. Report the results and stop before F04.
+```
+
+```text
+Work on P4, F04: Search pages and people only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, the P4 section, the F04 card, and Completion checks. Report the results and stop before F05.
+```
+
+```text
+Work on P4, F05: Notifications only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, the P4 section, the F05 card, and Completion checks. Report the results and stop before P5.
+```
+
+### P5 — Employee pages
+
+Use a new session for each prompt.
+
+```text
+Work on P5, E02: My profile only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E02 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E03: Employee directory only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E03 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E04: Organization only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E04 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E05: Attendance history only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E05 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E06: Attendance corrections only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E06 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E07: Leave balances and requests only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E07 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E08: Calendar only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E08 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E09: Task Box only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E09 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E10: Helpdesk only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E10 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E11: HR policies only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E11 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P5, E12: Settings only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, E12 card, and Completion checks. Report the results and stop after this card.
+```
+
+### P6 — Manager pages
+
+Use a new session for each prompt.
+
+```text
+Work on P6, M00: Manager dashboard only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, M00 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P6, M01: Team overview only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, M01 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P6, M02: Team calendar only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, M02 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P6, M03: Leave review only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, M03 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P6, M04: Attendance exceptions only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, M04 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P6, M05: Team tasks only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, M05 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P6, M06: Team reports only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, M06 card, and Completion checks. Report the results and stop after this card.
+```
+
+### P7 — HR Administrator pages
+
+Use a new session for each prompt.
+
+```text
+Work on P7, H00: HR dashboard only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H00 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H01: HR people directory only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H01 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H02: Employee Records only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H02 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H03: HR attendance only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H03 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H04: Employee lifecycle only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H04 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H05: Leave policies only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H05 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H06: Leave adjustments only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H06 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H07: Holiday calendar only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H07 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H08: Policies and acknowledgments only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H08 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H09: HR requests only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H09 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P7, H10: HR reports only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, H10 card, and Completion checks. Report the results and stop after this card.
+```
+
+### P8 — Support Agent pages
+
+Use a new session for each prompt.
+
+```text
+Work on P8, S00: Support dashboard only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, S00 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P8, S01: Queue inbox only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, S01 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P8, S02: Assigned tickets only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, S02 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P8, S03: SLAs and escalations only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, S03 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P8, S04: Knowledge base only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, S04 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P8, S05: Queue analytics only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, S05 card, and Completion checks. Report the results and stop after this card.
+```
+
+### P9 — System Administrator pages
+
+Use a new session for each prompt.
+
+```text
+Work on P9, A00: System Administrator dashboard only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A00 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A01: Invitations and accounts only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A01 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A02: Roles and permissions only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A02 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A03: Organization configuration only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A03 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A04: Feature flags only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A04 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A05: Integrations only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A05 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A06: Security audit only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A06 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A07: System health only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A07 card, and Completion checks. Report the results and stop after this card.
+```
+
+```text
+Work on P9, A08: Fallback leave review only. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, A08 card, and Completion checks. Report the results and stop after this card.
+```
+
+### P10–P12 — Completion and review
+
+Use a new session for each phase, in order.
+
+```text
+Work on P10: Complete secondary interfaces. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, P10 section, and Completion checks. Report the results and stop before P11.
+```
+
+```text
+Work on P11: Review responsiveness and accessibility. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, P11 section, and Completion checks. Report the results and stop before P12.
+```
+
+```text
+Work on P12: Reconcile coverage. Read docs/prompt/frontend-first-ui-completion-prompts.md and follow the Shared instructions, P12 section, and Completion checks. Produce the frontend review report and stop after P12.
+```
 
 ## Flow inventory
 
