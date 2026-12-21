@@ -6,10 +6,18 @@ import { WORKSPACES, ROUTES } from '../../data/nav.js';
 import { canAccess, permittedItems } from '../../utils/access.js';
 import { useAppData } from '../../hooks/appData.hooks.jsx';
 import { Icon } from '../../components/Icon/Icon.jsx';
+import { LayoutDashboard, ListChecks, UserRound, Clock3, UsersRound, CalendarDays, FileText, MessageSquare, Network, PanelLeftClose, PanelLeftOpen, X, Menu, ChevronDown } from 'lucide-react';
 import { DetailPanel } from '../../components/SharedUI.jsx';
 import { NexusLogo } from '../../components/NexusLogo/NexusLogo.jsx';
 import { logError } from '../../utils/logger.js';
 import './DashboardLayout.css';
+
+const NAV_ICONS = { 'layout-dashboard': LayoutDashboard, 'list-checks': ListChecks, user: UserRound, clock: Clock3, users: UsersRound, calendar: CalendarDays, 'file-text': FileText, 'message-square': MessageSquare, network: Network };
+const NAV_GROUPS = [
+  { label: 'Overview', ids: ['dashboard'] },
+  { label: 'My work', ids: ['task-box', 'time-management', 'calendar'] },
+  { label: 'People & resources', ids: ['profile', 'employees', 'org-view', 'hr-policies', 'helpdesk'] },
+];
 
 const NOTIFICATION_ICONS = { leave: 'calendar', task: 'list-checks', attendance: 'clock', recognition: 'award', system: 'bell' };
 const mobileSnapshot = () => window.matchMedia('(max-width: 900px)').matches;
@@ -186,24 +194,35 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const userInitials = profile?.first_name ? `${profile.first_name[0]}${profile.last_name?.[0] || ''}`.toUpperCase() : user?.email?.[0]?.toUpperCase() || '??';
   const displayName = profile?.first_name ? `${profile.first_name} ${profile.last_name || ''}`.trim() : user?.email?.split('@')[0] || 'User';
   const Sidebar = mobile ? 'dialog' : 'aside';
-  const navLink = item => <li key={item.id} className="nx-sidebar__list-item"><a href={item.route}
+  const navLink = item => {
+    const NavIcon = NAV_ICONS[item.icon] || LayoutDashboard;
+    return <li key={item.id} className="nx-sidebar__list-item"><a href={item.route}
     className={`nx-sidebar__item ${currentRoute?.id === item.id ? 'nx-sidebar__item--active' : ''}`}
     aria-current={currentRoute?.id === item.id ? 'page' : undefined} aria-label={!showLabels ? item.label : undefined}
     title={!showLabels ? item.label : undefined} onClick={event => { event.preventDefault(); navigateTo(item.route); }}>
-    <Icon name={item.icon} size={18} className="nx-sidebar__icon" />{showLabels && <span className="nx-sidebar__label">{item.label}</span>}
+    <NavIcon size={18} strokeWidth={1.8} aria-hidden="true" className="nx-sidebar__icon" />{showLabels && <span className="nx-sidebar__label">{item.label}</span>}
   </a></li>;
+  };
+  const navGroup = (label, items) => items.length > 0 && (showLabels
+    ? <details key={`${label}-${activeRoute}`} className="nx-sidebar__group" open>
+        <summary className={`nx-sidebar__group-heading ${items.some(item => item.id === currentRoute?.id) ? 'nx-sidebar__group-heading--active' : ''}`}>{label}<ChevronDown size={15} aria-hidden="true" /></summary>
+        <ul className="nx-sidebar__list">{items.map(navLink)}</ul>
+      </details>
+    : <ul key={label} className="nx-sidebar__list" aria-label={label}>{items.map(navLink)}</ul>);
 
   return <div className={`nx-layout ${expanded ? 'nx-layout--expanded' : 'nx-layout--collapsed'}`}>
     <a className="nx-skip-link" href="#nx-main-content" onClick={event => { event.preventDefault(); mainRef.current?.focus(); }}>Skip to main content</a>
     <Sidebar ref={sidebarRef} id="nx-sidebar" className="nx-sidebar" aria-label={mobile ? 'Navigation menu' : 'Application sidebar'} onCancel={mobile ? event => { event.preventDefault(); setDrawerOpen(false); } : undefined}>
       <header className="nx-sidebar__top">
         <button className="nx-sidebar__apps-btn" type="button" onClick={() => mobile ? navigateTo('#/dashboard') : setExpanded(value => !value)} aria-label={mobile ? 'Open dashboard' : expanded ? 'Collapse menu' : 'Expand menu'} aria-expanded={mobile ? undefined : expanded}>
-          <Icon name="apps" size={20} />{showLabels && <span className="nx-sidebar__apps-label">All Apps</span>}
+          {mobile ? <LayoutDashboard size={20} aria-hidden="true" /> : expanded ? <PanelLeftClose size={20} aria-hidden="true" /> : <PanelLeftOpen size={20} aria-hidden="true" />}{showLabels && <span className="nx-sidebar__apps-label">{mobile ? 'Dashboard' : 'Collapse sidebar'}</span>}
         </button>
-        {mobile && <button type="button" className="nx-sidebar__drawer-close" onClick={() => setDrawerOpen(false)} aria-label="Close menu"><Icon name="x" size={20} /></button>}
+        {mobile && <button type="button" className="nx-sidebar__drawer-close" onClick={() => setDrawerOpen(false)} aria-label="Close menu"><X size={20} aria-hidden="true" /></button>}
       </header>
-      <nav className="nx-sidebar__nav" aria-label="Primary navigation"><ul className="nx-sidebar__list">{sidebarItems.map(navLink)}</ul>
-        {workspaceItems.length > 0 && <><p className="nx-sidebar__section-label">{showLabels ? workspace?.label : 'Tools'}</p><ul className="nx-sidebar__list">{workspaceItems.map(navLink)}</ul></>}
+      <nav className="nx-sidebar__nav" aria-label="Primary navigation">
+        {NAV_GROUPS.map(group => navGroup(group.label, sidebarItems.filter(item => group.ids.includes(item.id))))}
+        {navGroup('More', sidebarItems.filter(item => !NAV_GROUPS.some(group => group.ids.includes(item.id))))}
+        {navGroup(workspace?.label || 'Workspace tools', workspaceItems)}
       </nav>
       {availableWorkspaces.length + Number(canViewEmployee) > 1 && <div className="nx-sidebar__section">
         {showLabels && <label htmlFor="nx-sidebar-workspace" className="nx-sidebar__section-label">Workspace</label>}
@@ -211,11 +230,11 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
           {availableWorkspaces.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}{canViewEmployee && <option value="employee">Employee dashboard</option>}
         </select>
       </div>}
-      <footer className="nx-sidebar__footer"><NexusLogo expanded={showLabels} /><span className="nx-sidebar__mode">Live mode</span></footer>
+      <footer className="nx-sidebar__footer"><NexusLogo expanded={showLabels} /></footer>
     </Sidebar>
     <div className="nx-main-area">
       <header className="nx-header">
-        {mobile && <button type="button" className="nx-header__menu-btn" onClick={() => { closePopovers(); setDrawerOpen(true); }} aria-label="Open menu" aria-controls="nx-sidebar" aria-expanded={mobileNavOpen}><Icon name="menu" size={22} /></button>}
+        {mobile && <button type="button" className="nx-header__menu-btn" onClick={() => { closePopovers(); setDrawerOpen(true); }} aria-label="Open menu" aria-controls="nx-sidebar" aria-expanded={mobileNavOpen}><Menu size={22} aria-hidden="true" /></button>}
         <div className="nx-header__search-container" ref={searchBoxRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }}>
           <Icon name="search" size={16} />
           <input ref={searchRef} className="nx-header__search" type="text" placeholder="Search pages and people" value={query}
@@ -274,3 +293,4 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
     </DetailPanel>
   </div>;
 }
+
