@@ -18,11 +18,7 @@ import "../../design-system/nexus-employee-portal/tokens.css";
 
 // Pages are lazy so each route ships as its own chunk. Login + ErrorPage stay
 // eager: auth/error paths must not depend on a chunk fetch succeeding.
-const Dashboard = lazy(() =>
-  import("./pages/Dashboard/Dashboard.jsx").then((m) => ({
-    default: m.Dashboard,
-  })),
-);
+const EmployeeDashboard = lazy(() => import("./pages/Dashboard/EmployeeDashboard.jsx"));
 const TaskBox = lazy(() =>
   import("./pages/TaskBox/TaskBox.jsx").then((m) => ({ default: m.TaskBox })),
 );
@@ -97,7 +93,7 @@ const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx")
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
 
 const PAGE_COMPONENTS = {
-  'my-dashboard': Dashboard,
+  'my-dashboard': EmployeeDashboard,
   "task-box": TaskBox,
   profile: Profile,
   "time-management": TimeManagement,
@@ -163,7 +159,7 @@ function ProtectedApplication({ active }) {
 
 function RouteContent({ item }) {
   let content;
-  if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<Dashboard />} />;
+  if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<EmployeeDashboard />} />;
   else if (item.id === 'admin/roles') content = <RoleAdministration />;
   else if (item.id === 'admin/accounts') content = <StaffAdministration accounts />;
   else if (item.id === 'admin/audit') content = <AccessAudit />;
