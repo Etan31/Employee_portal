@@ -179,3 +179,11 @@ routine change records; create separate reports only when explicitly requested.
 
 - Added upper-right icon controls for Compact and Comfortable row spacing, with Compact retaining the existing tight layout. Selection changes presentation only, stays in memory and uses labeled buttons with visible pressed states.
 - Reduced the controls to 28 px with 16 px icons and tighter grouping, overriding the shared minimum height so the header stays compact.
+
+## 2026-12-22 — Control inventory updates
+
+- Made the control inventory a historical reference and stopped routine updates, keeping change records in the activity log and reducing unnecessary file changes.
+
+## 2026-12-22 — Frontend scalability guidance
+
+- Added rules for separating state, menus, and API adapters, using permissions for visibility, and handling paged data and optional fields. Scoped styles and existing contracts make later integrations easier to add.

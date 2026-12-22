@@ -8,14 +8,21 @@
 
 Include these rules and the completion checks with every card.
 
-- Read [PRODUCT.md](../../PRODUCT.md), [DESIGN.md](../../DESIGN.md), the [interaction contract](../frontend-role-ui-spec.md#interaction-contract), [control evidence](../ui-control-inventory.md) and selected card. Inspect `client/src/App.jsx`, `client/src/data/nav.js`, `client/src/utils/access.js`, applicable CSS and the files named in the card. Card file paths start at `client/src/`.
+- Read [PRODUCT.md](../../PRODUCT.md), [DESIGN.md](../../DESIGN.md), the [interaction contract](../frontend-role-ui-spec.md#interaction-contract) and selected card. The [control inventory](../ui-control-inventory.md) is a historical reference and may be outdated. Inspect `client/src/App.jsx`, `client/src/data/nav.js`, `client/src/utils/access.js`, applicable CSS and the files named in the card. Card file paths start at `client/src/`.
 - F01–F03 are implemented preservation checks. Keep real sign-in, invitation acceptance, sign-out, session refresh, RBAC, return destinations, permission-filtered navigation and recovery. Never replace the current authorization boundary, weaken tests, change grants or use mock access.
 - For every redesigned business screen, preserve the old implementation in source and disconnect it from the rendered path, including mount effects, providers, focus and keyboard handlers. Use [static domain modules](../frontend-role-ui-spec.md#shared-fictional-content) and a subtle **Sample data** label. No JSON fetch, business reads, writes, storage, search, filtering, sorting, paging, validation, uploads, simulated outcomes or business logic.
 - Allow permitted routes and temporary visual state only. Open fixed dialogs, details, forms and confirmations. Disable final commands and block implicit submission. Use read-only fields, disabled choices and adjacent guidance. Keep actual permission checks even for preview buttons. Separate true role access from illustrative role labels.
 - Use Lucide icons and Chart.js through the existing React integration. Preserve the Nexus name, logo and primary colors. Build all applicable main, detail, form, confirmation, populated, empty, skeleton, error and unavailable variants. Access denial uses the existing guards. No new routes, artificial delays, persona controls or product switches for preview states.
 - Keep the requested unit isolated. Preserve unrelated edits, underlying code, SQL, server, test files and `docs/notes/`. Use pnpm at the root. Do not deploy, commit, clean up legacy code or start the next unit automatically.
 - Record significant changes only in [activity-log.md](../activity-log.md): a dated heading and 1–3 short bullets covering what changed, how it was fixed, and why it mattered. Keep material blockers; omit routine test reports, command lists, repeated details and filler. Skip no-change prompts. Put detailed evidence in the final response; create separate review, audit or completion Markdown files only when explicitly requested.
-- Treat [ui-control-inventory.md](../ui-control-inventory.md) as a planning reference. Update affected rows only when documented control behavior, permissions, data sources, routes or component paths change. Leave it unchanged for styling, spacing, copy, test evidence, progress reports and fixes that preserve documented behavior. Correct other reference documents only when the task makes their content inaccurate.
+- Treat [ui-control-inventory.md](../ui-control-inventory.md) as a historical planning reference. Do not update it unless the user explicitly requests it. Verify actual behavior and permissions in the current source. Correct other reference documents only when the task makes their content inaccurate.
+
+### Scalability & Future-Proofing
+
+- Keep page components focused on rendering. Put shared UI state in feature hooks, menu definitions in the navigation registry, and API calls and response mapping in adapters.
+- Use permission and capability maps with the existing `canAccess` helper to drive navigation and action visibility for Employee, Manager, HR Administrator, Support Agent, and System Admin. Keep role labels for display.
+- Design tables, drawers, and forms for paged data and explicit empty, loading, and error states. Use safe fallbacks for null or missing optional fields and tolerate new fields. Use static fixtures and inactive pagination controls during the visual phase.
+- Scope styles with explicit page or component class names and CSS variables. Follow existing folder and file naming conventions and preserve authentication, RLS, and API contracts.
 
 ## Phase prompts
 
@@ -56,7 +63,7 @@ Inspect all roles at representative desktop, tablet and mobile widths, between b
 
 ### P12 Reconcile coverage
 
-Compare the final route registry with the [index](../execution-roadmap.md#flow-inventory). Record 40 entries, the two special screens, five home compositions, F04/F05, all 50 cards and the shared checks. Recheck business service isolation after login, focus, route changes and logout. Verify separate-account coverage and the test baseline. Correct factual discrepancies in the roadmap, control inventory and design guidance; leave accurate entries unchanged. List every failure, missing account or unverified path in the final response. Append only a concise significant-change entry to the activity log and stop; do not create a review report file.
+Compare the final route registry with the [index](../execution-roadmap.md#flow-inventory). Record 40 entries, the two special screens, five home compositions, F04/F05, all 50 cards and the shared checks. Recheck business service isolation after login, focus, route changes and logout. Verify separate-account coverage and the test baseline. Correct factual discrepancies in the roadmap and design guidance; leave the control inventory unchanged unless explicitly requested. List every failure, missing account or unverified path in the final response. Append only a concise significant-change entry to the activity log and stop; do not create a review report file.
 
 ## Completion checks
 
