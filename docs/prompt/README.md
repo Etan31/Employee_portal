@@ -14,7 +14,9 @@
 
 ## Change records
 
-Use [activity-log.md](../activity-log.md) as the only routine change record. Append a dated heading and 1–3 short bullets explaining what changed, how it was fixed, and why it matters. Include verification or blockers only when material. Skip prompts that produce no significant change. Avoid filler, repeated summaries and standalone review, audit or completion Markdown files unless the user explicitly requests one.
+Use [activity-log.md](../activity-log.md) as the only routine change record. Append a dated heading and 1–3 short bullets explaining what changed, how it was fixed, and why it mattered. Keep material blockers; omit routine test reports, command lists, repeated details and filler. Skip prompts that produce no significant change. Create standalone review, audit or completion Markdown files only when explicitly requested.
+
+The [control inventory](../ui-control-inventory.md) is a planning reference. Update affected rows only when documented control behavior, permissions, data sources, routes or component paths change. Leave it unchanged for styling, spacing, copy, test evidence, progress reports and fixes that preserve the documented behavior. Keep change history in the activity log.
 
 ## Reading the cards
 
