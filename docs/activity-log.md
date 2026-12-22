@@ -337,3 +337,15 @@ ode tests/rbac.browser.mjs passes (admin/hr/manager/support/employee, returnTo, 
 ## 2026-12-21 — Concise activity logging
 
 - Consolidated three standalone review reports into this log and updated reusable prompts to record significant changes here only. Short entries cover the change, fix and impact, keeping routine reports out of the changes list.
+
+## 2026-12-22 — P5 E02 My profile
+
+- Separated real account context from a labeled fictional work profile, HR guidance, contact details and a read-only edit dialog. Preserved the original profile and CSS in disconnected legacy files; the new view uses shared people facts and preview primitives without staff lookup, uploads, writes or business storage.
+- Build, lint, 62 RBAC tests, RBAC/identity browser and demo-boundary passed. Intercepted employee, profile-only, denied and revoked-grant checks covered responsive layouts, keyboard/focus, emulated touch, CSS zoom, reduced motion, exceptional states and isolation; dialog centering and field alignment were corrected.
+- Retained conflicts: profile browser fails at its legacy live-title locator; shell browser expects F04's removed combobox. Identity's first navigation timed out before a passing rerun. Real accounts, native zoom, physical touch and screen-reader speech remain unverified; the app-level provider still serves unmigrated pages. Stopped after E02.
+
+## 2026-12-22 — E02 profile tabs
+
+- Organized My Profile into Work & personal, Emergency contacts and Documents tabs beneath the account and sample profile summary. Added fictional personal details, two emergency contacts and five document records with fixed detail previews; editing, saving, uploads and downloads remain inactive.
+- Added arrow/Home/End navigation, roving focus and sticky tabs. Responsive checks caught and corrected cramped count badges at 320 px. Intercepted desktop/tablet/phone, short-window, CSS zoom, touch, exceptional-state, dialog-focus and grant checks found no business traffic or storage access.
+- Build, lint, 62 RBAC tests and RBAC/identity browser suites passed. Retained profile and shell suites still fail on their legacy title locator and removed search combobox; no tests changed. Real-account, native zoom, physical-device and screen-reader speech evidence remains unavailable.
