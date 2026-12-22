@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Building2, ChevronRight, ContactRound, Copy, Search, UsersRound } from 'lucide-react';
+import { Building2, ChevronRight, ContactRound, Copy, List, MessageSquare, Rows3, Search, UsersRound } from 'lucide-react';
 import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewForm, PreviewOptions } from '../../components/PreviewUI.jsx';
 import { sampleDirectory, samplePeople } from '../../data/samplePeople.js';
 import './Employees.css';
@@ -16,6 +16,14 @@ function WorkEmail({ person }) {
   </span>;
 }
 
+function SlackUsername({ person }) {
+  return <button type="button" className="edir-slack" aria-label={`Copy Slack username for ${person.name} (preview)`} title="Copy Slack username (preview)">
+    <MessageSquare size={14} aria-hidden="true" />
+    <span>{person.slackUsername}</span>
+    <Copy size={13} aria-hidden="true" />
+  </button>;
+}
+
 function EmployeeContactDialog({ person, onClose }) {
   return <PreviewDialog title={person.name} onClose={onClose} className="nx-preview-dialog edir-dialog">
     <p className="edir-sample">Sample data</p>
@@ -28,10 +36,11 @@ function EmployeeContactDialog({ person, onClose }) {
       <LabeledRows rows={[
         ['Department', person.department], ['Team', person.team],
         ['Reporting manager', person.managerName ?? 'Manager not assigned'],
-        ['Work email', <WorkEmail person={person} />], ['Work location', person.location],
+        ['Work email', <WorkEmail person={person} />], ['Slack username', <SlackUsername person={person} />],
+        ['Work location', person.location],
       ]} />
     </section>
-    <p className="edir-guidance">Fictional work contact. Email actions are unavailable in this preview.</p>
+    <p className="edir-guidance">Fictional work contact. Email and Slack actions are unavailable in this preview.</p>
     <button type="button" className="edir-button edir-dialog-done" onClick={onClose}>Close contact</button>
   </PreviewDialog>;
 }
@@ -55,6 +64,7 @@ function DirectoryFeedback({ state }) {
 // The route supplies the real directory.read gate before this static view mounts.
 export function EmployeesPreview({ state = 'populated' }) {
   const [selectedPerson, setSelectedPerson] = useState(null);
+  const [density, setDensity] = useState('compact');
   const guidanceId = useId();
 
   return <div className="edir-page">
@@ -63,10 +73,16 @@ export function EmployeesPreview({ state = 'populated' }) {
       <p>Get to know the people and teams you work with.</p>
     </header>
 
-    <section className="edir-directory" aria-labelledby="edir-roster-heading">
+    <section className="edir-directory" data-density={density} aria-labelledby="edir-roster-heading">
       <header className="edir-roster-heading">
         <div><h2 id="edir-roster-heading"><UsersRound size={19} aria-hidden="true" />Work directory</h2><p>{state === 'populated' ? sampleDirectory.summary : 'Fictional work contacts'}</p></div>
-        <span className="edir-sample">Sample data</span>
+        <div className="edir-roster-tools">
+          <span className="edir-sample">Sample data</span>
+          {state === 'populated' && <div className="edir-density" role="group" aria-label="Directory row spacing">
+            <button type="button" aria-label="Compact rows" title="Compact rows" aria-pressed={density === 'compact'} onClick={() => setDensity('compact')}><List size={16} aria-hidden="true" /></button>
+            <button type="button" aria-label="Comfortable rows" title="Comfortable rows" aria-pressed={density === 'comfortable'} onClick={() => setDensity('comfortable')}><Rows3 size={16} aria-hidden="true" /></button>
+          </div>}
+        </div>
       </header>
 
       <div className="edir-toolbar">
@@ -80,11 +96,15 @@ export function EmployeesPreview({ state = 'populated' }) {
       </div>
 
       {state !== 'populated' ? <DirectoryFeedback state={state} /> : <>
-        <div className="edir-column-headings" aria-hidden="true"><span>Employee</span><span>Department</span><span>Work email</span><span>Details</span></div>
+        <div className="edir-column-headings" aria-hidden="true"><span>Employee</span><span>Department</span><span>Work email &amp; Slack</span><span>Details</span></div>
         <ul className="edir-roster" aria-label="Sample work contacts">{samplePeople.map(person => <li key={person.id} className="edir-row">
           <div className="edir-person"><span className="edir-avatar" aria-hidden="true">{person.initials}</span><div><h3>{person.name}</h3><p className="edir-secondary">{person.title}</p></div></div>
           <p className="edir-department"><Building2 size={15} aria-hidden="true" /><span><span className="edir-mobile-label">Department</span>{person.department}</span></p>
-          <p className="edir-email"><span className="edir-mobile-label">Work email</span><WorkEmail person={person} /></p>
+          <div className="edir-email">
+            <span className="edir-mobile-label">Work email &amp; Slack</span>
+            <div><WorkEmail person={person} /></div>
+            <SlackUsername person={person} />
+          </div>
           <button type="button" className="edir-button" aria-label={`View work details for ${person.name}`} aria-haspopup="dialog" onClick={() => setSelectedPerson(person)}>
             <ContactRound size={16} aria-hidden="true" /><span>View contact</span><ChevronRight size={14} aria-hidden="true" />
           </button>
