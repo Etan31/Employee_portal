@@ -148,13 +148,15 @@ function ProtectedApplication({ active }) {
     if (requestedItem && isPermitted) sessionStorage.setItem(LAST_ROUTE_KEY, active);
   }, [active, requestedItem, isPermitted]);
 
-  return <AppDataProvider key={user.id}>
-    <DashboardLayout activeRoute={active} navItems={permittedNav}>
-      {requestedItem ? <ProtectedRoute route={requestedItem}>
-        <RouteContent item={requestedItem} />
-      </ProtectedRoute> : <NotFound />}
-    </DashboardLayout>
-  </AppDataProvider>;
+  const content = requestedItem ? <ProtectedRoute route={requestedItem}>
+    <RouteContent item={requestedItem} />
+  </ProtectedRoute> : <NotFound />;
+
+  // E03 uses static work contacts and must not initialize legacy business data.
+  // Unconverted routes retain their existing provider and behavior.
+  return <DashboardLayout activeRoute={active} navItems={permittedNav}>
+    {active === 'employees' ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
+  </DashboardLayout>;
 }
 
 function RouteContent({ item }) {
