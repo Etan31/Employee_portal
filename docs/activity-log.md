@@ -169,3 +169,13 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-22 — Activity log cleanup and inventory rules
 
 - Shortened historical entries to changes, fixes and impact. Restricted inventory updates to changed control contracts, reducing repeated details and unnecessary documentation edits.
+
+## 2026-12-22 — E03 work email and Slack
+
+- Grouped work emails with fictional Slack usernames in the existing contact column and added matching Slack details to contact dialogs. Slack chips expose a labeled copy preview without clipboard or messaging behavior; retained the visible View contact action for clarity.
+- Tightened the email-to-Slack stack by removing its grid gap and excess email-button height on desktop, keeping touch targets intact.
+
+## 2026-12-22 — E03 directory row spacing
+
+- Added upper-right icon controls for Compact and Comfortable row spacing, with Compact retaining the existing tight layout. Selection changes presentation only, stays in memory and uses labeled buttons with visible pressed states.
+- Reduced the controls to 28 px with 16 px icons and tighter grouping, overriding the shared minimum height so the header stays compact.
