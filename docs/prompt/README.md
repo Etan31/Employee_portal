@@ -5,16 +5,18 @@
 ## Choose the work
 
 1. Use the [phase sequence](../execution-roadmap.md#execution-order). Select the requested [shared task](frontend-first-ui-completion-prompts.md#phase-prompts) or [page card](../execution-roadmap.md#flow-inventory).
-2. Read the [current control inventory](../ui-control-inventory.md), [interaction contract](../frontend-role-ui-spec.md#interaction-contract), [product priorities](../../PRODUCT.md) and [design brief](../../DESIGN.md). Verify current code before editing. The historical activity log and previous P1 baseline predate the redesign.
+2. Read the [interaction contract](../frontend-role-ui-spec.md#interaction-contract), [product priorities](../../PRODUCT.md) and [design brief](../../DESIGN.md). The [control inventory](../ui-control-inventory.md) is a historical reference and may be outdated. Verify current code before editing.
 3. Include the [shared instructions](frontend-first-ui-completion-prompts.md#shared-instructions) and [completion checks](frontend-first-ui-completion-prompts.md#completion-checks) with the selected prompt. Work on one unit per session. Report observed results and stop.
 
 ## Reusable request
 
-> Work on **[phase or card ID]** only. Follow the current roadmap, shared instructions, matching control inventory, applicable interaction rules and completion checks. Preserve F01–F03, existing guards and underlying business code. Use static fictional domain content for redesigned business views. Report changed files, visual and permission evidence, network and storage observations, and failing or unavailable checks in the final response. Append significant changes only to `docs/activity-log.md`, then stop. Do not create separate report files.
+> Work on **[phase or card ID]** only. Follow the current roadmap, shared instructions, applicable interaction rules and completion checks. Preserve F01–F03, existing guards and underlying business code. Use static fictional domain content for redesigned business views. Report changed files, visual and permission evidence, network and storage observations, and failing or unavailable checks in the final response. Append significant changes only to `docs/activity-log.md`, then stop. Do not create separate report files or update the control inventory unless explicitly requested.
 
 ## Change records
 
-Use [activity-log.md](../activity-log.md) as the only routine change record. Append a dated heading and 1–3 short bullets explaining what changed, how it was fixed, and why it matters. Include verification or blockers only when material. Skip prompts that produce no significant change. Avoid filler, repeated summaries and standalone review, audit or completion Markdown files unless the user explicitly requests one.
+Use [activity-log.md](../activity-log.md) as the only routine change record. Append a dated heading and 1–3 short bullets explaining what changed, how it was fixed, and why it mattered. Keep material blockers; omit routine test reports, command lists, repeated details and filler. Skip prompts that produce no significant change. Create standalone review, audit or completion Markdown files only when explicitly requested.
+
+The [control inventory](../ui-control-inventory.md) is a historical planning reference, not an application dependency. Do not update it unless the user explicitly requests it. Check the current source for actual behavior and permissions, and record significant changes in the activity log.
 
 ## Reading the cards
 
