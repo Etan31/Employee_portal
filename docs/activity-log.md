@@ -187,3 +187,8 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-22 — Frontend scalability guidance
 
 - Added rules for separating state, menus, and API adapters, using permissions for visibility, and handling paged data and optional fields. Scoped styles and existing contracts make later integrations easier to add.
+
+## 2026-12-26 — P5 E04 Organization
+
+- Added a fictional reporting chart and indented list using shared directory examples, with an explicit unassigned manager and work details gated by `directory.read`.
+- Disconnected the legacy directory-backed chart and provider from the Organization route so preview interactions use only local display state.
