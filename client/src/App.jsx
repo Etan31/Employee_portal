@@ -31,7 +31,7 @@ const TimeManagement = lazy(() =>
   })),
 );
 const Organization = lazy(
-  () => import("./pages/Organization/Organization.jsx"),
+  () => import("./pages/Organization/OrganizationPreview.jsx"),
 );
 const Calendar = lazy(() =>
   import("./pages/Calendar/Calendar.jsx").then((m) => ({
@@ -152,10 +152,11 @@ function ProtectedApplication({ active }) {
     <RouteContent item={requestedItem} />
   </ProtectedRoute> : <NotFound />;
 
-  // E03 uses static work contacts and must not initialize legacy business data.
+  // E03 and E04 use static work contacts and reporting lines.
   // Unconverted routes retain their existing provider and behavior.
+  const usesStaticPeople = active === 'employees' || active === 'org-view';
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
-    {active === 'employees' ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
+    {usesStaticPeople ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
   </DashboardLayout>;
 }
 
