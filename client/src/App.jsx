@@ -35,11 +35,7 @@ const Employees = lazy(() =>
 );
 const HRPolicies = lazy(() => import("./pages/HRPolicies/HRPoliciesPreview.jsx"));
 const Helpdesk = lazy(() => import("./pages/Helpdesk/HelpdeskPreview.jsx"));
-const Settings = lazy(() =>
-  import("./pages/Settings/Settings.jsx").then((m) => ({
-    default: m.Settings,
-  })),
-);
+const Settings = lazy(() => import("./pages/Settings/SettingsPreview.jsx"));
 const PageStub = lazy(() =>
   import("./pages/PageStub/PageStub.jsx").then((m) => ({
     default: m.PageStub,
@@ -135,7 +131,7 @@ function ProtectedApplication({ active }) {
   </ProtectedRoute> : <NotFound />;
 
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies'].includes(active);
+  const usesStaticPreview = ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
     {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
   </DashboardLayout>;

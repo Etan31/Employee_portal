@@ -264,3 +264,17 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-27 — E11 Category dropdown
 
 - Anchored the category choices beneath their trigger so opening them keeps the policy list in place. Added keyboard and outside dismissal while keeping the choices read-only.
+
+## 2026-12-27 — P5 E12 Settings
+
+- Added sample notification preferences, delivery channels and date and time formats with a fixed example. Kept switches, choices and Save disabled.
+- Routed Settings through the existing permission guard without mounting the legacy page or business data provider, so preview interactions leave browser preferences untouched.
+- Real-account verification remains open because Computer Use could not inspect the existing Nexus browser session.
+
+## 2026-12-27 — E12 format dropdowns
+
+- Anchored the date format, time format and time zone lists beneath their triggers so opening them keeps the Settings card and example display in place.
+
+## 2026-12-27 — E12 channel tooltips
+
+- Moved the four delivery channel descriptions and examples from the Channels tab to tooltips on the notification matrix headers and removed the tab.
