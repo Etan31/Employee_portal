@@ -25,11 +25,7 @@ const TaskBox = lazy(() =>
 const Profile = lazy(() =>
   import("./pages/Profile/Profile.jsx").then((m) => ({ default: m.Profile })),
 );
-const TimeManagement = lazy(() =>
-  import("./pages/TimeManagement/TimeManagement.jsx").then((m) => ({
-    default: m.TimeManagement,
-  })),
-);
+const Attendance = lazy(() => import("./pages/TimeManagement/AttendancePreview.jsx"));
 const Organization = lazy(
   () => import("./pages/Organization/OrganizationPreview.jsx"),
 );
@@ -96,7 +92,7 @@ const PAGE_COMPONENTS = {
   'my-dashboard': EmployeeDashboard,
   "task-box": TaskBox,
   profile: Profile,
-  "time-management": TimeManagement,
+  "time-management": Attendance,
   "org-view": Organization,
   calendar: Calendar,
   employees: Employees,
@@ -152,11 +148,10 @@ function ProtectedApplication({ active }) {
     <RouteContent item={requestedItem} />
   </ProtectedRoute> : <NotFound />;
 
-  // E03 and E04 use static work contacts and reporting lines.
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPeople = active === 'employees' || active === 'org-view';
+  const usesStaticPreview = ['employees', 'org-view', 'time-management'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
-    {usesStaticPeople ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
+    {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
   </DashboardLayout>;
 }
 
