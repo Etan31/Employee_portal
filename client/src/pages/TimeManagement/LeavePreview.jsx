@@ -4,9 +4,10 @@ import {
   LabeledRows, MetricRow, PreviewAction, PreviewDialog, PreviewFeedback,
   PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { sampleDecemberHolidays } from '../../data/sampleHolidays.js';
+import { sampleDecemberHolidays, sampleLongWeekends } from '../../data/sampleHolidays.js';
 import {
-  sampleLeaveBalance, sampleLeaveCancellationReason, sampleLeaveForm, sampleLeaveHistory, sampleLeaveRequests,
+  sampleLeaveBalance, sampleLeaveCancellationReason, sampleLeaveForm, sampleLeaveHistory,
+  sampleLeaveHourOptions, sampleLeaveRequests, sampleLeaveTypeOptions,
 } from '../../data/sampleLeave.js';
 import TimeManagementTabs from './TimeManagementTabs.jsx';
 import './LeavePreview.css';
@@ -89,16 +90,38 @@ function LeaveRequests({ empty, onOpen, onNew }) {
 function LeaveHolidays() {
   const heading = useId();
 
-  return <section className="attendance-preview-panel leave-preview-holidays" aria-labelledby={heading}>
+  return <section className="attendance-preview-panel" aria-labelledby={heading}>
     <SectionHeading icon={CalendarDays} title="Upcoming holidays" id={heading} />
     <p className="attendance-preview-meta">December 2026 · Philippines</p>
-    <ul role="list">
+    <ul className="leave-preview-date-list" role="list">
       {sampleDecemberHolidays.map(holiday => <li key={holiday.id}>
         <div>
           <strong>{holiday.title}</strong>
           <time dateTime={holiday.date}>{holiday.dateLabel}</time>
         </div>
         <PreviewStatus>{holiday.paid ? 'Paid holiday' : 'Unpaid holiday'}</PreviewStatus>
+      </li>)}
+    </ul>
+  </section>;
+}
+
+function LongWeekends() {
+  const heading = useId();
+
+  return <section className="attendance-preview-panel" aria-labelledby={heading}>
+    <SectionHeading icon={CalendarDays} title="Long weekends" id={heading} />
+    <p className="attendance-preview-meta">Philippines · Saturday–Sunday schedule</p>
+    <ul className="leave-preview-date-list" role="list">
+      {sampleLongWeekends.map(weekend => <li key={weekend.startDate}>
+        <div>
+          <strong>{weekend.title}</strong>
+          <p className="leave-preview-date-range">
+            <time dateTime={weekend.startDate}>{weekend.startLabel}</time>
+            {' – '}
+            <time dateTime={weekend.endDate}>{weekend.endLabel}</time>
+          </p>
+        </div>
+        <PreviewStatus>{weekend.days} days</PreviewStatus>
       </li>)}
     </ul>
   </section>;
@@ -141,19 +164,45 @@ function LeaveDetail({ record, canPreviewCancellation, onClose }) {
 
 function LeaveRequestForm({ onClose }) {
   const attachmentsHint = useId();
-  const { type, startDate, endDate, hours, reason, reviewPath } = sampleLeaveForm;
+  const reasonId = useId();
+  const { startDate, endDate, hours, reviewPath } = sampleLeaveForm;
+  const [type, setType] = useState(sampleLeaveForm.type);
+  const reasonRequired = sampleLeaveTypeOptions.some(option => option.id === type && option.requiresReason);
 
   return <PreviewDialog title="New leave request" onClose={onClose}
     className="nx-preview-dialog attendance-preview-dialog leave-preview-dialog">
     <span className="attendance-preview-sample">Sample data</span>
     <PreviewForm>
-      <PreviewField label="Leave type" value={type} />
-      <div className="leave-preview-date-fields">
-        <PreviewField label="Start date" value={startDate} />
-        <PreviewField label="End date" value={endDate} />
+      <label className="nx-preview-field leave-preview-form-field">
+        <span>Leave type</span>
+        <select value={type} onChange={event => setType(event.target.value)}>
+          {sampleLeaveTypeOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+        </select>
+      </label>
+      <div className="leave-preview-form-grid">
+        <label className="nx-preview-field leave-preview-form-field">
+          <span>Start date</span>
+          <input type="date" defaultValue={startDate} />
+        </label>
+        <label className="nx-preview-field leave-preview-form-field">
+          <span>End date</span>
+          <input type="date" defaultValue={endDate} />
+        </label>
+        <label className="nx-preview-field leave-preview-form-field">
+          <span>Requested hours</span>
+          <select defaultValue={hours}>
+            {sampleLeaveHourOptions.map(option => <option key={option} value={option}>{option} {option === 1 ? 'hour' : 'hours'}</option>)}
+          </select>
+        </label>
+        <PreviewField label="Review path" value={reviewPath} />
       </div>
-      <LabeledRows rows={[[ 'Requested hours', hours], ['Review path', reviewPath]]} />
-      <PreviewField label="Reason" value={reason} />
+      <div className="nx-preview-field leave-preview-form-field">
+        <div className="leave-preview-reason-label">
+          <label htmlFor={reasonId}>Reason</label>
+          <small aria-hidden="true">{reasonRequired ? 'Required' : 'Optional'}</small>
+        </div>
+        <textarea id={reasonId} rows={3} required={reasonRequired} />
+      </div>
       <fieldset className="leave-preview-attachments" aria-describedby={attachmentsHint}>
         <legend>Attachments</legend>
         <button type="button" className="leave-preview-secondary" aria-describedby={attachmentsHint} disabled>
@@ -189,7 +238,10 @@ export default function LeavePreview({ state = 'populated' }) {
       <LeaveRequests empty={state === 'empty'}
         onOpen={(record, canPreviewCancellation) => setDialog({ record, canPreviewCancellation })}
         onNew={() => setDialog({ newRequest: true })} />
-      <LeaveHolidays />
+      <div className="leave-preview-calendar">
+        <LeaveHolidays />
+        <LongWeekends />
+      </div>
     </div>
     {state === 'populated' && dialog?.record && <LeaveDetail record={dialog.record}
       canPreviewCancellation={dialog.canPreviewCancellation} onClose={onClose} />}

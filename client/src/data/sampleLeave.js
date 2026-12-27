@@ -1,3 +1,5 @@
+import { sampleMyProfile } from './samplePeople.js';
+
 export const sampleLeaveBalance = {
   date: '2026-12-18',
   dateLabel: '18 Dec 2026',
@@ -66,12 +68,24 @@ export const sampleLeaveHistory = [
 ];
 
 export const sampleLeaveForm = {
-  type: 'Personal leave',
-  startDate: '28 Dec 2026',
-  endDate: '28 Dec 2026',
-  hours: '4 hours',
-  reason: 'Personal appointment',
-  reviewPath: 'Reporting manager',
+  type: 'personal-appointment',
+  startDate: '2026-12-28',
+  endDate: '2026-12-28',
+  hours: 4,
+  reviewPath: sampleMyProfile.managerName,
 };
+
+export const sampleLeaveTypeOptions = [
+  { id: 'personal-appointment', label: 'Personal appointment' },
+  { id: 'family-emergency', label: 'Family emergency', requiresReason: true },
+  { id: 'medical-recovery', label: 'Illness / Medical recovery' },
+  { id: 'vacation', label: 'Rest / Vacation' },
+  { id: 'travel', label: 'Travel / Relocation' },
+  { id: 'official-business', label: 'Official business / Errand' },
+  { id: 'other', label: 'Other', requiresReason: true },
+  { id: 'unpaid-leave', label: 'Unpaid Leave', requiresReason: true },
+];
+
+export const sampleLeaveHourOptions = [1, 2, 3, 4, 5, 6, 7, 8];
 
 export const sampleLeaveCancellationReason = 'Plans changed.';
