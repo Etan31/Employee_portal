@@ -1,5 +1,67 @@
 // HR policy library seed data, shaped like the future Supabase "policies" table.
 
+// Published examples for the employee library and HR version list.
+export const POLICY_PREVIEW_CATEGORIES = ["All categories", "Code of Conduct", "Remote Work"];
+
+export const PUBLISHED_POLICY_EXAMPLES = [
+  {
+    id: "p1",
+    title: "Code of Conduct",
+    category: "Code of Conduct",
+    owner: "HR Operations",
+    version: "v3",
+    effective: "2026-01-01",
+    effectiveLabel: "Jan 1, 2026",
+    audience: "All staff",
+    acknowledged: 42,
+    total: 50,
+    acknowledgment: "Pending",
+    summary: "Professional conduct, responsible decisions, and raising workplace concerns.",
+    sections: [
+      {
+        heading: "Respect at work",
+        text: "Treat colleagues, customers, and visitors with courtesy. Give feedback about the work, respect different perspectives, and make space for others to take part in discussions. These expectations apply in person and in work channels.",
+      },
+      {
+        heading: "Conflicts of interest",
+        text: "Tell your manager when a personal relationship or outside commitment may affect a work decision. Step back from the decision while HR Operations reviews the situation and agrees on who should handle it.",
+      },
+      {
+        heading: "Raising a concern",
+        text: "Talk to your manager or HR Operations if you see conduct that concerns you. Share what happened and when, and keep sensitive details within the appropriate reporting channel.",
+      },
+    ],
+  },
+  {
+    id: "p2",
+    title: "Remote Work Policy",
+    category: "Remote Work",
+    owner: "HR Operations",
+    version: "v2",
+    effective: "2026-03-15",
+    effectiveLabel: "Mar 15, 2026",
+    audience: "Engineering",
+    acknowledged: 18,
+    total: 20,
+    acknowledgment: "Acknowledged",
+    summary: "Remote schedules, team availability, and handling work information away from the office.",
+    sections: [
+      {
+        heading: "Agreeing on a schedule",
+        text: "Confirm regular remote days and shared collaboration hours with your manager. Let the team know about a schedule change early so it can plan handoffs and meeting coverage.",
+      },
+      {
+        heading: "Staying available",
+        text: "Keep your calendar and work status up to date during agreed hours. Leave clear notes for work that crosses shifts or time zones, including who will pick up the next step.",
+      },
+      {
+        heading: "Working with company information",
+        text: "Use approved devices and work accounts, lock your screen when stepping away, and store work documents in approved locations. Report a lost device or an unexpected sign-in prompt to IT Support.",
+      },
+    ],
+  },
+];
+
 export const POLICY_CATEGORIES = [
   { id: "conduct", label: "Code of Conduct" },
   { id: "leave", label: "Leave & Attendance" },

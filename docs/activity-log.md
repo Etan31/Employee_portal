@@ -254,3 +254,13 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-27 — E10 New ticket dropdowns
 
 - Enabled Category and Priority in the New ticket preview. Selections reset when the modal closes, and submission stays disabled.
+
+## 2026-12-27 — P5 E11 HR policies
+
+- Added a read-only published policy library, article drawer and acknowledgment confirmation behind the existing `policy.read` guard. The route bypasses the legacy policies screen and business data provider.
+- Shared the published versions, effective dates and example acknowledgment totals with the HR administration list. Final acknowledgment stays disabled and the sample status remains fixed.
+- Real-account verification remains open because Computer Use could not inspect the Firefox Nexus session.
+
+## 2026-12-27 — E11 Category dropdown
+
+- Anchored the category choices beneath their trigger so opening them keeps the policy list in place. Added keyboard and outside dismissal while keeping the choices read-only.
