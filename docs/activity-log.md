@@ -228,3 +228,29 @@ routine change records; create separate reports only when explicitly requested.
 - Added December and January sample months with equal-sized date cells, title tooltips, centered event details and a read-only agenda. The aside shares long weekend examples with Leave.
 - Reused the shared holidays and pending leave example, with `time.self` required for leave details. The Calendar route now opens the preview without initializing the legacy calendar or business data provider.
 - Kept the Calendar heading visible while the month title, selector, grid, agenda and long weekends scroll within the Calendar content area.
+
+## 2026-12-27 — P5 E09 Task Box
+
+- Added Assigned and Raised sample lists, task details and a read-only creation preview. The existing `task.self` guard protects the route, which now bypasses the legacy Task Box and data provider.
+- Shared the Employee Dashboard’s assigned tasks and added dated priority and status examples. Manager Team Tasks still uses a separate legacy fixture, so the M05 comparison remains open.
+- Centered the Create task dialog at every viewport width and kept its header reachable while the form scrolls.
+
+## 2026-12-27 — E09 Task Box workflow preview
+
+- Added preview controls for status, requests, search and filters, plus conditional blocker and handover notes and a dated activity timeline.
+- The read-only Raised by field now uses the signed-in account, keeping the creator visible alongside the sample task fields.
+
+## 2026-12-27 — P5 E10 Helpdesk
+
+- Replaced the rendered Helpdesk with a permission-gated preview for sample tickets, public conversations and FAQs. The route bypasses the legacy Helpdesk and business data provider.
+- Added read-only new-ticket and reply forms with disabled final actions. Helpdesk and the Support lists share the TKT-2002 fixture.
+- Live account verification remains open because an authorized Nexus session was unavailable.
+
+## 2026-12-27 — E09 Past ticket references
+
+- Added keyword, assignee, ID and status search across shared sample summaries for resolved and archived Task Box tickets.
+- Added temporary links for an existing task or a creation draft so employees can revisit similar outcomes during the preview.
+
+## 2026-12-27 — E10 New ticket dropdowns
+
+- Enabled Category and Priority in the New ticket preview. Selections reset when the modal closes, and submission stays disabled.
