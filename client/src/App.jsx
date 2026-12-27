@@ -29,11 +29,7 @@ const Attendance = lazy(() => import("./pages/TimeManagement/AttendancePreview.j
 const Organization = lazy(
   () => import("./pages/Organization/OrganizationPreview.jsx"),
 );
-const Calendar = lazy(() =>
-  import("./pages/Calendar/Calendar.jsx").then((m) => ({
-    default: m.Calendar,
-  })),
-);
+const Calendar = lazy(() => import("./pages/Calendar/CalendarPreview.jsx"));
 const Employees = lazy(() =>
   import("./pages/Employees/Employees.jsx").then((m) => ({
     default: m.Employees,
@@ -149,7 +145,7 @@ function ProtectedApplication({ active }) {
   </ProtectedRoute> : <NotFound />;
 
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = ['employees', 'org-view', 'time-management'].includes(active);
+  const usesStaticPreview = ['employees', 'org-view', 'time-management', 'calendar'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
     {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
   </DashboardLayout>;

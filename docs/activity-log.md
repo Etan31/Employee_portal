@@ -222,3 +222,9 @@ routine change records; create separate reports only when explicitly requested.
 
 - Made leave type, requested hours and dates selectable in the request preview. The review path shows the fictional reporting manager, and the multiline reason is required for Family emergency, Other and Unpaid Leave.
 - Kept form changes local to the open dialog and submission disabled.
+
+## 2026-12-27 — P5 E08 Calendar
+
+- Added December and January sample months with equal-sized date cells, title tooltips, centered event details and a read-only agenda. The aside shares long weekend examples with Leave.
+- Reused the shared holidays and pending leave example, with `time.self` required for leave details. The Calendar route now opens the preview without initializing the legacy calendar or business data provider.
+- Kept the Calendar heading visible while the month title, selector, grid, agenda and long weekends scroll within the Calendar content area.
