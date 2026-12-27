@@ -211,3 +211,9 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-26 — E05 attendance calendar
 
 - Made React DayPicker the default Attendance history view. It lays out each month automatically and carries the selected month into List, while recorded dates retain their status and shift details.
+
+## 2026-12-27 — P5 E07 Leave balances and requests
+
+- Added a Leave tab under Time management with dated balances in hours, pending requests, history and December holidays. It shares the Employee Dashboard’s balances and pending request and the Employee Calendar’s holiday dates.
+- Added request details, a read-only request form and a cancellation confirmation. Disabled final actions and reused modal focus handling so employees can inspect the workflow without changing records.
+- The HR holiday comparison remains open because its current fixture covers May and June. Intercepted sign-in from the Time management URL landed on Dashboard in both the baseline and E07.

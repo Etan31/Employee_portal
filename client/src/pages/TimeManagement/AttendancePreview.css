@@ -77,6 +77,18 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 }
 
 .attendance-preview-section-tab button:hover { background: var(--nx-primary-50); }
+
+@container attendance-preview (max-width: 350px) {
+  .attendance-preview-section-tab button {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: var(--nx-sp-1);
+    padding-inline: var(--nx-sp-1);
+  }
+
+  .attendance-preview-section-tab button svg { inline-size: 15px; }
+}
+
 .attendance-preview-content:not([hidden]) {
   display: grid;
   align-content: start;

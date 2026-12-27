@@ -1,16 +1,19 @@
 import { useId, useState } from 'react';
 import { TZDate } from '@daypicker/react';
-import { ArrowRightToLine, ArrowLeftFromLine, CalendarDays, ChevronRight, Clock3, FileClock, History, List } from 'lucide-react';
+import { ArrowRightToLine, ArrowLeftFromLine, CalendarDays, ChevronRight, Clock3, FileClock, History, List, Umbrella } from 'lucide-react';
 import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, PreviewTabs, SectionHeading } from '../../components/PreviewUI.jsx';
 import { sampleAttendanceHistoryByMonth, sampleAttendanceMonth, sampleAttendanceWeek } from '../../data/sampleAttendance.js';
 import AttendanceHoursChart from './AttendanceHoursChart.jsx';
 import AttendanceCorrections from './AttendanceCorrections.jsx';
 import AttendanceHistoryCalendar from './AttendanceHistoryCalendar.jsx';
+import LeavePreview from './LeavePreview.jsx';
+import TimeManagementTabs from './TimeManagementTabs.jsx';
 import './AttendancePreview.css';
 
 const attendanceSections = [
   { id: 'attendance', label: 'Attendance', icon: CalendarDays },
   { id: 'corrections', label: 'Corrections', icon: FileClock },
+  { id: 'leave', label: 'Leave', icon: Umbrella },
 ];
 const periods = {
   week: { label: 'Week', cadence: 'Daily', sample: sampleAttendanceWeek },
@@ -175,31 +178,6 @@ function AttendanceFeedback({ state }) {
   </div>;
 }
 
-function AttendanceSections({ id, selected, onSelect }) {
-  function handleKey(event, index) {
-    const last = attendanceSections.length - 1;
-    const next = {
-      ArrowRight: index === last ? 0 : index + 1,
-      ArrowLeft: index === 0 ? last : index - 1,
-      Home: 0,
-      End: last,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    onSelect(attendanceSections[next].id);
-    event.currentTarget.parentElement.children[next].focus();
-  }
-
-  return <div className="attendance-preview-section-tab" role="tablist" aria-label="Time management sections">
-    {attendanceSections.map(({ id: section, label, icon: Icon }, index) => <button key={section} type="button" role="tab"
-      id={`${id}-tab-${section}`} aria-controls={`${id}-panel-${section}`}
-      aria-selected={selected === section} tabIndex={selected === section ? 0 : -1}
-      onClick={() => onSelect(section)} onKeyDown={event => handleKey(event, index)}>
-      <Icon size={17} aria-hidden="true" />{label}
-    </button>)}
-  </div>;
-}
-
 // The route uses the default state. Exceptional examples can be rendered in isolation.
 export default function AttendancePreview({ state = 'populated' }) {
   const sectionsId = useId();
@@ -213,10 +191,11 @@ export default function AttendancePreview({ state = 'populated' }) {
 
   return <div className="attendance-preview">
     <header className="attendance-preview-page-heading">
-      <div><h1>Time management</h1><p>Review your scheduled shifts, recorded hours and correction requests.</p></div>
+      <div><h1>Time management</h1><p>Review attendance, correction requests and leave balances.</p></div>
       <span className="attendance-preview-sample">Sample data</span>
     </header>
-    <AttendanceSections id={sectionsId} selected={section} onSelect={setSection} />
+    <TimeManagementTabs id={sectionsId} label="Time management sections" tabs={attendanceSections}
+      selected={section} onSelect={setSection} className="attendance-preview-section-tab" />
     <div className="attendance-preview-content" id={`${sectionsId}-panel-attendance`} role="tabpanel"
       aria-labelledby={`${sectionsId}-tab-attendance`} tabIndex={0} hidden={!showAttendance}>
       {showAttendance && (populated ? <>
@@ -228,8 +207,12 @@ export default function AttendancePreview({ state = 'populated' }) {
       </> : <AttendanceFeedback state={state} />)}
     </div>
     <div id={`${sectionsId}-panel-corrections`} role="tabpanel"
-      aria-labelledby={`${sectionsId}-tab-corrections`} tabIndex={0} hidden={showAttendance}>
-      {!showAttendance && <AttendanceCorrections />}
+      aria-labelledby={`${sectionsId}-tab-corrections`} tabIndex={0} hidden={section !== 'corrections'}>
+      {section === 'corrections' && <AttendanceCorrections />}
+    </div>
+    <div id={`${sectionsId}-panel-leave`} role="tabpanel"
+      aria-labelledby={`${sectionsId}-tab-leave`} tabIndex={0} hidden={section !== 'leave'}>
+      {section === 'leave' && <LeavePreview />}
     </div>
   </div>;
 }
