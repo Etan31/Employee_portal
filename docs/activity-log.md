@@ -278,3 +278,8 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-27 — E12 channel tooltips
 
 - Moved the four delivery channel descriptions and examples from the Channels tab to tooltips on the notification matrix headers and removed the tab.
+
+## 2026-12-27 — E04 Organization layout for larger teams
+
+- Use a department picker with headcounts and show one reporting level at a time. Provide a return path for manager drill-downs and contain large teams in a scrollable chart or list.
+- Connect each chart’s department or manager to the visible reporting level. Keep unassigned people visible outside the connected hierarchy.

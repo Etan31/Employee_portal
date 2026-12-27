@@ -19,6 +19,7 @@ export const sampleOrganization = {
   branches: [
     {
       department: sampleDepartments.people,
+      headcount: 2,
       roots: [{
         person: people.get('sample-person-jordan-vale'),
         reports: [{ person: people.get('sample-person-maya-chen') }],
@@ -26,6 +27,7 @@ export const sampleOrganization = {
     },
     {
       department: sampleDepartments.engineering,
+      headcount: 2,
       roots: [{
         person: people.get('sample-person-amir-patel'),
         reports: [{ person: people.get('sample-person-valentina-santos-rivera') }],
@@ -33,6 +35,8 @@ export const sampleOrganization = {
     },
     {
       department: sampleDepartments.operations,
+      headcount: 2,
+      notice: 'Elliot Reed has no assigned manager.',
       roots: [
         { person: people.get('sample-person-noah-brooks') },
         { person: people.get('sample-person-elliot-reed'), missingManager: true },
