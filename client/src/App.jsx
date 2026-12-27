@@ -19,9 +19,7 @@ import "../../design-system/nexus-employee-portal/tokens.css";
 // Pages are lazy so each route ships as its own chunk. Login + ErrorPage stay
 // eager: auth/error paths must not depend on a chunk fetch succeeding.
 const EmployeeDashboard = lazy(() => import("./pages/Dashboard/EmployeeDashboard.jsx"));
-const TaskBox = lazy(() =>
-  import("./pages/TaskBox/TaskBox.jsx").then((m) => ({ default: m.TaskBox })),
-);
+const TaskBox = lazy(() => import("./pages/TaskBox/TaskBoxPreview.jsx"));
 const Profile = lazy(() =>
   import("./pages/Profile/Profile.jsx").then((m) => ({ default: m.Profile })),
 );
@@ -40,11 +38,7 @@ const HRPolicies = lazy(() =>
     default: m.HRPolicies,
   })),
 );
-const Helpdesk = lazy(() =>
-  import("./pages/Helpdesk/Helpdesk.jsx").then((m) => ({
-    default: m.Helpdesk,
-  })),
-);
+const Helpdesk = lazy(() => import("./pages/Helpdesk/HelpdeskPreview.jsx"));
 const Settings = lazy(() =>
   import("./pages/Settings/Settings.jsx").then((m) => ({
     default: m.Settings,
@@ -145,7 +139,7 @@ function ProtectedApplication({ active }) {
   </ProtectedRoute> : <NotFound />;
 
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = ['employees', 'org-view', 'time-management', 'calendar'].includes(active);
+  const usesStaticPreview = ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
     {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
   </DashboardLayout>;
