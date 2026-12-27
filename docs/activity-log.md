@@ -192,3 +192,22 @@ routine change records; create separate reports only when explicitly requested.
 
 - Added a fictional reporting chart and indented list using shared directory examples, with an explicit unassigned manager and work details gated by `directory.read`.
 - Disconnected the legacy directory-backed chart and provider from the Organization route so preview interactions use only local display state.
+
+## 2026-12-26 — P5 E05 Attendance history
+
+- Added fixed week and month comparisons, responsive punch history and day details using the Employee Dashboard’s attendance sample. Missing punches and unavailable durations stay distinct from zero hours.
+- Connected Time management to the attendance preview under `time.self`, bypassing the legacy clock and data provider while preserving the original source.
+
+## 2026-12-26 — P5 E06 Attendance corrections
+
+- Added a Corrections tab with fixed history, affected shifts and original and proposed punches sourced from the attendance examples.
+- Added a read-only request form with a labeled example error and a disabled submit action. The existing attendance punches and correction status remain intact after dismissal.
+- Kept the Time management heading and tabs visible while the selected panel scrolls, and confined scrolling to the dialog while a form or detail is open.
+
+## 2026-12-26 — E05 attendance boxes
+
+- Made the weekday box layout the default for Attendance history and added a Boxes/List selector. Fixed Good, Action and Missing categories make incomplete shifts easy to spot and open for review.
+
+## 2026-12-26 — E05 attendance calendar
+
+- Made React DayPicker the default Attendance history view. It lays out each month automatically and carries the selected month into List, while recorded dates retain their status and shift details.
