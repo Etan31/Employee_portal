@@ -12,8 +12,9 @@ export function useModalDialog(open) {
     modalStack.push(dialog);
     const keepTabInside = event => {
       if (event.key !== 'Tab' || modalStack.at(-1) !== dialog) return;
-      const controls = [...dialog.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]
-        .filter(element => element.tabIndex >= 0 && !element.disabled && element.getClientRects().length);
+      const controls = [...dialog.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex]')]
+        .filter(element => element.closest('dialog') === dialog && element.tabIndex >= 0 &&
+          !element.disabled && element.getClientRects().length);
       const first = controls[0], last = controls.at(-1);
       if (!first) { event.preventDefault(); dialog.focus(); }
       else if (event.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement))) {

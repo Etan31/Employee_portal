@@ -1,0 +1,101 @@
+.nx-workspace-preview {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nx-sp-5);
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  color: var(--nx-ink);
+  font: var(--nx-fs-base)/1.5 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.nx-workspace-preview__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-3);
+  margin-top: var(--nx-sp-1);
+}
+.nx-workspace-preview__header h1 {
+  font-size: clamp(1.75rem, 4.5cqi, 2.375rem);
+  letter-spacing: -.045em;
+  line-height: 1.18;
+}
+.nx-workspace-preview__header p, :is(.mgr-sample, .hr-sample) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+.nx-workspace-preview__header p { margin-top: var(--nx-sp-2); }
+.nx-workspace-preview__header svg { flex: none; }
+:is(.mgr-sample, .hr-sample) {
+  justify-self: start;
+  padding: 5px var(--nx-sp-3);
+  border: 1px solid var(--nx-border-strong);
+  background: var(--nx-surface);
+  border-radius: 99px;
+  font-size: var(--nx-fs-xs);
+  font-weight: 600;
+}
+:is(.mgr-sample, .hr-sample)::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+:is(.mgr-panel, .hr-panel) {
+  min-width: 0;
+  padding: clamp(16px, 3cqi, 24px);
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  box-shadow: var(--nx-shadow-sm);
+}
+.nx-workspace-preview :where(button, summary) { font: inherit; color: inherit; }
+.nx-workspace-preview :where(button:enabled, summary) { min-height: 44px; }
+.nx-workspace-preview summary { cursor: pointer; }
+.nx-workspace-preview .nx-preview-heading { flex-wrap: wrap; }
+.nx-workspace-preview .nx-preview-heading h2 { letter-spacing: -.025em; }
+.nx-workspace-preview .nx-preview-tabs { gap: var(--nx-sp-1); }
+.nx-workspace-preview .nx-preview-tabs button {
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  color: var(--nx-text-soft);
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+}
+.nx-workspace-preview .nx-preview-tabs [aria-pressed='true'] {
+  color: var(--nx-primary-700);
+  border-color: var(--nx-primary);
+  font-weight: 700;
+}
+.nx-workspace-preview .nx-preview-tabs button:hover { background: var(--nx-primary-50); }
+.nx-workspace-preview .nx-preview-options summary, .nx-workspace-preview .nx-preview-options button,
+.nx-workspace-preview .nx-preview-action button, :is(.mgr-button, .hr-button) {
+  padding: var(--nx-sp-2) var(--nx-sp-4);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  font-weight: 600;
+}
+.nx-workspace-preview .nx-preview-options summary, :is(.mgr-button, .hr-button) { background: var(--nx-surface); color: var(--nx-primary-700); }
+.nx-workspace-preview .nx-preview-options summary:hover, :is(.mgr-button, .hr-button):hover { background: var(--nx-primary-50); }
+.nx-workspace-preview .nx-preview-options ul { display: grid; gap: var(--nx-sp-1); }
+.nx-workspace-preview .nx-preview-dialog { margin: auto; }
+.nx-workspace-preview .nx-preview-dialog--drawer { margin: 0 0 0 auto; }
+.nx-workspace-preview .nx-preview-dialog__header { position: sticky; top: 0; z-index: 1; background: var(--nx-surface); }
+.nx-workspace-preview .nx-preview-dialog__header button { display: grid; place-items: center; flex: none; width: 44px; }
+.nx-workspace-preview .nx-preview-dialog__body { padding: var(--nx-sp-5); }
+.nx-workspace-preview .nx-preview-labeled > div { flex-wrap: wrap; }
+.nx-workspace-preview .nx-preview-labeled dd { margin-left: auto; }
+.nx-workspace-preview .nx-preview-action small, .nx-workspace-preview .nx-preview-field small { font-size: var(--nx-fs-sm); }
+.nx-workspace-preview .nx-preview-feedback--skeleton::after {
+  content: '';
+  display: block;
+  margin-top: var(--nx-sp-4);
+  background: repeating-linear-gradient(var(--nx-border) 0 12px, transparent 12px 32px);
+  height: 76px;
+}
+@media (max-width: 560px) {
+  .nx-workspace-preview { gap: var(--nx-sp-4); }
+  .nx-workspace-preview .nx-preview-dialog__body { padding: var(--nx-sp-4); }
+}

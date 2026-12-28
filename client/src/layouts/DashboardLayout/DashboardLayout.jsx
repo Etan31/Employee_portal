@@ -5,14 +5,23 @@ import { useModalDialog } from '../../hooks/useModalDialog.js';
 import { WORKSPACES, ROUTES } from '../../data/nav.js';
 import { canAccess, permittedItems } from '../../utils/access.js';
 import { Icon } from '../../components/Icon/Icon.jsx';
-import { LayoutDashboard, ListChecks, UserRound, Clock3, UsersRound, CalendarDays, FileText, MessageSquare, Network, PanelLeftClose, PanelLeftOpen, X, Menu, ChevronDown } from 'lucide-react';
+import {
+  LayoutDashboard, ListChecks, UserRound, Clock3, UsersRound, CalendarDays, FileText,
+  MessageSquare, Network, PanelLeftClose, PanelLeftOpen, X, Menu, ChevronDown,
+  ContactRound, GitBranch, BookOpen, Scale, Inbox, ChartColumn,
+} from 'lucide-react';
 import { SearchPreview } from './SearchPreview.jsx';
 import { NotificationPreview } from './NotificationPreview.jsx';
 import { NexusLogo } from '../../components/NexusLogo/NexusLogo.jsx';
 import { logError } from '../../utils/logger.js';
 import './DashboardLayout.css';
 
-const NAV_ICONS = { 'layout-dashboard': LayoutDashboard, 'list-checks': ListChecks, user: UserRound, clock: Clock3, users: UsersRound, calendar: CalendarDays, 'file-text': FileText, 'message-square': MessageSquare, network: Network };
+const NAV_ICONS = {
+  'layout-dashboard': LayoutDashboard, 'list-checks': ListChecks, user: UserRound, clock: Clock3,
+  users: UsersRound, calendar: CalendarDays, 'file-text': FileText, 'message-square': MessageSquare,
+  network: Network, contact: ContactRound, 'git-branch': GitBranch, 'book-open': BookOpen,
+  scale: Scale, inbox: Inbox, 'chart-column': ChartColumn,
+};
 const NAV_GROUPS = [
   { label: 'Overview', ids: ['dashboard'] },
   { label: 'My work', ids: ['task-box', 'time-management', 'calendar'] },

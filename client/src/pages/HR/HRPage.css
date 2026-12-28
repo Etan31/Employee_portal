@@ -1,0 +1,47 @@
+.hr-page { container-name: hr; }
+.hr-page canvas { max-width: 100%; }
+.hr-page .nx-preview-heading__icon {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-primary-50);
+  color: var(--nx-primary-700);
+}
+.hr-page .nx-preview-heading h2 { line-height: 1.3; }
+.hr-page .nx-preview-link {
+  min-height: 44px;
+  font-weight: 700;
+  font-size: var(--nx-fs-sm);
+}
+.hr-page .nx-preview-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hr-page .nx-preview-dialog__header button { border-radius: var(--nx-radius-sm); }
+.hr-page .nx-preview-dialog__header button:hover { background: var(--nx-surface-2); }
+.hr-page .nx-preview-dialog__body > .hr-sample { margin-bottom: var(--nx-sp-3); }
+.hr-page .nx-preview-options summary { align-content: center; }
+.hr-page .nx-preview-options button { overflow-wrap: anywhere; }
+.hr-page .nx-preview-field, .hr-page .nx-preview-field input { min-width: 0; }
+.hr-page .nx-preview-field > span { font-weight: 600; }
+.hr-page .nx-preview-action button { min-height: 44px; }
+.hr-page :where(.hr-button:disabled) { cursor: not-allowed; }
+@container hr (max-width: 480px) {
+  .hr-page .nx-workspace-preview__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--nx-sp-2);
+  }
+  .hr-page .nx-workspace-preview__header > div { display: contents; }
+  .hr-page .nx-workspace-preview__header h1 { grid-column: 1 / -1; }
+  .hr-page .nx-workspace-preview__header p { margin-top: 0; }
+}
+@media (max-width: 560px) {
+  .hr-page .nx-preview-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}

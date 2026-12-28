@@ -22,7 +22,18 @@ export const WORKSPACES = [
     modules: [['accounts', 'Accounts', 'account.read'], ['roles', 'Roles & Permissions', 'role.assign'], ['organization', 'Organization Configuration', 'org.configure'], ['feature-flags', 'Feature Flags', 'feature_flag.manage'], ['integrations', 'Integrations', 'integration.manage'], ['audit', 'Security Audit', 'audit.read_security'], ['health', 'System Health', 'system.health'], ['fallback-approvals', 'Fallback Leave Approvals', 'leave.approve_fallback']] },
   { id: 'hr', label: 'HR Administration', permission: 'hr.workspace', home: 2,
     description: 'People operations and employee records within your authorized scope.',
-    modules: [['employees', 'HR People Directory', 'employee.read_private'], ['employee-records', 'Employee Records', 'employee.read_private'], ['attendance', 'Attendance', 'attendance.read_hr'], ['lifecycle', 'Onboarding & Offboarding', 'employee.update_employment'], ['leave-policies', 'Leave Policies', 'leave.policy.manage'], ['leave-adjustments', 'Leave Adjustments', 'leave.adjust'], ['holidays', 'Holiday Calendar', 'holiday.manage'], ['policies', 'Policies & Acknowledgments', 'policy.publish'], ['requests', 'HR Requests', 'hr.request.read'], ['reports', 'HR Reports', 'hr.report.read']] },
+    modules: [
+      ['employees', 'HR People Directory', 'employee.read_private', 'users'],
+      ['employee-records', 'Employee Records', 'employee.read_private', 'contact'],
+      ['attendance', 'Attendance', 'attendance.read_hr', 'clock'],
+      ['lifecycle', 'Onboarding & Offboarding', 'employee.update_employment', 'git-branch'],
+      ['leave-policies', 'Leave Policies', 'leave.policy.manage', 'book-open'],
+      ['leave-adjustments', 'Leave Adjustments', 'leave.adjust', 'scale'],
+      ['holidays', 'Holiday Calendar', 'holiday.manage', 'calendar'],
+      ['policies', 'Policies & Acknowledgments', 'policy.publish', 'file-text'],
+      ['requests', 'HR Requests', 'hr.request.read', 'inbox'],
+      ['reports', 'HR Reports', 'hr.report.read', 'chart-column'],
+    ] },
   { id: 'manager', label: 'Manager Workspace', permission: 'manager.workspace', home: 3,
     description: 'Team operations and approvals within your reporting scope.',
     modules: [['team', 'Team Overview', 'team.read'], ['calendar', 'Team Calendar', 'team.read'], ['leave-approvals', 'Leave Approvals', 'leave.approve'], ['attendance-exceptions', 'Attendance Calendar', 'attendance.review'], ['tasks', 'Team Tasks', 'task.assign_team'], ['reports', 'Team Reports', 'team.report.read']] },
@@ -41,7 +52,8 @@ const FEATURE_PATHS = {
 export const ROUTES = [
   ...SHARED_ROUTES,
   ...WORKSPACES.flatMap((workspace) => [
-    ...workspace.modules.map(([id, label, permission]) => route(`${workspace.id}/${id}`, label, permission, {
+    ...workspace.modules.map(([id, label, permission, icon = 'layout-dashboard']) => route(`${workspace.id}/${id}`, label, permission, {
+      icon,
       route: `#/${FEATURE_PATHS[workspace.id][id]}`, workspace: workspace.id, hidden: true,
       available: (workspace.id === 'admin') || (workspace.id === 'hr') || (workspace.id === 'manager') || (workspace.id === 'support'),
       permissions: [workspace.permission, permission],
