@@ -51,7 +51,7 @@ const TeamReports = lazy(() => import("./pages/Manager/TeamReports.jsx").then((m
 const PeopleDirectory = lazy(() => import("./pages/HR/PeopleDirectory.jsx").then((m) => ({ default: m.PeopleDirectory })));
 const WorkRecords = lazy(() => import("./pages/HR/WorkRecords.jsx").then((m) => ({ default: m.WorkRecords })));
 const HRAttendance = lazy(() => import("./pages/HR/HRAttendance.jsx").then((m) => ({ default: m.HRAttendance })));
-const EmployeeLifecycle = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeLifecycle })));
+const EmployeeLifecycle = lazy(() => import("./pages/HR/EmployeeLifecycle.jsx").then((m) => ({ default: m.EmployeeLifecycle })));
 const LeavePolicies = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeavePolicies })));
 const LeaveAdjustments = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeaveAdjustments })));
 const HolidayCalendarHr = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HolidayCalendarHr })));

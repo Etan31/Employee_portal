@@ -1,0 +1,189 @@
+.hr-lifecycle__board { display: grid; gap: var(--nx-sp-4); }
+
+.hr-lifecycle__section-top,
+.hr-lifecycle .hr-button {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+}
+
+.hr-lifecycle__section-top {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-3);
+}
+
+.hr-lifecycle .hr-lifecycle__add {
+  background: var(--nx-primary);
+  border-color: var(--nx-primary);
+  color: white;
+}
+
+.hr-lifecycle .hr-lifecycle__add:hover {
+  background: var(--nx-primary-700);
+  border-color: var(--nx-primary-700);
+}
+
+.hr-lifecycle__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nx-sp-3);
+}
+
+.hr-lifecycle__groups--single { grid-template-columns: minmax(0, 1fr); }
+
+.hr-lifecycle__group {
+  min-width: 0;
+  padding: var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface-2);
+}
+
+.hr-lifecycle__group h3 {
+  display: flex;
+  gap: var(--nx-sp-2);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--nx-sp-3);
+  font-size: var(--nx-fs-base);
+}
+
+.hr-lifecycle__group h3 > span {
+  min-width: 25px;
+  padding: 2px var(--nx-sp-2);
+  border: 1px solid var(--nx-border);
+  border-radius: 999px;
+  background: var(--nx-surface);
+  color: var(--nx-text-soft);
+  text-align: center;
+  font-size: var(--nx-fs-xs);
+}
+
+.hr-lifecycle__group ul,
+.hr-lifecycle__department-list {
+  display: grid;
+  gap: var(--nx-sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hr-lifecycle__groups--single ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.hr-lifecycle__staff {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--nx-sp-1);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.hr-lifecycle__staff:hover {
+  border-color: var(--nx-primary);
+  background: var(--nx-primary-50);
+}
+
+.hr-lifecycle__staff-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--nx-sp-2);
+  align-items: center;
+  width: 100%;
+}
+
+.hr-lifecycle__staff-heading svg { color: var(--nx-primary-700); }
+.hr-lifecycle__staff-name { font-weight: 700; }
+
+.hr-lifecycle__avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nx-primary-50);
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-xs);
+  font-weight: 700;
+}
+
+.hr-lifecycle__staff-context {
+  display: grid;
+  justify-items: start;
+  gap: var(--nx-sp-1);
+}
+
+.hr-lifecycle__staff-role,
+.hr-lifecycle__milestone {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.hr-lifecycle__staff .nx-preview-status { margin-top: var(--nx-sp-1); }
+
+.hr-lifecycle__department-list li {
+  padding: var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+}
+
+.hr-lifecycle__dialog-heading {
+  margin: var(--nx-sp-4) 0 0;
+  font-size: var(--nx-fs-base);
+}
+
+.hr-lifecycle__dialog-heading:first-of-type { margin-top: 0; }
+
+.hr-lifecycle__dialog-note {
+  margin: 0 0 var(--nx-sp-2);
+  color: var(--nx-text-soft);
+}
+
+.hr-lifecycle__record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2);
+  margin-top: var(--nx-sp-4);
+}
+
+.hr-lifecycle__fields {
+  min-width: 0;
+  margin: var(--nx-sp-3) 0;
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+}
+
+.hr-lifecycle__fields legend {
+  padding-inline: var(--nx-sp-1);
+  font-weight: 700;
+}
+
+.hr-lifecycle__fields .nx-preview-options { margin: var(--nx-sp-2) 0; }
+
+.hr-lifecycle__field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--nx-sp-3);
+}
+
+@container hr (max-width: 790px) {
+  .hr-lifecycle__groups { grid-template-columns: minmax(0, 1fr); }
+  .hr-lifecycle__group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container hr (max-width: 480px) {
+  .hr-lifecycle__group ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .hr-lifecycle__field-grid { grid-template-columns: minmax(0, 1fr); }
+}
