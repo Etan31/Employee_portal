@@ -6,11 +6,14 @@ import './Workspace.css';
 
 const ManagerDashboard = lazy(() => import('../Manager/ManagerDashboard.jsx')
   .then(module => ({ default: module.ManagerDashboard })));
+const HRDashboard = lazy(() => import('../HR/HRDashboard.jsx')
+  .then(module => ({ default: module.HRDashboard })));
 
 export function Workspace({ workspaceId }) {
   const { permissions } = useAuth();
   const workspace = WORKSPACES.find(item => item.id === workspaceId);
   if (workspaceId === 'manager') return <ManagerDashboard permissions={permissions} />;
+  if (workspaceId === 'hr') return <HRDashboard permissions={permissions} />;
   const modules = permittedItems(ROUTES, permissions).filter(item => item.workspace === workspaceId && !item.home);
   return <section className="nx-workspace">
     <header><h1 className="nx-h1">{workspace.label}</h1><p>{workspace.description}</p></header>

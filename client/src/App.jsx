@@ -134,7 +134,7 @@ function ProtectedApplication({ active }) {
 
   // Unconverted routes retain their existing provider and behavior.
   const usesStaticPreview = requestedItem?.workspace === 'manager' ||
-    (active === 'dashboard' && selected === 'manager') ||
+    (active === 'dashboard' && ['manager', 'hr'].includes(selected)) ||
     ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
     {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
