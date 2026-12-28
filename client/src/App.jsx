@@ -56,7 +56,7 @@ const LeavePolicies = lazy(() => import("./pages/HR/LeavePolicies.jsx").then((m)
 const LeaveAdjustments = lazy(() => import("./pages/HR/LeaveAdjustments.jsx").then((m) => ({ default: m.LeaveAdjustments })));
 const HolidayCalendar = lazy(() => import("./pages/HR/HolidayCalendar.jsx").then((m) => ({ default: m.HolidayCalendar })));
 const PolicyAdministration = lazy(() => import("./pages/HR/PolicyAdministration.jsx").then((m) => ({ default: m.PolicyAdministration })));
-const HrRequests = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrRequests })));
+const HRRequests = lazy(() => import("./pages/HR/HRRequests.jsx").then((m) => ({ default: m.HRRequests })));
 const HrReports = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrReports })));
 const QueueInbox = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueInbox })));
 const MyAssignedTickets = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.MyAssignedTickets })));
@@ -96,7 +96,7 @@ const PAGE_COMPONENTS = {
   "hr/leave-adjustments": LeaveAdjustments,
   "hr/holidays": HolidayCalendar,
   "hr/policies": PolicyAdministration,
-  "hr/requests": HrRequests,
+  "hr/requests": HRRequests,
   "hr/reports": HrReports,
   "support/queues": QueueInbox,
   "support/my-tickets": MyAssignedTickets,
