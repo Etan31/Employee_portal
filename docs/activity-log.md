@@ -283,3 +283,33 @@ routine change records; create separate reports only when explicitly requested.
 
 - Use a department picker with headcounts and show one reporting level at a time. Provide a return path for manager drill-downs and contain large teams in a scrollable chart or list.
 - Connect each chart’s department or manager to the visible reporting level. Keep unassigned people visible outside the connected hierarchy.
+
+## 2026-12-27 — P6 Manager pages
+
+- Added the Manager dashboard and six team pages. Existing grants control each dashboard section, tool link and task summary.
+- Shared a fixed roster, attendance, leave and workload snapshot across the pages so managers see consistent examples in charts, lists and details.
+- Kept the previous implementations in source and disconnected the Manager previews from the live data provider. Reviews and assignment forms show disabled final actions.
+
+## 2026-12-27 — Manager Attendance Calendar
+
+- Replaced the exception list with a weekly calendar of team punches. Flags identify affected members and dates, and the Exceptions filter narrows the view to those members.
+- Kept the existing route and access checks. Selecting a flag shows recorded punches and any linked correction, with decisions disabled for sample data.
+
+## 2026-12-27 — Team Calendar date picker
+
+- Replaced the two preset weeks with a date picker and previous and next week controls. The toolbar now sits directly above the grid and agenda without a surrounding card.
+- The grid and agenda use the same Monday–Friday dates, approved leave and public holidays, including weeks that cross into a new year.
+
+## 2026-12-27 — Manager leave rejection
+
+- Added a required reason and one optional attachment to the rejection dialog. Managers can replace or remove the selected file.
+- Closing the preview clears both fields. Sample requests remain unchanged and files stay on the device.
+
+## 2026-12-27 — Manager task list filters
+
+- Added a searchable dropdown for current owners and task IDs, with partial matching, keyboard selection and a clear button.
+- The task count and list reflect the filter. The workload summary continues to cover the entire team.
+
+## 2026-12-27 — Team Overview punch issues
+
+- Added a panel with each affected member’s name, date and punch issue for the current sample week. Managers with attendance review access can open the same details as the Attendance Calendar or follow the calendar link.
