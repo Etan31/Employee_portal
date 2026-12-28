@@ -57,7 +57,7 @@ const LeaveAdjustments = lazy(() => import("./pages/HR/LeaveAdjustments.jsx").th
 const HolidayCalendar = lazy(() => import("./pages/HR/HolidayCalendar.jsx").then((m) => ({ default: m.HolidayCalendar })));
 const PolicyAdministration = lazy(() => import("./pages/HR/PolicyAdministration.jsx").then((m) => ({ default: m.PolicyAdministration })));
 const HRRequests = lazy(() => import("./pages/HR/HRRequests.jsx").then((m) => ({ default: m.HRRequests })));
-const HrReports = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrReports })));
+const HRReports = lazy(() => import("./pages/HR/HRReports.jsx").then((m) => ({ default: m.HRReports })));
 const QueueInbox = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueInbox })));
 const MyAssignedTickets = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.MyAssignedTickets })));
 const SlaEscalations = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.SlaEscalations })));
@@ -97,7 +97,7 @@ const PAGE_COMPONENTS = {
   "hr/holidays": HolidayCalendar,
   "hr/policies": PolicyAdministration,
   "hr/requests": HRRequests,
-  "hr/reports": HrReports,
+  "hr/reports": HRReports,
   "support/queues": QueueInbox,
   "support/my-tickets": MyAssignedTickets,
   "support/escalations": SlaEscalations,
@@ -133,7 +133,7 @@ function ProtectedApplication({ active }) {
   </ProtectedRoute> : <NotFound />;
 
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = requestedItem?.workspace === 'manager' ||
+  const usesStaticPreview = ['manager', 'hr'].includes(requestedItem?.workspace) ||
     (active === 'dashboard' && ['manager', 'hr'].includes(selected)) ||
     ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
