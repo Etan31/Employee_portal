@@ -313,3 +313,9 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-27 — Team Overview punch issues
 
 - Added a panel with each affected member’s name, date and punch issue for the current sample week. Managers with attendance review access can open the same details as the Attendance Calendar or follow the calendar link.
+
+## 2026-12-28 — HR Administration (P7, H00–H10)
+
+- Replaced the HR tool list and legacy screens with a permission-aware dashboard and ten responsive previews, including work records and a request inbox with case histories.
+- Shared the Manager page layout and chart fallback. HR reuses Employee and Manager examples for work identities, attendance, leave, holidays and published policies.
+- Kept the original HR implementations in source and disconnected their business data provider. HR forms and confirmations can be inspected without changing records or requesting access.
