@@ -49,7 +49,7 @@ const AttendanceExceptions = lazy(() => import("./pages/Manager/AttendanceExcept
 const TeamTasks = lazy(() => import("./pages/Manager/TeamTasks.jsx").then((m) => ({ default: m.TeamTasks })));
 const TeamReports = lazy(() => import("./pages/Manager/TeamReports.jsx").then((m) => ({ default: m.TeamReports })));
 const PeopleDirectory = lazy(() => import("./pages/HR/PeopleDirectory.jsx").then((m) => ({ default: m.PeopleDirectory })));
-const EmployeeRecords = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeRecords })));
+const WorkRecords = lazy(() => import("./pages/HR/WorkRecords.jsx").then((m) => ({ default: m.WorkRecords })));
 const HrAttendance = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrAttendance })));
 const EmployeeLifecycle = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeLifecycle })));
 const LeavePolicies = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeavePolicies })));
@@ -89,7 +89,7 @@ const PAGE_COMPONENTS = {
   "manager/tasks": TeamTasks,
   "manager/reports": TeamReports,
   "hr/employees": PeopleDirectory,
-  "hr/employee-records": EmployeeRecords,
+  "hr/employee-records": WorkRecords,
   "hr/attendance": HrAttendance,
   "hr/lifecycle": EmployeeLifecycle,
   "hr/leave-policies": LeavePolicies,
