@@ -1,3 +1,5 @@
+import { sampleDecemberHolidays } from './sampleHolidays.js';
+
 export const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -38,8 +40,7 @@ export const PH_HOLIDAYS = [
   { id: 'h10', title: "All Saints' Day",             date: '2026-11-01' },
   { id: 'h11', title: 'Bonifacio Day',               date: '2026-11-30' },
   { id: 'h12', title: 'Immaculate Conception',       date: '2026-12-08' },
-  { id: 'h13', title: 'Christmas Day',               date: '2026-12-25' },
-  { id: 'h14', title: 'Rizal Day',                   date: '2026-12-30' },
+  ...sampleDecemberHolidays,
 ];
 
 export const LEAVE_EVENTS = [

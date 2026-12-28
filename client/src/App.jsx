@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useNavigation } from "./hooks/useNavigation.js";
+import { useWorkspace } from "./hooks/workspace.hooks.js";
 import { NAV_ITEMS, ROUTES } from "./data/nav.js";
 import { DashboardLayout } from "./layouts/DashboardLayout/DashboardLayout.jsx";
 import { Login } from "./pages/Login/Login.jsx";
@@ -19,56 +20,34 @@ import "../../design-system/nexus-employee-portal/tokens.css";
 // Pages are lazy so each route ships as its own chunk. Login + ErrorPage stay
 // eager: auth/error paths must not depend on a chunk fetch succeeding.
 const EmployeeDashboard = lazy(() => import("./pages/Dashboard/EmployeeDashboard.jsx"));
-const TaskBox = lazy(() =>
-  import("./pages/TaskBox/TaskBox.jsx").then((m) => ({ default: m.TaskBox })),
-);
+const TaskBox = lazy(() => import("./pages/TaskBox/TaskBoxPreview.jsx"));
 const Profile = lazy(() =>
   import("./pages/Profile/Profile.jsx").then((m) => ({ default: m.Profile })),
 );
-const TimeManagement = lazy(() =>
-  import("./pages/TimeManagement/TimeManagement.jsx").then((m) => ({
-    default: m.TimeManagement,
-  })),
-);
+const Attendance = lazy(() => import("./pages/TimeManagement/AttendancePreview.jsx"));
 const Organization = lazy(
   () => import("./pages/Organization/OrganizationPreview.jsx"),
 );
-const Calendar = lazy(() =>
-  import("./pages/Calendar/Calendar.jsx").then((m) => ({
-    default: m.Calendar,
-  })),
-);
+const Calendar = lazy(() => import("./pages/Calendar/CalendarPreview.jsx"));
 const Employees = lazy(() =>
   import("./pages/Employees/Employees.jsx").then((m) => ({
     default: m.Employees,
   })),
 );
-const HRPolicies = lazy(() =>
-  import("./pages/HRPolicies/HRPolicies.jsx").then((m) => ({
-    default: m.HRPolicies,
-  })),
-);
-const Helpdesk = lazy(() =>
-  import("./pages/Helpdesk/Helpdesk.jsx").then((m) => ({
-    default: m.Helpdesk,
-  })),
-);
-const Settings = lazy(() =>
-  import("./pages/Settings/Settings.jsx").then((m) => ({
-    default: m.Settings,
-  })),
-);
+const HRPolicies = lazy(() => import("./pages/HRPolicies/HRPoliciesPreview.jsx"));
+const Helpdesk = lazy(() => import("./pages/Helpdesk/HelpdeskPreview.jsx"));
+const Settings = lazy(() => import("./pages/Settings/SettingsPreview.jsx"));
 const PageStub = lazy(() =>
   import("./pages/PageStub/PageStub.jsx").then((m) => ({
     default: m.PageStub,
   })),
 );
-const TeamOverview = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamOverview })));
-const TeamCalendar = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamCalendar })));
-const LeaveApprovals = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.LeaveApprovals })));
-const AttendanceExceptions = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.AttendanceExceptions })));
-const TeamTasks = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamTasks })));
-const TeamReports = lazy(() => import("./pages/Manager/ManagerPages.jsx").then((m) => ({ default: m.TeamReports })));
+const TeamOverview = lazy(() => import("./pages/Manager/TeamOverview.jsx").then((m) => ({ default: m.TeamOverview })));
+const TeamCalendar = lazy(() => import("./pages/Manager/TeamCalendar.jsx").then((m) => ({ default: m.TeamCalendar })));
+const LeaveApprovals = lazy(() => import("./pages/Manager/LeaveApprovals.jsx").then((m) => ({ default: m.LeaveApprovals })));
+const AttendanceExceptions = lazy(() => import("./pages/Manager/AttendanceExceptions.jsx").then((m) => ({ default: m.AttendanceExceptions })));
+const TeamTasks = lazy(() => import("./pages/Manager/TeamTasks.jsx").then((m) => ({ default: m.TeamTasks })));
+const TeamReports = lazy(() => import("./pages/Manager/TeamReports.jsx").then((m) => ({ default: m.TeamReports })));
 const HrPeopleDirectory = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrPeopleDirectory })));
 const EmployeeRecords = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeRecords })));
 const HrAttendance = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrAttendance })));
@@ -96,7 +75,7 @@ const PAGE_COMPONENTS = {
   'my-dashboard': EmployeeDashboard,
   "task-box": TaskBox,
   profile: Profile,
-  "time-management": TimeManagement,
+  "time-management": Attendance,
   "org-view": Organization,
   calendar: Calendar,
   employees: Employees,
@@ -141,6 +120,7 @@ export default function App() {
 
 function ProtectedApplication({ active }) {
   const { user, permissions } = useAuth();
+  const { selected } = useWorkspace(permissions);
   const permittedNav = permittedItems(NAV_ITEMS, permissions);
   const requestedItem = ROUTES.find(item => item.route === `#/${active}`);
   const isPermitted = canAccess(requestedItem, permissions);
@@ -152,11 +132,12 @@ function ProtectedApplication({ active }) {
     <RouteContent item={requestedItem} />
   </ProtectedRoute> : <NotFound />;
 
-  // E03 and E04 use static work contacts and reporting lines.
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPeople = active === 'employees' || active === 'org-view';
+  const usesStaticPreview = requestedItem?.workspace === 'manager' ||
+    (active === 'dashboard' && selected === 'manager') ||
+    ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
-    {usesStaticPeople ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
+    {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
   </DashboardLayout>;
 }
 

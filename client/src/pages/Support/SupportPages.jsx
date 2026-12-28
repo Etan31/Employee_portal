@@ -1,17 +1,20 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
-import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState, StatusBadge } from "../../components/SharedUI.jsx";
+import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState } from "../../components/SharedUI.jsx";
+import { LAPTOP_SUPPORT_REQUEST } from "../../data/sampleHelpdesk.js";
 import "./Support.css";
 
 // Support fixtures - ticket vocabulary only, priority urgent/high/normal.
+const LAPTOP_QUEUE_TICKET = { ...LAPTOP_SUPPORT_REQUEST, sla: "1h remaining" };
+
 const QUEUE_TICKETS = [
   { id: "TKT-2001", subject: "VPN access request", requester: "Ava Reyes", queue: "IT", priority: "high", status: "Open", sla: "4h remaining", assignee: "Unassigned", updated: "2026-05-15" },
-  { id: "TKT-2002", subject: "Laptop battery issue", requester: "Liam Cruz", queue: "IT", priority: "urgent", status: "In Progress", sla: "1h remaining", assignee: "Sam Lee", updated: "2026-05-15" },
+  { ...LAPTOP_QUEUE_TICKET, assignee: "Sam Lee" },
   { id: "TKT-2003", subject: "Email MFA reset", requester: "Mia Santos", queue: "IT", priority: "normal", status: "Open", sla: "1d remaining", assignee: "Unassigned", updated: "2026-05-14" },
 ];
 
 const MY_TICKETS = [
-  { id: "TKT-2002", subject: "Laptop battery issue", requester: "Liam Cruz", queue: "IT", priority: "urgent", status: "In Progress", sla: "1h remaining", updated: "2026-05-15" },
+  LAPTOP_QUEUE_TICKET,
   { id: "TKT-1998", subject: "Printer setup", requester: "Noah Lim", queue: "IT", priority: "normal", status: "Waiting", sla: "2d remaining", updated: "2026-05-13" },
 ];
 

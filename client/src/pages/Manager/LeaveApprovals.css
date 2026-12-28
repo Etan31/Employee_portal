@@ -1,0 +1,217 @@
+.mgr-leave__layout {
+  display: grid;
+  align-items: start;
+  gap: var(--nx-sp-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mgr-leave .mgr-leave__queue { padding: 0; }
+
+.mgr-leave__queue > header,
+.mgr-leave__queue .nx-preview-tabs {
+  padding-inline: clamp(12px, 2.5cqi, 24px);
+}
+
+.mgr-leave__queue > header { padding-block: var(--nx-sp-4) var(--nx-sp-2); }
+.mgr-leave__queue .nx-preview-table-wrap { border-radius: 0 0 var(--nx-radius-lg) var(--nx-radius-lg); }
+.mgr-leave__queue .nx-preview-table-wrap:focus-visible { outline-offset: -3px; }
+
+.mgr-leave__queue .nx-preview-table caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.mgr-leave__queue .nx-preview-table th,
+.mgr-leave__queue .nx-preview-table td {
+  padding: var(--nx-sp-3) clamp(12px, 2.5cqi, 24px);
+  vertical-align: top;
+}
+
+.mgr-leave__queue .nx-preview-table th {
+  border-top: 1px solid var(--nx-border);
+  color: var(--nx-text-soft);
+  background: var(--nx-surface-2);
+  font-size: var(--nx-fs-xs);
+}
+
+.mgr-leave__queue .nx-preview-table th:last-child { width: 36%; }
+.mgr-leave__queue .nx-preview-table tr:last-child td { border-bottom: 0; }
+.mgr-leave__queue tr:has(.mgr-leave__row-action[aria-expanded='true']) { background: var(--nx-primary-50); }
+.mgr-leave__queue tr:has(.mgr-leave__row-action[aria-expanded='true']) td:first-child {
+  box-shadow: inset 3px 0 var(--nx-primary);
+}
+
+.mgr-leave__summary,
+.mgr-leave__row-controls {
+  display: grid;
+  justify-items: start;
+  gap: var(--nx-sp-2);
+}
+
+.mgr-leave__summary span {
+  display: block;
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.mgr-leave__row-controls { gap: 0; }
+.mgr-leave .mgr-leave__row-action,
+.mgr-leave .mgr-leave__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  padding-inline: var(--nx-sp-2);
+  margin-inline-start: calc(-1 * var(--nx-sp-2));
+  border-radius: var(--nx-radius-sm);
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-sm);
+  font-weight: 700;
+}
+
+.mgr-leave__row-action:hover,
+.mgr-leave__back:hover { background: var(--nx-primary-100); }
+
+.mgr-leave__detail h2 {
+  margin-bottom: var(--nx-sp-4);
+  font-size: var(--nx-fs-lg);
+  letter-spacing: -.025em;
+  scroll-margin-block-start: var(--nx-sp-5);
+}
+
+.mgr-leave__detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--nx-sp-2);
+  padding-bottom: var(--nx-sp-3);
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.mgr-leave__identity { display: grid; gap: var(--nx-sp-1); }
+.mgr-leave__identity strong { font-size: var(--nx-fs-md); }
+.mgr-leave__identity span { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
+.mgr-leave .nx-preview-labeled > div { font-size: var(--nx-fs-sm); }
+.mgr-leave .nx-preview-labeled dd { margin-block: 0; font-weight: 600; }
+
+.mgr-leave__reason {
+  margin-block: var(--nx-sp-4);
+  padding: var(--nx-sp-3);
+  background: var(--nx-surface-2);
+  border-radius: var(--nx-radius-sm);
+}
+
+.mgr-leave__reason h3 { font-size: var(--nx-fs-sm); }
+.mgr-leave__reason p { margin-top: var(--nx-sp-1); color: var(--nx-text-soft); }
+
+.mgr-leave__decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2);
+  margin-block-end: var(--nx-sp-2);
+}
+
+.mgr-leave__decision-actions .mgr-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  text-align: start;
+  font-size: var(--nx-fs-sm);
+}
+
+.mgr-leave__decision-actions svg { flex: none; }
+
+.mgr-leave .mgr-leave__reject-body { padding-block: var(--nx-sp-4); }
+.mgr-leave__reject-body .nx-preview-labeled > div { padding-block: var(--nx-sp-2); }
+.mgr-leave__reject-body .mgr-leave__reason { margin-block: var(--nx-sp-3); }
+
+.mgr-leave__rejection,
+.mgr-leave__field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nx-sp-4);
+}
+
+.mgr-leave__field { gap: var(--nx-sp-2); }
+.mgr-leave__field label { font-weight: 700; }
+.mgr-leave__reason-label > span,
+.mgr-leave__field label span,
+.mgr-leave__rejection p {
+  font-weight: 400;
+  font-size: var(--nx-fs-sm);
+  color: var(--nx-text-soft);
+}
+
+.mgr-leave__field textarea,
+.mgr-leave__picker {
+  min-width: 0;
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+}
+
+.mgr-leave__field textarea {
+  resize: vertical;
+  min-height: 5rem;
+  color: var(--nx-ink);
+  font: inherit;
+}
+
+.mgr-leave__field textarea::placeholder { color: var(--nx-text-soft); }
+.mgr-leave__field textarea[aria-invalid='true'] { border-color: var(--nx-danger-strong); }
+.mgr-leave__reason-label [role='alert'] { color: var(--nx-danger-strong); }
+
+.mgr-leave__attachment,
+.mgr-leave__picker {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+}
+
+.mgr-leave__picker {
+  position: relative;
+  flex: 1;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--nx-primary-700);
+}
+
+.mgr-leave__picker svg { flex: none; }
+.mgr-leave__filename { display: flex; min-width: 0; }
+.mgr-leave__filename span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mgr-leave__filename span + span { flex: none; max-width: 50%; }
+.mgr-leave__picker:hover { background: var(--nx-primary-50); }
+.mgr-leave__picker:focus-within {
+  outline: 2px solid var(--nx-focus-ring);
+  outline-offset: 2px;
+}
+
+.mgr-leave__picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mgr-leave__reject-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nx-sp-2);
+  padding-top: var(--nx-sp-4);
+  border-top: 1px solid var(--nx-border);
+}
+
+.mgr-leave__reject-actions .nx-preview-action { display: contents; }
+.mgr-leave__reject-actions small { grid-column: 1 / -1; text-align: center; }
+
+@container manager (min-width: 56rem) {
+  .mgr-leave__layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .mgr-leave__summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

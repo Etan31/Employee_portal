@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { PreviewFeedback } from '../../components/PreviewUI.jsx';
+import { managerAttendanceWeeks } from '../../data/sampleManagerAttendance.js';
+import { sampleAttendanceWeek } from '../../data/sampleAttendance.js';
+import { snapshot } from '../../data/sampleManager.js';
+import { AttendanceDetails } from './AttendanceDetails.jsx';
+import { ManagerPage } from './ManagerPage.jsx';
+import './AttendanceExceptions.css';
+
+function PunchTimes({ record }) {
+  if (record.status === 'On leave' || record.status === 'Away') {
+    return <span className="mgr-exceptions__off">{record.status}</span>;
+  }
+  const onShift = record.status === 'On shift';
+  return <span className="mgr-exceptions__times">
+    <span>In</span><strong>{record.clockIn ?? 'Missing'}</strong>
+    <span>Out</span><strong className={onShift ? 'mgr-exceptions__active' : undefined}>
+      {onShift ? 'On shift' : record.clockOut ?? 'Missing'}
+    </strong>
+  </span>;
+}
+
+function PunchCell({ member, record, onOpen }) {
+  if (!record.flagged) return <PunchTimes record={record} />;
+
+  return <button className="mgr-exceptions__issue" type="button" aria-haspopup="dialog"
+    aria-label={`${member.name}, ${record.dateLabel}, ${record.status}. Clock-in ${record.clockIn ?? 'missing'}, clock-out ${record.clockOut ?? 'missing'}. View details`}
+    onClick={() => onOpen({ member, record })}>
+    <PunchTimes record={record} />
+    <span className="mgr-exceptions__reason">
+      {record.status}<ChevronRight size={14} aria-hidden="true" />
+    </span>
+  </button>;
+}
+
+function CalendarGrid({ week, onlyExceptions, onOpen }) {
+  const [selectedDate, setSelectedDate] = useState(null);
+  const { days, flaggedDates } = week;
+  const rows = onlyExceptions ? week.rows.filter(row => row.flags.length) : week.rows;
+  const firstFlag = days.find(day => flaggedDates.has(day.date));
+  const activeDate = selectedDate && (!onlyExceptions || flaggedDates.has(selectedDate))
+    ? selectedDate : firstFlag?.date ?? days[0].date;
+
+  if (!rows.length) return <PreviewFeedback title="No exceptions this week." />;
+
+  return <>
+    <div className="mgr-exceptions__dates" role="group" aria-label="Choose a workday">
+      {days.map(day => <button key={day.date} type="button" disabled={onlyExceptions && !flaggedDates.has(day.date)}
+        aria-pressed={day.date === activeDate} onClick={() => setSelectedDate(day.date)}>
+        {day.weekday}<strong>{day.number}</strong>
+        {flaggedDates.has(day.date) && <span className="mgr-exceptions__marker">
+          <span className="nx-sr-only">Has exceptions</span>
+        </span>}
+      </button>)}
+    </div>
+    <table className="mgr-exceptions__calendar">
+      <caption className="nx-sr-only">Team clock-in and clock-out times, {week.label}, PHT</caption>
+      <thead>
+        <tr>
+          <th scope="col">Team member</th>
+          {days.map(day => <th key={day.date} scope="col" data-active={day.date === activeDate}>
+            <time dateTime={day.date} data-snapshot={day.date === sampleAttendanceWeek.businessDate}>
+              {day.weekday} <strong>{day.number}</strong>
+            </time>
+          </th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ member, records, flags }) => <tr key={member.id}
+          data-active={!onlyExceptions || flags.some(record => record.date === activeDate)}>
+          <th scope="row">
+            <div className="mgr-exceptions__member">
+              <span aria-hidden="true" className="mgr-exceptions__avatar">{member.initials}</span>
+              <div>
+                {member.name}
+                {flags.length > 0 && <span className="mgr-exceptions__flag">
+                  <Flag size={13} aria-hidden="true" />
+                  <span className="mgr-exceptions__flag-count">{flags.length === 1 ? '1 exception' : `${flags.length} exceptions`}</span>
+                  <span className="mgr-exceptions__flag-dates">
+                    <span className="nx-sr-only">Exceptions on </span>
+                    {flags.map(item => `${item.weekday} ${item.number}`).join(', ')}
+                  </span>
+                </span>}
+              </div>
+            </div>
+          </th>
+          {records.map(record => <td key={record.date} data-active={record.date === activeDate}>
+            <PunchCell member={member} record={record} onOpen={onOpen} />
+          </td>)}
+        </tr>)}
+      </tbody>
+    </table>
+  </>;
+}
+
+export function AttendanceExceptions({ state }) {
+  const [index, setIndex] = useState(managerAttendanceWeeks.length - 1);
+  const [onlyExceptions, setOnlyExceptions] = useState(false);
+  const [detail, setDetail] = useState(null);
+  const week = managerAttendanceWeeks[index];
+
+  return <ManagerPage title="Attendance Calendar" context={`As of ${snapshot}`}
+    state={state} empty="No attendance records for this period." className="mgr-exceptions">
+    <section className="mgr-panel mgr-exceptions__panel" aria-label="Weekly attendance">
+      <div className="mgr-exceptions__toolbar">
+        <div className="mgr-exceptions__period">
+          <button type="button" aria-label="Previous week" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <h2 aria-live="polite">{week.label}</h2>
+          <button type="button" aria-label="Next week" disabled={index === managerAttendanceWeeks.length - 1}
+            onClick={() => setIndex(index + 1)}>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="mgr-exceptions__filter" role="group" aria-label="Team members this week">
+          <button type="button" aria-pressed={!onlyExceptions} onClick={() => setOnlyExceptions(false)}>All members</button>
+          <button type="button" aria-pressed={onlyExceptions} onClick={() => setOnlyExceptions(true)}>
+            Exceptions <span>{week.exceptionCount}</span>
+          </button>
+        </div>
+      </div>
+      <CalendarGrid key={week.label} week={week} onlyExceptions={onlyExceptions} onOpen={setDetail} />
+    </section>
+    {detail && <AttendanceDetails {...detail} onClose={() => setDetail(null)} />}
+  </ManagerPage>;
+}

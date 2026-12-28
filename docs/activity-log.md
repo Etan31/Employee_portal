@@ -192,3 +192,124 @@ routine change records; create separate reports only when explicitly requested.
 
 - Added a fictional reporting chart and indented list using shared directory examples, with an explicit unassigned manager and work details gated by `directory.read`.
 - Disconnected the legacy directory-backed chart and provider from the Organization route so preview interactions use only local display state.
+
+## 2026-12-26 — P5 E05 Attendance history
+
+- Added fixed week and month comparisons, responsive punch history and day details using the Employee Dashboard’s attendance sample. Missing punches and unavailable durations stay distinct from zero hours.
+- Connected Time management to the attendance preview under `time.self`, bypassing the legacy clock and data provider while preserving the original source.
+
+## 2026-12-26 — P5 E06 Attendance corrections
+
+- Added a Corrections tab with fixed history, affected shifts and original and proposed punches sourced from the attendance examples.
+- Added a read-only request form with a labeled example error and a disabled submit action. The existing attendance punches and correction status remain intact after dismissal.
+- Kept the Time management heading and tabs visible while the selected panel scrolls, and confined scrolling to the dialog while a form or detail is open.
+
+## 2026-12-26 — E05 attendance boxes
+
+- Made the weekday box layout the default for Attendance history and added a Boxes/List selector. Fixed Good, Action and Missing categories make incomplete shifts easy to spot and open for review.
+
+## 2026-12-26 — E05 attendance calendar
+
+- Made React DayPicker the default Attendance history view. It lays out each month automatically and carries the selected month into List, while recorded dates retain their status and shift details.
+
+## 2026-12-27 — P5 E07 Leave balances and requests
+
+- Added a Leave tab under Time management with dated balances in hours, pending requests, history and December holidays. It shares the Employee Dashboard’s balances and pending request and the Employee Calendar’s holiday dates.
+- Added request details, a read-only request form and a cancellation confirmation. Disabled final actions and reused modal focus handling so employees can inspect the workflow without changing records.
+- The HR holiday comparison remains open because its current fixture covers May and June. Intercepted sign-in from the Time management URL landed on Dashboard in both the baseline and E07.
+
+## 2026-12-27 — E07 leave request form controls
+
+- Made leave type, requested hours and dates selectable in the request preview. The review path shows the fictional reporting manager, and the multiline reason is required for Family emergency, Other and Unpaid Leave.
+- Kept form changes local to the open dialog and submission disabled.
+
+## 2026-12-27 — P5 E08 Calendar
+
+- Added December and January sample months with equal-sized date cells, title tooltips, centered event details and a read-only agenda. The aside shares long weekend examples with Leave.
+- Reused the shared holidays and pending leave example, with `time.self` required for leave details. The Calendar route now opens the preview without initializing the legacy calendar or business data provider.
+- Kept the Calendar heading visible while the month title, selector, grid, agenda and long weekends scroll within the Calendar content area.
+
+## 2026-12-27 — P5 E09 Task Box
+
+- Added Assigned and Raised sample lists, task details and a read-only creation preview. The existing `task.self` guard protects the route, which now bypasses the legacy Task Box and data provider.
+- Shared the Employee Dashboard’s assigned tasks and added dated priority and status examples. Manager Team Tasks still uses a separate legacy fixture, so the M05 comparison remains open.
+- Centered the Create task dialog at every viewport width and kept its header reachable while the form scrolls.
+
+## 2026-12-27 — E09 Task Box workflow preview
+
+- Added preview controls for status, requests, search and filters, plus conditional blocker and handover notes and a dated activity timeline.
+- The read-only Raised by field now uses the signed-in account, keeping the creator visible alongside the sample task fields.
+
+## 2026-12-27 — P5 E10 Helpdesk
+
+- Replaced the rendered Helpdesk with a permission-gated preview for sample tickets, public conversations and FAQs. The route bypasses the legacy Helpdesk and business data provider.
+- Added read-only new-ticket and reply forms with disabled final actions. Helpdesk and the Support lists share the TKT-2002 fixture.
+- Live account verification remains open because an authorized Nexus session was unavailable.
+
+## 2026-12-27 — E09 Past ticket references
+
+- Added keyword, assignee, ID and status search across shared sample summaries for resolved and archived Task Box tickets.
+- Added temporary links for an existing task or a creation draft so employees can revisit similar outcomes during the preview.
+
+## 2026-12-27 — E10 New ticket dropdowns
+
+- Enabled Category and Priority in the New ticket preview. Selections reset when the modal closes, and submission stays disabled.
+
+## 2026-12-27 — P5 E11 HR policies
+
+- Added a read-only published policy library, article drawer and acknowledgment confirmation behind the existing `policy.read` guard. The route bypasses the legacy policies screen and business data provider.
+- Shared the published versions, effective dates and example acknowledgment totals with the HR administration list. Final acknowledgment stays disabled and the sample status remains fixed.
+- Real-account verification remains open because Computer Use could not inspect the Firefox Nexus session.
+
+## 2026-12-27 — E11 Category dropdown
+
+- Anchored the category choices beneath their trigger so opening them keeps the policy list in place. Added keyboard and outside dismissal while keeping the choices read-only.
+
+## 2026-12-27 — P5 E12 Settings
+
+- Added sample notification preferences, delivery channels and date and time formats with a fixed example. Kept switches, choices and Save disabled.
+- Routed Settings through the existing permission guard without mounting the legacy page or business data provider, so preview interactions leave browser preferences untouched.
+- Real-account verification remains open because Computer Use could not inspect the existing Nexus browser session.
+
+## 2026-12-27 — E12 format dropdowns
+
+- Anchored the date format, time format and time zone lists beneath their triggers so opening them keeps the Settings card and example display in place.
+
+## 2026-12-27 — E12 channel tooltips
+
+- Moved the four delivery channel descriptions and examples from the Channels tab to tooltips on the notification matrix headers and removed the tab.
+
+## 2026-12-27 — E04 Organization layout for larger teams
+
+- Use a department picker with headcounts and show one reporting level at a time. Provide a return path for manager drill-downs and contain large teams in a scrollable chart or list.
+- Connect each chart’s department or manager to the visible reporting level. Keep unassigned people visible outside the connected hierarchy.
+
+## 2026-12-27 — P6 Manager pages
+
+- Added the Manager dashboard and six team pages. Existing grants control each dashboard section, tool link and task summary.
+- Shared a fixed roster, attendance, leave and workload snapshot across the pages so managers see consistent examples in charts, lists and details.
+- Kept the previous implementations in source and disconnected the Manager previews from the live data provider. Reviews and assignment forms show disabled final actions.
+
+## 2026-12-27 — Manager Attendance Calendar
+
+- Replaced the exception list with a weekly calendar of team punches. Flags identify affected members and dates, and the Exceptions filter narrows the view to those members.
+- Kept the existing route and access checks. Selecting a flag shows recorded punches and any linked correction, with decisions disabled for sample data.
+
+## 2026-12-27 — Team Calendar date picker
+
+- Replaced the two preset weeks with a date picker and previous and next week controls. The toolbar now sits directly above the grid and agenda without a surrounding card.
+- The grid and agenda use the same Monday–Friday dates, approved leave and public holidays, including weeks that cross into a new year.
+
+## 2026-12-27 — Manager leave rejection
+
+- Added a required reason and one optional attachment to the rejection dialog. Managers can replace or remove the selected file.
+- Closing the preview clears both fields. Sample requests remain unchanged and files stay on the device.
+
+## 2026-12-27 — Manager task list filters
+
+- Added a searchable dropdown for current owners and task IDs, with partial matching, keyboard selection and a clear button.
+- The task count and list reflect the filter. The workload summary continues to cover the entire team.
+
+## 2026-12-27 — Team Overview punch issues
+
+- Added a panel with each affected member’s name, date and punch issue for the current sample week. Managers with attendance review access can open the same details as the Attendance Calendar or follow the calendar link.

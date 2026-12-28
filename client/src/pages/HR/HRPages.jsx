@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { DemoBanner, PageHeader, MetricCard, FilterBar, DataTable, DetailPanel, EmptyState } from "../../components/SharedUI.jsx";
+import { PUBLISHED_POLICY_EXAMPLES as POLICIES } from "../../data/policies.js";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
 import { useAppData } from "../../hooks/appData.hooks.jsx";
 import { StaffAdministration } from "../Workspace/StaffAdministration.jsx";
@@ -33,11 +34,6 @@ const LEDGER = [
 const HOLIDAYS = [
   { id: "h1", date: "2026-05-25", name: "Company Foundation Day", paid: true, year: 2026 },
   { id: "h2", date: "2026-06-12", name: "Independence Day", paid: true, year: 2026 },
-];
-
-const POLICIES = [
-  { id: "p1", title: "Code of Conduct", version: "v3", audience: "All staff", effective: "2026-01-01", acknowledged: 42, total: 50 },
-  { id: "p2", title: "Remote Work Policy", version: "v2", audience: "Engineering", effective: "2026-03-15", acknowledged: 18, total: 20 },
 ];
 
 const HR_REQUESTS = [

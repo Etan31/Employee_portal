@@ -1,11 +1,16 @@
+import { lazy } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { permittedItems } from '../../utils/access.js';
 import './Workspace.css';
 
+const ManagerDashboard = lazy(() => import('../Manager/ManagerDashboard.jsx')
+  .then(module => ({ default: module.ManagerDashboard })));
+
 export function Workspace({ workspaceId }) {
   const { permissions } = useAuth();
   const workspace = WORKSPACES.find(item => item.id === workspaceId);
+  if (workspaceId === 'manager') return <ManagerDashboard permissions={permissions} />;
   const modules = permittedItems(ROUTES, permissions).filter(item => item.workspace === workspaceId && !item.home);
   return <section className="nx-workspace">
     <header><h1 className="nx-h1">{workspace.label}</h1><p>{workspace.description}</p></header>

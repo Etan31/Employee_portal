@@ -19,7 +19,14 @@ Include these rules and the completion checks with every card.
 
 ### Scalability & Future-Proofing
 
-- Keep page components focused on rendering. Put shared UI state in feature hooks, menu definitions in the navigation registry, and API calls and response mapping in adapters.
+Apply the **SOLID principles** to new and redesigned frontend code so features can grow without requiring changes across unrelated pages.
+
+- **Single Responsibility.** Keep page components focused on rendering, shared UI state in feature hooks, menu definitions in the navigation registry, and API calls and response mapping in adapters.
+- **Open/Closed.** Add navigation entries and UI variants through the existing registry, configuration, and component composition. Keep shared components free of page-specific branches.
+- **Liskov Substitution.** Make interchangeable component and adapter implementations honor the same contracts for inputs, outputs, and behavior, including accessibility and permission checks where applicable.
+- **Interface Segregation.** Give components and hooks only the props and capabilities they need. Pass specific values and callbacks to shared UI instead of entire provider objects.
+- **Dependency Inversion.** Keep service details behind adapter contracts. Let feature hooks depend on those contracts, and pass prepared data and callbacks into reusable UI.
+
 - Use permission and capability maps with the existing `canAccess` helper to drive navigation and action visibility for Employee, Manager, HR Administrator, Support Agent, and System Admin. Keep role labels for display.
 - Design tables, drawers, and forms for paged data and explicit empty, loading, and error states. Use safe fallbacks for null or missing optional fields and tolerate new fields. Use static fixtures and inactive pagination controls during the visual phase.
 - Scope styles with explicit page or component class names and CSS variables. Follow existing folder and file naming conventions and preserve authentication, RLS, and API contracts.

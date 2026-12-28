@@ -1,0 +1,118 @@
+.attendance-calendar {
+  --attendance-calendar-nav-size: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(180px, 250px);
+  align-items: start;
+  gap: var(--nx-sp-5);
+}
+
+.attendance-calendar-month {
+  min-width: 0;
+  --rdp-accent-color: var(--nx-primary);
+  --rdp-day-height: 58px;
+  --rdp-day-width: auto;
+  --rdp-day_button-height: var(--rdp-day-height);
+  --rdp-day_button-width: 100%;
+  --rdp-day_button-border-radius: var(--nx-radius-sm);
+  --rdp-nav_button-height: var(--attendance-calendar-nav-size);
+  --rdp-nav_button-width: var(--attendance-calendar-nav-size);
+  --rdp-disabled-opacity: 1;
+  --rdp-weekday-opacity: 1;
+}
+
+.attendance-calendar-month .rdp-months { display: block; max-width: none; }
+.attendance-calendar-month .rdp-month_caption {
+  align-items: center;
+  padding-inline: var(--nx-sp-1) calc(2 * var(--attendance-calendar-nav-size) + var(--nx-sp-1));
+  font-size: var(--nx-fs-md);
+}
+
+.attendance-calendar-month :is(.rdp-button_previous, .rdp-button_next) {
+  color: var(--nx-primary-700);
+  border-radius: var(--nx-radius-sm);
+}
+.attendance-calendar-month :is(.rdp-button_previous, .rdp-button_next):hover { background: var(--nx-primary-50); }
+.attendance-calendar-month .rdp-chevron { fill: none; }
+
+.attendance-calendar-month .rdp-month_grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--nx-sp-1);
+}
+
+.attendance-calendar-month .rdp-weekday { border-radius: var(--nx-radius-sm); font-size: var(--nx-fs-xs); }
+.attendance-calendar-month .rdp-day_button { font-variant-numeric: tabular-nums; }
+.attendance-calendar-month .rdp-day_button:is(:disabled, [aria-disabled='true']) {
+  border: 1px solid var(--nx-border);
+  background: var(--nx-surface-2);
+  color: var(--nx-text-soft);
+  cursor: default;
+  opacity: 1;
+}
+
+.attendance-calendar [data-status='good'] {
+  --attendance-status-ink: var(--nx-success-strong);
+  --attendance-status-surface: var(--nx-success-soft);
+}
+
+.attendance-calendar [data-status='action'] {
+  --attendance-status-ink: var(--nx-warning-strong);
+  --attendance-status-surface: var(--nx-warning-soft);
+}
+
+.attendance-calendar [data-status='missing'] {
+  --attendance-status-ink: var(--nx-danger-strong);
+  --attendance-status-surface: var(--nx-danger-soft);
+}
+
+.attendance-calendar-month .rdp-day_button[data-status] {
+  flex-direction: column;
+  gap: var(--nx-sp-1);
+  border: 1px solid color-mix(in srgb, var(--attendance-status-ink) 30%, var(--attendance-status-surface));
+  background: var(--attendance-status-surface);
+  color: var(--attendance-status-ink);
+}
+
+.attendance-calendar-month .rdp-day_button[data-status]:hover { border-color: var(--attendance-status-ink); }
+.attendance-calendar-month time { color: var(--nx-ink); font-size: var(--nx-fs-md); font-weight: 700; }
+.attendance-calendar-day-status { display: flex; align-items: center; gap: 2px; font-size: var(--nx-fs-xs); font-weight: 700; }
+.attendance-calendar-month .rdp-footer { padding: var(--nx-sp-2) var(--nx-sp-1) 0; color: var(--nx-text-soft); }
+
+.attendance-calendar-legend {
+  display: grid;
+  gap: var(--nx-sp-3);
+  margin-top: var(--attendance-calendar-nav-size);
+  padding-inline-start: var(--nx-sp-4);
+  border-inline-start: 1px solid var(--nx-border);
+}
+
+.attendance-calendar-legend dt {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-1);
+  color: var(--attendance-status-ink);
+  font-size: var(--nx-fs-sm);
+  font-weight: 700;
+}
+
+.attendance-calendar-legend dd { margin: var(--nx-sp-1) 0 0; color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
+
+@container attendance-preview (max-width: 760px) {
+  .attendance-calendar { grid-template-columns: minmax(0, 1fr); gap: var(--nx-sp-4); }
+  .attendance-calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nx-sp-3) var(--nx-sp-4);
+    margin: 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--nx-border);
+    padding: var(--nx-sp-3) 0 0;
+  }
+}
+
+@container attendance-preview (max-width: 560px) {
+  .attendance-calendar-month { --rdp-day-height: 46px; }
+  .attendance-calendar-month .rdp-month_grid { border-spacing: 2px var(--nx-sp-1); }
+  .attendance-calendar-day-status > span { display: none; }
+}

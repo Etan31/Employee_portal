@@ -1,0 +1,48 @@
+.mgr-exceptions__request {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-3);
+}
+
+.mgr-exceptions__identity span,
+.mgr-exceptions__comparison dt {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.mgr-exceptions__correction,
+.mgr-exceptions__review,
+.mgr-exceptions__identity,
+.mgr-exceptions__comparison,
+.mgr-exceptions__decisions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nx-sp-4);
+  align-content: start;
+}
+
+.mgr-exceptions__identity { gap: var(--nx-sp-1); }
+.mgr-exceptions__identity strong,
+.mgr-exceptions__correction h3 { font-size: var(--nx-fs-md); }
+.mgr-exceptions__comparison { gap: var(--nx-sp-2); }
+.mgr-exceptions__comparison > div {
+  padding: var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface-2);
+}
+.mgr-exceptions__comparison > div:last-child { background: var(--nx-primary-50); }
+.mgr-exceptions__comparison dd {
+  margin: var(--nx-sp-1) 0 0;
+  font-size: var(--nx-fs-lg);
+  font-weight: 700;
+}
+
+.mgr-exceptions__decisions .nx-preview-action { align-content: start; margin: 0; }
+
+@container manager (min-width: 540px) {
+  .mgr-exceptions__comparison,
+  .mgr-exceptions__decisions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,259 @@
+.mgr-tasks__context {
+  margin-top: var(--nx-sp-1);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.mgr-tasks__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--nx-sp-4) 0 var(--nx-sp-5);
+  padding: var(--nx-sp-3) 0;
+  background: var(--nx-surface-2);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+}
+
+.mgr-tasks__metrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--nx-sp-1);
+  padding-inline: clamp(8px, 2cqi, 20px);
+}
+
+.mgr-tasks__metrics > div + div { border-inline-start: 1px solid var(--nx-border); }
+.mgr-tasks__metrics dt { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
+.mgr-tasks__metrics dd { margin: 0; font-size: clamp(1.25rem, 3cqi, 1.625rem); font-weight: 700; line-height: 1.2; }
+
+.mgr-tasks__workload-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--nx-sp-5);
+}
+
+.mgr-tasks__chart { height: 242px; }
+.mgr-tasks__workload .nx-preview-table { font-size: var(--nx-fs-sm); }
+.mgr-tasks__workload .nx-preview-table :is(caption, th, td) { padding: var(--nx-sp-2); }
+.mgr-tasks__workload .nx-preview-table :is(th, td):last-child { width: 28%; text-align: end; }
+.mgr-tasks__workload .nx-preview-table th { background: var(--nx-surface-2); color: var(--nx-text-soft); }
+.mgr-tasks__workload .nx-preview-table td:last-child { font-weight: 700; }
+.mgr-tasks__mobile-bar, .mgr-tasks__mobile-label { display: none; }
+
+.mgr-tasks__toolbar,
+.mgr-tasks__title,
+.mgr-tasks__filter {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-3);
+}
+
+.mgr-tasks__toolbar, .mgr-tasks__title {
+  flex-wrap: wrap;
+  row-gap: var(--nx-sp-2);
+}
+
+.mgr-tasks__toolbar { justify-content: space-between; }
+.mgr-tasks__title > span, .mgr-tasks__empty {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.mgr-tasks__filter {
+  position: relative;
+  width: min(100%, 23rem);
+  padding-inline-start: var(--nx-sp-3);
+  gap: 0;
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  color: var(--nx-text-soft);
+  background: var(--nx-surface);
+}
+
+.mgr-tasks__filter:focus-within {
+  border-color: var(--nx-focus-ring);
+  box-shadow: 0 0 0 2px var(--nx-primary-100);
+}
+
+.mgr-tasks__filter svg { flex: none; }
+.mgr-tasks__filter input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  padding-inline: var(--nx-sp-2);
+  border: none;
+  background: transparent;
+  color: var(--nx-ink);
+  font: inherit;
+}
+
+.mgr-tasks__filter input::placeholder { color: var(--nx-text-soft); }
+.mgr-tasks .mgr-tasks__filter input:focus-visible { outline: none; }
+.mgr-tasks__filter button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-radius: var(--nx-radius-sm);
+}
+
+.mgr-tasks__filter button:hover { background: var(--nx-primary-50); color: var(--nx-primary-700); }
+.mgr-tasks__filter button[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.mgr-tasks__suggestions {
+  position: absolute;
+  z-index: 2;
+  inset-inline: -1px;
+  inset-block-start: calc(100% + var(--nx-sp-2));
+  max-height: min(26rem, 55dvh, calc(var(--menu-room) - var(--nx-sp-4)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--nx-sp-1);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius);
+  box-shadow: var(--nx-shadow-lg);
+  background: var(--nx-surface);
+  font-size: var(--nx-fs-sm);
+}
+
+.mgr-tasks__suggestions[data-above='true'] {
+  inset-block: auto calc(100% + var(--nx-sp-2));
+}
+
+.mgr-tasks__group {
+  font-size: var(--nx-fs-xs);
+  font-weight: 700;
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  background: var(--nx-surface-2);
+  border-radius: var(--nx-radius-sm);
+}
+
+.mgr-tasks__suggestions [role='option'] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--nx-sp-3);
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  min-height: 44px;
+  border-radius: var(--nx-radius-sm);
+  cursor: pointer;
+}
+
+.mgr-tasks__suggestions strong { color: var(--nx-ink); font-weight: 600; }
+.mgr-tasks__suggestions [role='group']:first-child:not(:only-child) [role='option'] span,
+.mgr-tasks__suggestions [role='group']:last-child strong { white-space: nowrap; }
+.mgr-tasks__suggestions [role='option'] span { text-align: end; }
+.mgr-tasks__suggestions [role='option']:hover { background: var(--nx-primary-50); }
+.mgr-tasks__suggestions [aria-selected='true'] { background: var(--nx-primary-100); }
+.mgr-tasks__empty { text-align: center; padding-block: var(--nx-sp-5); }
+
+.mgr-tasks__table {
+  margin-top: var(--nx-sp-3);
+  font-size: var(--nx-fs-sm);
+}
+
+.mgr-tasks__table thead { background: var(--nx-surface-2); color: var(--nx-text-soft); }
+.mgr-tasks__table tbody tr:hover { background: var(--nx-surface-2); }
+.mgr-tasks__table tbody :is(th, td) { vertical-align: middle; }
+.mgr-tasks__table tbody tr:last-child > * { border-bottom: 0; }
+.mgr-tasks__table tbody th { width: 32%; padding-block: var(--nx-sp-1); }
+.mgr-tasks__table tbody td:nth-child(4) { width: 24%; }
+
+.mgr-tasks__open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--nx-sp-2);
+  padding: var(--nx-sp-1) 0;
+  text-align: start;
+  color: var(--nx-primary-700);
+}
+
+.mgr-tasks__task-title { display: block; font-weight: 700; }
+.mgr-tasks__open:hover .mgr-tasks__task-title { text-decoration: underline; }
+.mgr-tasks__open svg, .mgr-tasks__options svg { flex: none; }
+.mgr-tasks__id { display: block; color: var(--nx-text-soft); font-size: var(--nx-fs-xs); font-weight: 600; }
+
+.mgr-tasks__detail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2);
+}
+
+.mgr-tasks__description { margin: var(--nx-sp-3) 0 var(--nx-sp-1); color: var(--nx-text-soft); }
+.mgr-tasks__assignment { margin-top: var(--nx-sp-4); }
+.mgr-tasks__assignment h3 { font-size: var(--nx-fs-base); }
+.mgr-tasks__assignment .nx-preview-labeled dd { color: var(--nx-ink); font-weight: 700; }
+.mgr-tasks__options { margin-top: var(--nx-sp-3); }
+.mgr-tasks__options > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-sp-2);
+}
+
+.mgr-tasks__options > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.mgr-tasks__options li small { display: block; }
+
+@container manager (width < 750px) {
+  .mgr-tasks__table :is(tbody, tr, th, td) { display: block; }
+  .mgr-tasks__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mgr-tasks__table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nx-sp-2) var(--nx-sp-3);
+    margin-top: var(--nx-sp-2);
+    padding: var(--nx-sp-2) var(--nx-sp-3) var(--nx-sp-3);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius);
+  }
+
+  .mgr-tasks__table tbody :is(th, td, td:nth-child(4)) { width: auto; padding: 0; border: 0; }
+  .mgr-tasks__table tbody th { grid-column: 1 / -1; }
+  .mgr-tasks__mobile-label {
+    display: block;
+    margin-bottom: var(--nx-sp-1);
+    color: var(--nx-text-soft);
+    font-size: var(--nx-fs-xs);
+    font-weight: 600;
+  }
+}
+
+@container manager (width < 650px) {
+  .mgr-tasks__filter { width: 100%; }
+  .mgr-tasks__chart { display: none; }
+  .mgr-tasks__workload-layout { grid-template-columns: minmax(0, 1fr); }
+  .mgr-tasks__workload-person { display: grid; gap: var(--nx-sp-1); }
+  .mgr-tasks__mobile-bar {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--nx-primary-100);
+  }
+
+  .mgr-tasks__mobile-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--nx-primary);
+  }
+}
+
+@container manager (width < 320px) {
+  .mgr-tasks__metrics dt { font-size: var(--nx-fs-xs); }
+  .mgr-tasks__table tbody tr { grid-template-columns: minmax(0, 1fr); }
+}

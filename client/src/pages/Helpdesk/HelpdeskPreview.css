@@ -1,0 +1,312 @@
+.helpdesk-preview {
+  max-width: 76rem;
+  margin-inline: auto;
+  color: var(--nx-text);
+  overflow-wrap: anywhere;
+}
+
+.helpdesk-preview__header,
+.helpdesk-preview__intro,
+.helpdesk-preview__detail-labels,
+.helpdesk-preview__conversation-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+}
+
+.helpdesk-preview__header,
+.helpdesk-preview__conversation-heading { justify-content: space-between; }
+.helpdesk-preview__header { margin-block-end: var(--nx-sp-5); }
+
+.helpdesk-preview h1 {
+  color: var(--nx-ink);
+  font-size: var(--nx-fs-2xl);
+  line-height: 1.25;
+}
+
+.helpdesk-preview__intro { margin-block-start: var(--nx-sp-2); }
+.helpdesk-preview__intro p { color: var(--nx-text-soft); }
+
+.helpdesk-preview__new,
+.helpdesk-preview__reply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-sp-2);
+  min-height: 44px;
+  padding: var(--nx-sp-2) var(--nx-sp-4);
+  border-radius: var(--nx-radius-sm);
+  font-size: var(--nx-fs-base);
+  font-weight: 700;
+}
+
+.helpdesk-preview__new { background: var(--nx-primary-600); color: var(--nx-surface); }
+.helpdesk-preview__new:is(:hover, :active) { background: var(--nx-primary-700); }
+.helpdesk-preview__reply {
+  border: 1px solid var(--nx-border-strong);
+  color: var(--nx-primary-700);
+  background: var(--nx-surface);
+}
+.helpdesk-preview__reply:is(:hover, :active) { background: var(--nx-primary-50); }
+
+.helpdesk-preview__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.5fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'inbox detail' 'faq detail';
+  align-items: start;
+  gap: var(--nx-sp-4);
+}
+
+.helpdesk-preview__layout--feedback {
+  grid-template: 'inbox faq' auto / repeat(2, minmax(0, 1fr));
+}
+
+.helpdesk-preview__card {
+  min-width: 0;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-surface);
+  box-shadow: var(--nx-shadow-sm);
+}
+
+.helpdesk-preview__inbox { grid-area: inbox; }
+.helpdesk-preview__detail { grid-area: detail; }
+.helpdesk-preview__faq { grid-area: faq; }
+.helpdesk-preview__inbox,
+.helpdesk-preview__faq { padding: var(--nx-sp-4); }
+.helpdesk-preview__inbox > header,
+.helpdesk-preview__faq > header { margin-block-end: var(--nx-sp-3); }
+
+.helpdesk-preview__tickets,
+.helpdesk-preview__faq ul,
+.helpdesk-preview__messages { list-style: none; }
+.helpdesk-preview__tickets { display: grid; gap: var(--nx-sp-2); }
+
+.helpdesk-preview__ticket {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'ref status chevron' 'subject subject chevron' 'meta meta chevron';
+  align-items: center;
+  gap: var(--nx-sp-1) var(--nx-sp-2);
+  padding: var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  color: var(--nx-text);
+  text-align: start;
+}
+
+.helpdesk-preview__ticket:hover { background: var(--nx-surface-2); }
+.helpdesk-preview__ticket[aria-pressed='true'] {
+  border-color: var(--nx-primary);
+  background: var(--nx-primary-50);
+  box-shadow: inset 3px 0 var(--nx-primary);
+}
+
+.helpdesk-preview__reference {
+  grid-area: ref;
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.helpdesk-preview__ticket .nx-preview-status { grid-area: status; }
+.helpdesk-preview .nx-preview-status--progress {
+  background: var(--nx-primary-100);
+  color: var(--nx-primary-700);
+}
+
+.helpdesk-preview__subject {
+  grid-area: subject;
+  font-size: var(--nx-fs-base);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.helpdesk-preview__metadata {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-1) var(--nx-sp-3);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+}
+
+.helpdesk-preview__ticket-chevron { grid-area: chevron; color: var(--nx-primary-700); }
+
+.helpdesk-preview__detail-header,
+.helpdesk-preview__description,
+.helpdesk-preview__conversation { padding: var(--nx-sp-4) var(--nx-sp-5); }
+
+.helpdesk-preview__detail-header h2 {
+  margin-block-start: var(--nx-sp-2);
+  color: var(--nx-ink);
+  font-size: var(--nx-fs-xl);
+  line-height: 1.3;
+  scroll-margin-block-start: var(--nx-sp-5);
+}
+
+.helpdesk-preview__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nx-sp-3);
+  margin-block-start: var(--nx-sp-4);
+}
+
+.helpdesk-preview__facts dt,
+.helpdesk-preview__message-byline { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
+.helpdesk-preview__facts dd { font-size: var(--nx-fs-sm); font-weight: 700; }
+
+.helpdesk-preview__description,
+.helpdesk-preview__conversation { border-block-start: 1px solid var(--nx-border); }
+.helpdesk-preview__description { background: var(--nx-surface-2); }
+.helpdesk-preview__description h3,
+.helpdesk-preview__conversation h3 { font-size: var(--nx-fs-md); color: var(--nx-ink); }
+.helpdesk-preview__description p,
+.helpdesk-preview__messages p { font-size: var(--nx-fs-base); margin-block-start: var(--nx-sp-1); }
+
+.helpdesk-preview__conversation-heading { margin-block-end: var(--nx-sp-3); }
+.helpdesk-preview__messages > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--nx-sp-3);
+  padding-block: var(--nx-sp-3);
+  border-block-start: 1px solid var(--nx-border);
+}
+.helpdesk-preview__messages > li:last-child { padding-block-end: 0; }
+.helpdesk-preview__speaker-icon {
+  display: grid;
+  place-items: center;
+  width: var(--nx-sp-6);
+  height: var(--nx-sp-6);
+  border-radius: var(--nx-radius-sm);
+  color: var(--nx-primary-700);
+  background: var(--nx-primary-50);
+}
+
+.helpdesk-preview__message-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--nx-sp-1) var(--nx-sp-2); }
+.helpdesk-preview__message-byline strong { color: var(--nx-ink); font-size: var(--nx-fs-sm); }
+
+.helpdesk-preview__faq li { border-block-start: 1px solid var(--nx-border); }
+.helpdesk-preview__faq button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-sp-2);
+  min-height: 44px;
+  width: 100%;
+  text-align: start;
+  color: var(--nx-text);
+  font-size: var(--nx-fs-base);
+  font-weight: 600;
+}
+.helpdesk-preview__faq button:is(:hover, [aria-expanded='true']) { color: var(--nx-primary-700); }
+.helpdesk-preview__faq button svg { flex: none; }
+.helpdesk-preview__faq button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.helpdesk-preview__faq p { padding-block-end: var(--nx-sp-3); color: var(--nx-text-soft); font-size: var(--nx-fs-base); }
+
+.helpdesk-preview__skeleton { display: grid; gap: var(--nx-sp-2); margin-block-start: var(--nx-sp-3); }
+.helpdesk-preview__skeleton span {
+  min-height: var(--nx-sp-7);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface-2);
+  border: 1px solid var(--nx-border);
+}
+
+.helpdesk-preview__dialog {
+  inset: 0;
+  margin: auto;
+  width: min(34rem, calc(100% - var(--nx-sp-6)));
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.helpdesk-preview__dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.helpdesk-preview__dialog .nx-preview-dialog__body { overflow: auto; overscroll-behavior: contain; }
+.helpdesk-preview__dialog .nx-preview-dialog__header button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--nx-radius-sm);
+  color: var(--nx-text);
+  background: var(--nx-surface-2);
+}
+.helpdesk-preview__dialog .nx-preview-dialog__header button:hover { background: var(--nx-primary-50); }
+
+.helpdesk-preview__form-intro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-sp-2); }
+.helpdesk-preview__form-intro p { font-weight: 700; }
+.helpdesk-preview__form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--nx-sp-3); }
+.helpdesk-preview__form-field { display: grid; gap: var(--nx-sp-2); min-width: 0; margin-block: var(--nx-sp-3); }
+.helpdesk-preview__form-pair .helpdesk-preview__form-field { margin: 0; }
+
+.helpdesk-preview__dialog label { font-size: var(--nx-fs-base); font-weight: 600; }
+.helpdesk-preview__form-field :is(textarea, select) {
+  padding: var(--nx-sp-3);
+  color: var(--nx-text);
+  background: var(--nx-surface-2);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  font-size: var(--nx-fs-base);
+  font-weight: 400;
+}
+.helpdesk-preview__form-field textarea { resize: none; }
+.helpdesk-preview__form-field select { cursor: pointer; }
+
+.helpdesk-preview__attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  color: var(--nx-text-soft);
+  cursor: not-allowed;
+  text-align: start;
+}
+.helpdesk-preview__attachment svg { flex: none; }
+
+.helpdesk-preview__form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--nx-sp-2) var(--nx-sp-4);
+  margin-block-start: var(--nx-sp-4);
+  padding-block-start: var(--nx-sp-4);
+  border-block-start: 1px solid var(--nx-border);
+}
+.helpdesk-preview__form-actions .nx-preview-action { margin: 0; }
+.helpdesk-preview__form-actions .nx-preview-action button {
+  min-height: 44px;
+  justify-self: start;
+  padding: var(--nx-sp-2) var(--nx-sp-4);
+  border-radius: var(--nx-radius-sm);
+  font-weight: 700;
+}
+
+@media (max-width: 1050px) {
+  .helpdesk-preview__layout {
+    grid-template: 'inbox' auto 'detail' auto 'faq' auto / minmax(0, 1fr);
+  }
+  .helpdesk-preview__layout--feedback { grid-template: 'inbox' auto 'faq' auto / minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .helpdesk-preview__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-block-end: var(--nx-sp-4);
+  }
+  .helpdesk-preview__header > div { display: contents; }
+  .helpdesk-preview__new { grid-area: 1 / 2; }
+  .helpdesk-preview__intro { grid-column: 1 / -1; margin-block-start: 0; }
+  .helpdesk-preview__detail-header,
+  .helpdesk-preview__description,
+  .helpdesk-preview__conversation { padding-inline: var(--nx-sp-4); }
+  .helpdesk-preview__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .helpdesk-preview__form-pair { grid-template-columns: minmax(0, 1fr); }
+  .helpdesk-preview__dialog .nx-preview-dialog__body {
+    padding-block-end: max(var(--nx-sp-4), env(safe-area-inset-bottom));
+  }
+}
