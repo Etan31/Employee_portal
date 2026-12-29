@@ -1,4 +1,5 @@
 import { departments, leaveDistribution, leaveTrend } from '../../data/sampleHR.js';
+import { categoryTick, isAmount, textOr } from '../Workspace/dashboardValues.js';
 
 const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
 const labelAxis = {
@@ -42,13 +43,17 @@ function comparisonOptions(unit) {
   return {
     ...chartOptions,
     indexAxis: 'y',
-    scales: { x: valueAxis, y: labelAxis },
+    scales: { x: valueAxis, y: { ...labelAxis, ticks: { ...labelAxis.ticks, callback: categoryTick } } },
     plugins: tooltipOptions(unit),
   };
 }
 
-export const departmentValues = departments.map(({ name, count }) => ({ label: name, amount: count }));
-export const leaveTypeValues = leaveDistribution.map(({ label, hours }) => ({ label, amount: hours }));
+export const departmentValues = (departments ?? []).map(item => ({
+  label: textOr(item?.name, 'Department unavailable'), amount: isAmount(item?.count) ? item.count : null,
+}));
+export const leaveTypeValues = (leaveDistribution ?? []).map(item => ({
+  label: textOr(item?.label, 'Leave type unavailable'), amount: isAmount(item?.hours) ? item.hours : null,
+}));
 
 // The dashboard and the report share a single headcount series and axis configuration.
 export const headcountData = comparisonData(departmentValues, 'Active employees');
