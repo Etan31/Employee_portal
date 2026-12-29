@@ -1,15 +1,11 @@
-import { createClient } from '@supabase/supabase-js'
+import { AuthClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
-
-let client;
-
-// Keep a single client for the authenticated session.
-export const supabase = new Proxy({}, {
-  get(_target, property) {
-    client ??= createClient(supabaseUrl, supabaseAnonKey);
-    const value = client[property];
-    return typeof value === 'function' ? value.bind(client) : value;
-  },
-});
+// Keep the SDK's session refresh, invitation callbacks and cross-tab sign-out.
+// Only the same-origin identity service communicates with the Supabase project.
+export const supabase = {
+  auth: new AuthClient({
+    url: new URL('/api/identity/auth/v1', window.location.origin).href,
+    storageKey: import.meta.env.AUTH_STORAGE_KEY,
+    fetch: (url, options) => fetch(url, { ...options, credentials: 'omit', cache: 'no-store' }),
+  }),
+};
