@@ -9,6 +9,7 @@ import {
   LayoutDashboard, ListChecks, UserRound, Clock3, UsersRound, CalendarDays, FileText,
   MessageSquare, Network, PanelLeftClose, PanelLeftOpen, X, Menu, ChevronDown,
   ContactRound, GitBranch, BookOpen, Scale, Inbox, ChartColumn,
+  KeyRound, Flag, Plug, ShieldCheck, Activity, CalendarCheck,
 } from 'lucide-react';
 import { SearchPreview } from './SearchPreview.jsx';
 import { NotificationPreview } from './NotificationPreview.jsx';
@@ -21,6 +22,8 @@ const NAV_ICONS = {
   users: UsersRound, calendar: CalendarDays, 'file-text': FileText, 'message-square': MessageSquare,
   network: Network, contact: ContactRound, 'git-branch': GitBranch, 'book-open': BookOpen,
   scale: Scale, inbox: Inbox, 'chart-column': ChartColumn,
+  'key-round': KeyRound, flag: Flag, plug: Plug, 'shield-check': ShieldCheck,
+  activity: Activity, 'calendar-check': CalendarCheck,
 };
 const NAV_GROUPS = [
   { label: 'Overview', ids: ['dashboard'] },
@@ -73,11 +76,18 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const currentRoute = ROUTES.find(item => item.route === `#/${activeRoute}`);
   const currentWorkspace = WORKSPACES.find(item => item.id === currentRoute?.workspace);
 
+  // Direct links and dashboard shortcuts can land below the visible tool list.
+  useEffect(() => {
+    if (mobile && !mobileNavOpen) return;
+    sidebarRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [activeRoute, mobile, mobileNavOpen, showLabels, sidebarRef]);
+
   useEffect(() => {
     const viewport = window.matchMedia('(max-width: 900px)');
     const resize = () => setDrawerOpen(false);
     const navigate = () => {
       setDrawerOpen(false); setProfileOpen(false); setNotifyOpen(false); setSearchOpen(false);
+      mainRef.current?.scrollTo(0, 0);
       mainRef.current?.focus();
     };
     viewport.addEventListener('change', resize);

@@ -172,7 +172,7 @@ dialog.nx-confirm-dialog { inset: 0; margin: auto; width: 400px; max-width: calc
 .nx-sidebar__apps-btn { justify-content: flex-start; background: var(--nx-primary-50); color: var(--nx-primary-700); }
 .nx-sidebar__apps-btn:hover { background: var(--nx-primary-100); filter: none; }
 .nx-layout--collapsed .nx-sidebar__apps-btn { justify-content: center; padding: var(--nx-sp-2); }
-.nx-sidebar__nav { padding: var(--nx-sp-2) 0 var(--nx-sp-4); }
+.nx-sidebar__nav { padding: var(--nx-sp-2) 0 var(--nx-sp-4); scroll-padding-block: var(--nx-sp-4); }
 .nx-sidebar__group { margin-bottom: var(--nx-sp-2); }
 .nx-sidebar__group-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--nx-sp-2); min-height: 40px; padding: var(--nx-sp-2) var(--nx-sp-4); color: var(--nx-text-soft); font-size: var(--nx-fs-xs); font-weight: 700; cursor: pointer; list-style: none; overflow-wrap: anywhere; }
 .nx-sidebar__group-heading::-webkit-details-marker { display: none; }

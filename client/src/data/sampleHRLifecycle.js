@@ -1,4 +1,5 @@
 import { departments, lifecycleStages, workRecordsById } from './sampleHR.js';
+import { samplePendingHire } from './samplePeople.js';
 
 const nia = workRecordsById.get('sample-person-nia-garcia');
 const elliot = workRecordsById.get('sample-person-elliot-reed');
@@ -37,9 +38,8 @@ const cases = {
       reason: 'Confirm the reporting line before the planned start.',
     },
     {
-      id: 'sample-lifecycle-mateo-reyes', name: 'Mateo Reyes', initials: 'MR',
-      employeeNumber: 'NX-1109', title: 'Frontend Engineer',
-      department: amir.department, managerName: amir.name, email: 'mateo.reyes@example.com',
+      id: 'sample-lifecycle-mateo-reyes', ...samplePendingHire, title: 'Frontend Engineer',
+      department: amir.department, managerName: amir.name,
       startDateLabel: '11 January 2027', employmentStatus: 'Awaiting onboarding',
       milestoneLabel: 'Planned start', milestoneDate: '11 Jan 2027',
       status: 'Request pending', tone: 'warning',

@@ -19,7 +19,16 @@ export const SHARED_ROUTES = [
 export const WORKSPACES = [
   { id: 'admin', label: 'System Administration', permission: 'admin.workspace', home: 1,
     description: 'Manage account access and system configuration.',
-    modules: [['accounts', 'Accounts', 'account.read'], ['roles', 'Roles & Permissions', 'role.assign'], ['organization', 'Organization Configuration', 'org.configure'], ['feature-flags', 'Feature Flags', 'feature_flag.manage'], ['integrations', 'Integrations', 'integration.manage'], ['audit', 'Security Audit', 'audit.read_security'], ['health', 'System Health', 'system.health'], ['fallback-approvals', 'Fallback Leave Approvals', 'leave.approve_fallback']] },
+    modules: [
+      ['accounts', 'Accounts', 'account.read', 'users'],
+      ['roles', 'Roles & Permissions', 'role.assign', 'key-round'],
+      ['organization', 'Organization Configuration', 'org.configure', 'network'],
+      ['feature-flags', 'Feature Flags', 'feature_flag.manage', 'flag'],
+      ['integrations', 'Integrations', 'integration.manage', 'plug'],
+      ['audit', 'Security Audit', 'audit.read_security', 'shield-check'],
+      ['health', 'System Health', 'system.health', 'activity'],
+      ['fallback-approvals', 'Fallback Leave Approvals', 'leave.approve_fallback', 'calendar-check'],
+    ] },
   { id: 'hr', label: 'HR Administration', permission: 'hr.workspace', home: 2,
     description: 'People operations and employee records within your authorized scope.',
     modules: [

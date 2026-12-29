@@ -1,9 +1,10 @@
 import { LAPTOP_SUPPORT_REQUEST, TRAINING_FOLDER_REQUEST } from './sampleHelpdesk.js';
+import { sampleSupportAgent } from './samplePeople.js';
 
 // One fixed snapshot for the inbox, assignments, escalations and reporting previews.
 export const scope = 'IT and Facilities';
 export const asOf = 'May 15, 2026 · 10:00 AM PHT';
-export const agentName = 'Sam Lee';
+export const agentName = sampleSupportAgent.name;
 export const summary = {
   open: 8, unassigned: 4, urgent: 1, assigned: 3, atRisk: 2, breached: 1, flagged: 3, unknown: 1,
 };
