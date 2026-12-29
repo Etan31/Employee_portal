@@ -8,9 +8,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:rbac": "node --test tests/*.test.mjs",
-    "test:rbac:browser": "node tests/rbac.browser.mjs",
-    "test:identity:browser": "node tests/identity.browser.mjs",
+    "test:rbac": "node --test tests/unit/*.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 tests/browser/*.browser.mjs",
+    "test:rbac:browser": "node tests/browser/rbac.browser.mjs",
+    "test:identity:browser": "node tests/browser/identity.browser.mjs",
     "sync:identity": "node scripts/sync-identity.mjs"
   },
   "dependencies": {

@@ -2,8 +2,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { ROUTES, WORKSPACES } from '../client/src/data/nav.js';
-import { canAccess, homeRoute, loginDestination, authorizedWorkspace } from '../client/src/utils/access.js';
+import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
+import { canAccess, homeRoute, loginDestination, authorizedWorkspace } from '../../client/src/utils/access.js';
 
 const db = new PGlite();
 const ids = Object.fromEntries(['admin', 'employee', 'manager', 'hr_administrator', 'support_agent', 'other', 'custom', 'inactive', 'unassigned'].map((name, index) => [name, `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}`]));

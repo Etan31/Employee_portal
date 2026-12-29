@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { seedDemoSession } from '../client/src/data/demoPersonas.js';
-import { validateDemoEntities } from '../client/src/data/demoContracts.js';
-import { applyDemoOperation, demoWorkingHours } from '../client/src/data/demoOperations.js';
-import { demoBalance, effectiveDemoEvents, selectDemo } from '../client/src/data/demoSelectors.js';
-import { dispatchDemoOperation, executeDemoOperation } from '../client/src/data/demoStore.js';
-import { DEMO_SESSION_KEY, readDemoSession, resetDemoSession, subscribeDemoSession } from '../client/src/data/demoSession.js';
-import { legacyDemoAppData, legacyDemoTaskCommand } from '../client/src/data/demoPageAdapters.js';
+import { seedDemoSession } from '../fixtures/demo/demoPersonas.js';
+import { validateDemoEntities } from '../fixtures/demo/demoContracts.js';
+import { applyDemoOperation, demoWorkingHours } from '../fixtures/demo/demoOperations.js';
+import { demoBalance, effectiveDemoEvents, selectDemo } from '../fixtures/demo/demoSelectors.js';
+import { dispatchDemoOperation, executeDemoOperation } from '../fixtures/demo/demoStore.js';
+import { DEMO_SESSION_KEY, readDemoSession, resetDemoSession, subscribeDemoSession } from '../fixtures/demo/demoSession.js';
+import { legacyDemoAppData, legacyDemoTaskCommand } from '../fixtures/demo/demoPageAdapters.js';
 
 const employee = 'demo-emp-001', manager = 'demo-emp-002', hr = 'demo-emp-003', admin = 'demo-emp-005', multi = 'demo-emp-006';
 const annual = 'demo-leave-annual';
@@ -189,7 +189,7 @@ test('store persists shared entities through remounts, new module imports and re
   const input = { title: 'Session task', description: 'Keep draft', priority: 'medium', due_date: '2026-12-10' };
   const saved = dispatchDemoOperation('employee', { type: 'task.create', payload: input });
   assert.ok(saved.id.startsWith('demo-task-'));
-  const reloaded = await import(`../client/src/data/demoStore.js?refresh=${Date.now()}`);
+  const reloaded = await import(`../fixtures/demo/demoStore.js?refresh=${Date.now()}`);
   assert.ok((await reloaded.readDemoEntities('employee', 'tasks')).some(row => row.id === saved.id));
   assert.equal(reloaded.readDemoEntities('admin', 'tasks').some(row => row.id === saved.id), false);
   const before = entries.get(DEMO_SESSION_KEY);

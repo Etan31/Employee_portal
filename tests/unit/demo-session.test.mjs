@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { DEMO_PERSONAS, seedDemoSession } from '../client/src/data/demoPersonas.js';
-import { DEMO_SESSION_KEY, demoDirectory, readDemoSession, resetDemoSession, updateDemoProfile, updateDemoSession } from '../client/src/data/demoSession.js';
+import { DEMO_PERSONAS, seedDemoSession } from '../fixtures/demo/demoPersonas.js';
+import { DEMO_SESSION_KEY, demoDirectory, readDemoSession, resetDemoSession, updateDemoProfile, updateDemoSession } from '../fixtures/demo/demoSession.js';
 
 let entries;
 beforeEach(() => {

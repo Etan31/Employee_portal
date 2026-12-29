@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ROUTES, WORKSPACES } from '../client/src/data/nav.js';
-import { canAccess, isRouteAuthorized, homeRoute, authorizedWorkspace } from '../client/src/utils/access.js';
+import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
+import { canAccess, isRouteAuthorized, homeRoute, authorizedWorkspace } from '../../client/src/utils/access.js';
 
 test('protected route supports explicit roles, grants and combinations without admin bypass', () => {
   const auth={roles:[{code:'employee'},{code:'manager'}],permissions:['manager.workspace','leave.approve']};

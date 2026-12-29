@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { managerCalendarWeek, shiftDate } from '../client/src/data/sampleManagerCalendar.js';
+import { managerCalendarWeek, shiftDate } from '../../client/src/data/sampleManagerCalendar.js';
 
 test('any date opens the Monday–Friday workweek, including weekends and leap years', () => {
   const week = managerCalendarWeek('2028-02-29');

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 process.env.SUPABASE_URL = 'http://127.0.0.1:59999';
 process.env.SUPABASE_SECRET_KEY = 'test-only-key';
-const { createVerifyToken, requirePermission, requireOwner } = await import('../server/middleware/auth.middleware.js');
+const { createVerifyToken, requirePermission, requireOwner } = await import('../../server/middleware/auth.middleware.js');
 const access = { active: true, roles: [{code:'employee'}], permissions: ['profile.self'], profile:{id:'user-a'} };
 function response() { return { statusCode:200, status(n) { this.statusCode=n; return this; }, json(body) { this.body=body; return this; } }; }
 function client(overrides = {}) { return { auth: { getUser: async () => ({data:{user:{id:'user-a'}}}) }, rpc: async () => ({data:access}), ...overrides }; }

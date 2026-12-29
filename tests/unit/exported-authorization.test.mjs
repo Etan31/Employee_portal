@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { exportedAuthorizationFixture } from './helpers/exported-authorization.mjs';
-import { ROUTES, SHARED_ROUTES, WORKSPACES } from '../client/src/data/nav.js';
-import { loginDestination, canAccess, homeRoute, authorizedWorkspace } from '../client/src/utils/access.js';
-import { resolveAccessContext } from '../shared/authorization.js';
+import { exportedAuthorizationFixture } from '../helpers/exported-authorization.mjs';
+import { ROUTES, SHARED_ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
+import { loginDestination, canAccess, homeRoute, authorizedWorkspace } from '../../client/src/utils/access.js';
+import { resolveAccessContext } from '../../shared/authorization.js';
 
 const followup = fs.readFileSync('supabase/migrations/007_hr_support_authorization.sql', 'utf8');
 

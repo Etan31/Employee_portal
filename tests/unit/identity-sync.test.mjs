@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { syncIdentityAccounts } from '../server/services/identity-sync.service.js';
+import { syncIdentityAccounts } from '../../server/services/identity-sync.service.js';
 
 test('Auth synchronization retries failures and only removes the processed revision',async()=>{
   const bans=[],deletes=[];

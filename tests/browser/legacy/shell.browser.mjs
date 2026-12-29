@@ -1,33 +1,24 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
-import { chromium } from 'playwright';
-import { ROUTES, WORKSPACES } from '../client/src/data/nav.js';
-import { canAccess } from '../client/src/utils/access.js';
+import { ROUTES, WORKSPACES } from '../../../client/src/data/nav.js';
+import { canAccess } from '../../../client/src/utils/access.js';
 
-const origin = 'http://127.0.0.1:5189';
-const service = 'http://127.0.0.1:59999';
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5189', '--strictPort'], {
-  env: { ...process.env, VITE_SUPABASE_URL: service, VITE_SUPABASE_PUBLISHABLE_KEY: 'test-only-key' }, stdio: 'pipe', windowsHide: true,
-});
-let browser, page;
+import { startPortal } from '../../helpers/portal-browser.mjs';
+const portal = await startPortal();
+const { browser, origin } = portal;
+let page;
 const pageErrors = [];
 const focused = locator => locator.evaluate(element => element === document.activeElement);
 try {
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Shell preview did not start')), 20000);
-    server.stdout.on('data', chunk => { if (chunk.toString().includes('127.0.0.1')) { clearTimeout(timer); resolve(); } });
-    server.on('exit', code => { clearTimeout(timer); reject(new Error(`Preview exited ${code}`)); });
-  });
-  browser = await chromium.launch({ channel: 'msedge', headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const userMulti = { id: '00000000-0000-0000-0000-000000000002', email: 'multi@example.test', aud: 'authenticated', role: 'authenticated' };
   const multiPermissions = ['dashboard.read', 'hr.workspace', 'employee.read_private', 'manager.workspace', 'team.read', 'profile.self', 'preferences.self', 'directory.read'];
   const serviceRequests = [];
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.origin === origin) return route.continue();
-    if (url.origin !== service) return route.abort();
+    if (url.origin !== origin) return route.abort();
+    if (!url.pathname.startsWith('/api/identity/')) return route.continue();
+    url.pathname = url.pathname.slice('/api/identity'.length);
     serviceRequests.push({ path: url.pathname, method: route.request().method() });
     let body = {};
     if (url.pathname === '/auth/v1/token') body = { access_token: 'multi-token', refresh_token: 'multi-refresh', expires_in: 3600, token_type: 'bearer', user: userMulti };
@@ -121,8 +112,9 @@ try {
   let directoryAttempts = 0, logoutAttempts = 0, notificationAccess = false;
   await live.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.origin === origin) return route.continue();
-    if (url.origin !== service) return route.abort();
+    if (url.origin !== origin) return route.abort();
+    if (!url.pathname.startsWith('/api/identity/')) return route.continue();
+    url.pathname = url.pathname.slice('/api/identity'.length);
     let status = 200, body = {};
     if (url.pathname === '/auth/v1/token') body = { access_token: 'test-token', refresh_token: 'test-refresh', expires_in: 3600, token_type: 'bearer', user };
     else if (url.pathname === '/auth/v1/user') body = user;
@@ -176,4 +168,4 @@ try {
 } catch (error) {
   if (page && !page.isClosed()) { await mkdir('tests/artifacts', { recursive: true }); await page.screenshot({ path: 'tests/artifacts/f04-failure.png', fullPage: true }); console.error(await page.locator('body').innerText()); }
   throw error;
-} finally { await browser?.close(); server.kill(); }
+} finally { await portal.close(); }

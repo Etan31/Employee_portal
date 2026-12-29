@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AuthProvider } from '../../client/src/hooks/auth.hooks.jsx';
-import { DataTable, DetailPanel, ConfirmDialog } from '../../client/src/components/SharedUI.jsx';
+import { DataTable, DetailPanel, ConfirmDialog } from './SharedUI.jsx';
 import '../../client/src/styles/global.css';
 import '../../client/src/layouts/DashboardLayout/DashboardLayout.css';
+import './shell-controls.css';
 
 function Controls() {
   const [selected, setSelected] = useState(null);
@@ -27,4 +27,4 @@ function Controls() {
     </div>
   </main>;
 }
-createRoot(document.getElementById('root')).render(<AuthProvider><Controls /></AuthProvider>);
+createRoot(document.getElementById('root')).render(<Controls />);

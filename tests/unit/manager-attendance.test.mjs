@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sampleAttendanceMonth, sampleAttendanceWeek } from '../client/src/data/sampleAttendance.js';
-import { attendanceTrend, exceptions, team } from '../client/src/data/sampleManager.js';
-import { managerAttendanceWeeks } from '../client/src/data/sampleManagerAttendance.js';
+import { sampleAttendanceMonth, sampleAttendanceWeek } from '../../client/src/data/sampleAttendance.js';
+import { attendanceTrend, exceptions, team } from '../../client/src/data/sampleManager.js';
+import { managerAttendanceWeeks } from '../../client/src/data/sampleManagerAttendance.js';
 
 const currentWeek = managerAttendanceWeeks.at(-1);
 

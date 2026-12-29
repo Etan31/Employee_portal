@@ -1,20 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
+import { preview } from 'vite';
+import { startPortal } from '../helpers/portal-browser.mjs';
 
-const origin = 'http://127.0.0.1:5186';
-const service = 'http://127.0.0.1:59999';
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5186', '--strictPort'], {
-  env: { ...process.env, VITE_SUPABASE_URL: service, VITE_SUPABASE_PUBLISHABLE_KEY: 'test-only-key' }, stdio: 'pipe', windowsHide: true,
-});
-let browser, productionServer;
+const portal = await startPortal();
+const { browser, origin } = portal;
+const endpoint = '/api/identity';
+let productionServer;
 try {
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Preview did not start')), 20000);
-    server.stdout.on('data', data => { if (data.toString().includes('127.0.0.1')) { clearTimeout(timer); resolve(); } });
-    server.on('exit', code => { clearTimeout(timer); reject(new Error(`Preview exited ${code}`)); });
-  });
-  browser = await chromium.launch({ channel: 'msedge', headless: true });
   const users = {
     a: { id: '00000000-0000-0000-0000-000000000001', email: 'a@example.test', aud: 'authenticated', role: 'authenticated' },
     b: { id: '00000000-0000-0000-0000-000000000002', email: 'b@example.test', aud: 'authenticated', role: 'authenticated' },
@@ -24,9 +16,9 @@ try {
   let holdA = false, heldA = false, releaseA;
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.origin === origin) return route.continue();
-    if (url.origin !== service) return route.abort();
-    const path = url.pathname;
+    if (url.origin !== origin) return route.abort();
+    if (!url.pathname.startsWith(endpoint + '/')) return route.continue();
+    const path = url.pathname.slice(endpoint.length);
     requests.push({ path, method: route.request().method(), body: route.request().postData() });
     let body = {}, status = 200;
     const auth = route.request().headers().authorization || '';
@@ -121,29 +113,30 @@ try {
   const expired = await browser.newContext();
   await expired.addInitScript(() => {
     sessionStorage.setItem('nx:demoRole', 'admin');
-    localStorage.setItem('sb-127-auth-token', JSON.stringify({ access_token: 'expired', refresh_token: 'expired-refresh', expires_at: 1,
+    localStorage.setItem('sb-nexus-auth-token', JSON.stringify({ access_token: 'expired', refresh_token: 'expired-refresh', expires_at: 1,
       user: { id: 'expired-user', email: 'expired@example.test', aud: 'authenticated', role: 'authenticated' } }));
   });
+  let refreshAttempts = 0;
   await expired.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.origin === origin) return route.continue();
-    if (url.origin === service && url.pathname === '/auth/v1/token') return route.fulfill({ status: 400, json: { error: 'invalid_grant', error_description: 'Expired session' } });
+    if (url.origin !== origin) return route.abort();
+    if (!url.pathname.startsWith(endpoint + '/')) return route.continue();
+    if (url.pathname === endpoint + '/auth/v1/token') {
+      refreshAttempts++;
+      return route.fulfill({ status: 400, json: { error: 'invalid_grant', error_description: 'Expired session' } });
+    }
     return route.abort();
   });
   const expiredPage = await expired.newPage();
   await expiredPage.goto(`${origin}/#/accounts`);
   await expiredPage.getByRole('button', { name: 'Log In', exact: true }).waitFor();
+  assert.ok(refreshAttempts > 0);
   assert.equal(await expiredPage.getByLabel('Demo role').count(), 0);
   assert.equal(await expiredPage.getByRole('heading', { name: 'Invitations & Accounts' }).count(), 0);
   await expired.close();
 
-  const productionOrigin = 'http://127.0.0.1:5187';
-  productionServer = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '5187', '--strictPort'], { stdio: 'pipe', windowsHide: true });
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Production preview did not start')), 20000);
-    productionServer.stdout.on('data', data => { if (data.toString().includes('127.0.0.1')) { clearTimeout(timer); resolve(); } });
-    productionServer.on('exit', code => { clearTimeout(timer); reject(new Error(`Production preview exited ${code}`)); });
-  });
+  productionServer = await preview({ preview: { host: '127.0.0.1', port: 0, strictPort: false } });
+  const productionOrigin = new URL(productionServer.resolvedUrls.local[0]).origin;
   const production = await browser.newContext();
   await production.addInitScript(() => sessionStorage.setItem('nx:demoRole', 'admin'));
   await production.route('**/*', route => new URL(route.request().url()).origin === productionOrigin ? route.continue() : route.abort());
@@ -155,7 +148,6 @@ try {
   await production.close();
   console.log('PASS live session boundary, stale response and identity isolation, obsolete storage, access denial and production entry');
 } finally {
-  await browser?.close();
-  productionServer?.kill();
-  server.kill();
+  await productionServer?.close();
+  await portal.close();
 }

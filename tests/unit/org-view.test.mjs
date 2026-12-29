@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { staffTree } from '../client/src/utils/staff-tree.js';
-import { flattenOrgTree } from '../client/src/utils/orgData.js';
-import { seedDemoSession } from '../client/src/data/demoPersonas.js';
-import { applyDemoOperation } from '../client/src/data/demoOperations.js';
-import { selectDemo } from '../client/src/data/demoSelectors.js';
+import { staffTree } from '../fixtures/demo/staff-tree.js';
+import { flattenOrgTree } from '../fixtures/demo/orgData.js';
+import { seedDemoSession } from '../fixtures/demo/demoPersonas.js';
+import { applyDemoOperation } from '../fixtures/demo/demoOperations.js';
+import { selectDemo } from '../fixtures/demo/demoSelectors.js';
 
 const person = (id, manager_id = null) => ({ id, manager_id, name: id, position: 'Staff', unit: 'Operations' });
 

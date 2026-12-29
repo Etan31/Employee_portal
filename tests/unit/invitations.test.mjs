@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendStaffInvitation } from '../server/services/invitations.service.js';
+import { sendStaffInvitation } from '../../server/services/invitations.service.js';
 
 function client({ deliveryFails=false, finishFails=false, recovery=null, claimFails=false }={}) {
   const calls=[];

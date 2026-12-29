@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
-const origin='http://127.0.0.1:5181';
-const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5181','--strictPort'],{
-  env:{...process.env,VITE_SUPABASE_URL:'http://127.0.0.1:59998',VITE_SUPABASE_PUBLISHABLE_KEY:'test-only-key'},stdio:'pipe',windowsHide:true,
-});
-let browser;
+import { startPortal } from '../../helpers/portal-browser.mjs';
+const portal = await startPortal();
+const { browser, origin } = portal;
 try {
-  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Preview timeout')),20000);
-    server.stdout.on('data',chunk=>{if(chunk.toString().includes('127.0.0.1')){clearTimeout(timer);resolve();}});
-    server.on('exit',code=>{clearTimeout(timer);reject(new Error(`Preview exited ${code}`));});});
-  browser=await chromium.launch({channel:'msedge',headless:true});
   for(const persona of ['hr','admin','employee','invite']) {
     const context=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});
     const page=await context.newPage(); const errors=[]; page.on('pageerror',error=>errors.push(error.message));
@@ -18,8 +10,8 @@ try {
     let accepted=false, saved, requested=false, suspended=false;
     const permissions=['dashboard.read','directory.read','org.read','profile.self',...(persona==='hr'?['hr.workspace','employee.update_employment']:persona==='admin'?['admin.workspace','account.read','account.invite','account.deactivate']:[])];
     const record={id:'00000000-0000-0000-0000-000000000002',first_name:'New',last_name:'Staff',work_email:'new@example.test',employee_no:'N-2',job_title:'Coordinator',department_id:'dept',department:'Operations',employment_status:'pending_onboarding',account_status:'invited',invitation_state:'requested'};
-    await context.route('http://127.0.0.1:59998/**',async route=>{
-      const path=new URL(route.request().url()).pathname; let body={},status=200;
+    await context.route(origin + '/api/identity/**',async route=>{
+      const path=new URL(route.request().url()).pathname.slice('/api/identity'.length); let body={},status=200;
       if(path==='/auth/v1/token') body={access_token:'token',refresh_token:'refresh',expires_in:3600,token_type:'bearer',user};
       else if(path==='/auth/v1/user') body=user;
       else if(path.endsWith('/get_access_context')) body={active:persona!=='invite'||accepted,onboarding:persona==='invite'&&!accepted,
@@ -68,4 +60,4 @@ try {
     assert.equal(requested,false); assert.deepEqual(errors,[]);
     await context.close(); console.log(`PASS identity browser ${persona}`);
   }
-} finally { await browser?.close(); server.kill(); }
+} finally { await portal.close(); }

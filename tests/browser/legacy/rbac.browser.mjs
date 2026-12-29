@@ -1,21 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
-import { WORKSPACES, ROUTES } from '../client/src/data/nav.js';
-import { canAccess } from '../client/src/utils/access.js';
-import { exportedAuthorizationFixture } from './helpers/exported-authorization.mjs';
-const origin='http://127.0.0.1:5179';
-const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5179','--strictPort'],{
-  env:{...process.env,VITE_SUPABASE_URL:'http://127.0.0.1:59999',VITE_SUPABASE_PUBLISHABLE_KEY:'test-only-key'},stdio:'pipe',windowsHide:true,
-});
-let browser, fixture;
+import { WORKSPACES, ROUTES } from '../../../client/src/data/nav.js';
+import { canAccess } from '../../../client/src/utils/access.js';
+import { exportedAuthorizationFixture } from '../../helpers/exported-authorization.mjs';
+import { startPortal } from '../../helpers/portal-browser.mjs';
+const portal = await startPortal();
+const { browser, origin } = portal;
+let fixture;
 try {
-  await new Promise((resolve,reject)=>{
-    const timeout=setTimeout(()=>reject(new Error('Preview did not start')),20000);
-    server.stdout.on('data',data=>{if(data.toString().includes('127.0.0.1')){clearTimeout(timeout);resolve();}});
-    server.on('exit',code=>{clearTimeout(timeout);reject(new Error(`Preview exited ${code}`));});
-  });
-  browser=await chromium.launch({channel:'msedge',headless:true});
   fixture=await exportedAuthorizationFixture();
   async function scenario(workspace,options={}) {
     const context=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});
@@ -29,8 +20,8 @@ try {
     }
     const user={id:resolved.profile.id,email:'staff@example.test',aud:'authenticated',role:'authenticated'};
     let denied=options.denied, saved=null, adminRequests=0;
-    await context.route('http://127.0.0.1:59999/**',async route=>{
-      const path=new URL(route.request().url()).pathname;
+    await context.route(origin + '/api/identity/**',async route=>{
+      const path=new URL(route.request().url()).pathname.slice('/api/identity'.length);
       let body={},status=200;
       if(path==='/auth/v1/token') body={access_token:'test-token',refresh_token:'test-refresh',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,token_type:'bearer',user};
       else if(path==='/auth/v1/user') body=user;
@@ -123,7 +114,6 @@ try {
   await scenario(null,{denied:true});
   await scenario(null,{failure:true});
 } finally {
-  await browser?.close();
   await fixture?.db.close();
-  server.kill();
+  await portal.close();
 }
