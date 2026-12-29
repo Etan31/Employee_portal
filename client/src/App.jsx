@@ -67,7 +67,7 @@ const OrganizationConfig = lazy(() => import("./pages/Admin/OrganizationConfig.j
 const FeatureFlags = lazy(() => import("./pages/Admin/FeatureFlags.jsx").then((m) => ({ default: m.FeatureFlags })));
 const Integrations = lazy(() => import("./pages/Admin/Integrations.jsx").then((m) => ({ default: m.Integrations })));
 const SecurityAudit = lazy(() => import("./pages/Admin/SecurityAudit.jsx").then((m) => ({ default: m.SecurityAudit })));
-const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.SystemHealth })));
+const SystemHealth = lazy(() => import("./pages/Admin/SystemHealth.jsx").then((m) => ({ default: m.SystemHealth })));
 const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
