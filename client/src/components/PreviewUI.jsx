@@ -31,11 +31,12 @@ export function ChartFrame({ children, className = 'nx-preview-chart' }) {
 
 export function PreviewField({ label, value, hint }) {
   const id = useId();
-  return <label className="nx-preview-field"><span>{label}</span><input readOnly value={value ?? ''} aria-describedby={hint ? id : undefined} />{hint && <small id={id}>{hint}</small>}</label>;
+  return <label className="nx-preview-field"><span id={id}>{label}</span><input readOnly value={value ?? ''} aria-labelledby={id} aria-describedby={hint ? `${id}-hint` : undefined} />{hint && <small id={`${id}-hint`}>{hint}</small>}</label>;
 }
 
 export function PreviewAction({ children, explanation = 'This action is unavailable in the preview.' }) {
-  return <div className="nx-preview-action"><button type="button" disabled>{children}</button><small>{explanation}</small></div>;
+  const id = useId();
+  return <div className="nx-preview-action"><button type="button" disabled aria-describedby={id}>{children}</button><small id={id}>{explanation}</small></div>;
 }
 
 export function PreviewForm({ children }) {
@@ -65,7 +66,7 @@ export function PreviewOptions({ label, options, overlay = false, scrollable = f
 }
 
 export function PreviewTabs({ tabs, selected, onSelect }) {
-  return <div className="nx-preview-tabs" aria-label="Sections">{tabs.map(tab => <button key={tab.id} type="button" aria-pressed={selected === tab.id} onClick={() => onSelect(tab.id)}>{tab.label}</button>)}</div>;
+  return <div className="nx-preview-tabs" role="group" aria-label="Sections">{tabs.map(tab => <button key={tab.id} type="button" aria-pressed={selected === tab.id} onClick={() => onSelect(tab.id)}>{tab.label}</button>)}</div>;
 }
 
 export function PreviewDialog({ title, onClose, children, variant = 'detail', className = `nx-preview-dialog nx-preview-dialog--${variant}`, header, bodyClassName = 'nx-preview-dialog__body' }) {

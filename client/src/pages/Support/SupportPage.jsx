@@ -1,7 +1,6 @@
 import { WorkspacePreview } from '../../components/WorkspacePreview.jsx';
 import { PreviewStatus } from '../../components/PreviewUI.jsx';
 import { asOf, scope } from '../../data/sampleSupport.js';
-import './SupportPage.css';
 
 const feedback = {
   skeleton: 'Loading support information…',
