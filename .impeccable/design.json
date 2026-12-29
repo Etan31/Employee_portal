@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T10:36:12.844Z",
+  "title": "Design System: Nexus Employee Portal",
+  "extensions": {
+    "colorMeta": {
+      "nexus-blue": {
+        "role": "primary",
+        "displayName": "Nexus Blue",
+        "canonical": "#2563eb",
+        "tonalRamp": [
+          "oklch(15% 0.033 264)",
+          "oklch(27% 0.073 264)",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "oklch(72% 0.13 259)",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "action-blue": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#1d4ed8",
+        "tonalRamp": [
+          "oklch(15% 0.033 264)",
+          "oklch(27% 0.073 264)",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "oklch(72% 0.13 259)",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "deep-blue": {
+        "role": "primary",
+        "displayName": "Deep Blue",
+        "canonical": "#1e40af",
+        "tonalRamp": [
+          "oklch(15% 0.033 264)",
+          "oklch(27% 0.073 264)",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "oklch(72% 0.13 259)",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "blue-wash": {
+        "role": "primary",
+        "displayName": "Blue Wash",
+        "canonical": "#eff6ff",
+        "tonalRamp": [
+          "oklch(15% 0.033 264)",
+          "oklch(27% 0.073 264)",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "oklch(72% 0.13 259)",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "blue-line": {
+        "role": "primary",
+        "displayName": "Blue Line",
+        "canonical": "#dbeafe",
+        "tonalRamp": [
+          "oklch(15% 0.033 264)",
+          "oklch(27% 0.073 264)",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "oklch(72% 0.13 259)",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "sky-accent": {
+        "role": "secondary",
+        "displayName": "Sky Accent",
+        "canonical": "#38bdf8",
+        "tonalRamp": [
+          "oklch(15% 0.063 233)",
+          "oklch(27% 0.104 233)",
+          "oklch(38% 0.129 233)",
+          "oklch(50% 0.139 233)",
+          "oklch(61% 0.131 233)",
+          "oklch(73% 0.104 233)",
+          "oklch(84% 0.067 233)",
+          "oklch(95% 0.022 233)"
+        ]
+      },
+      "success-ink": {
+        "role": "tertiary",
+        "displayName": "Success Ink",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "oklch(15% 0.062 150)",
+          "oklch(27% 0.103 150)",
+          "oklch(38% 0.127 150)",
+          "oklch(50% 0.137 150)",
+          "oklch(61% 0.129 150)",
+          "oklch(73% 0.103 150)",
+          "oklch(84% 0.066 150)",
+          "oklch(95% 0.021 150)"
+        ]
+      },
+      "success-wash": {
+        "role": "tertiary",
+        "displayName": "Success Wash",
+        "canonical": "#dcfce7",
+        "tonalRamp": [
+          "oklch(15% 0.062 150)",
+          "oklch(27% 0.103 150)",
+          "oklch(38% 0.127 150)",
+          "oklch(50% 0.137 150)",
+          "oklch(61% 0.129 150)",
+          "oklch(73% 0.103 150)",
+          "oklch(84% 0.066 150)",
+          "oklch(95% 0.021 150)"
+        ]
+      },
+      "warning-ink": {
+        "role": "tertiary",
+        "displayName": "Warning Ink",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "oklch(15% 0.066 49)",
+          "oklch(27% 0.109 49)",
+          "oklch(38% 0.135 49)",
+          "oklch(50% 0.146 49)",
+          "oklch(61% 0.137 49)",
+          "oklch(73% 0.109 49)",
+          "oklch(84% 0.07 49)",
+          "oklch(95% 0.023 49)"
+        ]
+      },
+      "warning-wash": {
+        "role": "tertiary",
+        "displayName": "Warning Wash",
+        "canonical": "#fef3c7",
+        "tonalRamp": [
+          "oklch(15% 0.066 49)",
+          "oklch(27% 0.109 49)",
+          "oklch(38% 0.135 49)",
+          "oklch(50% 0.146 49)",
+          "oklch(61% 0.137 49)",
+          "oklch(73% 0.109 49)",
+          "oklch(84% 0.07 49)",
+          "oklch(95% 0.023 49)"
+        ]
+      },
+      "danger-ink": {
+        "role": "tertiary",
+        "displayName": "Danger Ink",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "oklch(15% 0.073 28)",
+          "oklch(27% 0.12 28)",
+          "oklch(38% 0.149 28)",
+          "oklch(50% 0.16 28)",
+          "oklch(61% 0.151 28)",
+          "oklch(73% 0.12 28)",
+          "oklch(84% 0.077 28)",
+          "oklch(95% 0.025 28)"
+        ]
+      },
+      "danger-wash": {
+        "role": "tertiary",
+        "displayName": "Danger Wash",
+        "canonical": "#fee2e2",
+        "tonalRamp": [
+          "oklch(15% 0.073 28)",
+          "oklch(27% 0.12 28)",
+          "oklch(38% 0.149 28)",
+          "oklch(50% 0.16 28)",
+          "oklch(61% 0.151 28)",
+          "oklch(73% 0.12 28)",
+          "oklch(84% 0.077 28)",
+          "oklch(95% 0.025 28)"
+        ]
+      },
+      "violet-ink": {
+        "role": "tertiary",
+        "displayName": "Violet Ink",
+        "canonical": "#7c3aed",
+        "tonalRamp": [
+          "oklch(15% 0.073 293)",
+          "oklch(27% 0.12 293)",
+          "oklch(38% 0.149 293)",
+          "oklch(50% 0.16 293)",
+          "oklch(61% 0.151 293)",
+          "oklch(73% 0.12 293)",
+          "oklch(84% 0.077 293)",
+          "oklch(95% 0.025 293)"
+        ]
+      },
+      "violet-wash": {
+        "role": "tertiary",
+        "displayName": "Violet Wash",
+        "canonical": "#ede9fe",
+        "tonalRamp": [
+          "oklch(15% 0.073 293)",
+          "oklch(27% 0.12 293)",
+          "oklch(38% 0.149 293)",
+          "oklch(50% 0.16 293)",
+          "oklch(61% 0.151 293)",
+          "oklch(73% 0.12 293)",
+          "oklch(84% 0.077 293)",
+          "oklch(95% 0.025 293)"
+        ]
+      },
+      "body-canvas": {
+        "role": "neutral",
+        "displayName": "Body Canvas",
+        "canonical": "#f3f6fb",
+        "tonalRamp": [
+          "oklch(15% 0.003 261)",
+          "oklch(27% 0.006 261)",
+          "oklch(38% 0.007 261)",
+          "oklch(50% 0.007 261)",
+          "oklch(61% 0.007 261)",
+          "oklch(73% 0.006 261)",
+          "oklch(84% 0.004 261)",
+          "oklch(95% 0.001 261)"
+        ]
+      },
+      "shell-canvas": {
+        "role": "neutral",
+        "displayName": "Shell Canvas",
+        "canonical": "#f8fafc",
+        "tonalRamp": [
+          "oklch(15% 0.002 248)",
+          "oklch(27% 0.003 248)",
+          "oklch(38% 0.003 248)",
+          "oklch(50% 0.003 248)",
+          "oklch(61% 0.003 248)",
+          "oklch(73% 0.003 248)",
+          "oklch(84% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "white-surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "canonical": "#e3e9f2",
+        "tonalRamp": [
+          "oklch(15% 0.006 258)",
+          "oklch(27% 0.01 258)",
+          "oklch(38% 0.013 258)",
+          "oklch(50% 0.014 258)",
+          "oklch(61% 0.013 258)",
+          "oklch(73% 0.01 258)",
+          "oklch(84% 0.007 258)",
+          "oklch(95% 0.002 258)"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Strong Border",
+        "canonical": "#d3dde9",
+        "tonalRamp": [
+          "oklch(15% 0.009 253)",
+          "oklch(27% 0.015 253)",
+          "oklch(38% 0.018 253)",
+          "oklch(50% 0.02 253)",
+          "oklch(61% 0.019 253)",
+          "oklch(73% 0.015 253)",
+          "oklch(84% 0.009 253)",
+          "oklch(95% 0.003 253)"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#0f172a",
+        "tonalRamp": [
+          "oklch(15% 0.018 266)",
+          "oklch(27% 0.03 266)",
+          "oklch(38% 0.037 266)",
+          "oklch(50% 0.04 266)",
+          "oklch(61% 0.037 266)",
+          "oklch(73% 0.03 266)",
+          "oklch(84% 0.019 266)",
+          "oklch(95% 0.006 266)"
+        ]
+      },
+      "slate-text": {
+        "role": "neutral",
+        "displayName": "Slate Text",
+        "canonical": "#1e293b",
+        "tonalRamp": [
+          "oklch(15% 0.017 260)",
+          "oklch(27% 0.028 260)",
+          "oklch(38% 0.034 260)",
+          "oklch(50% 0.037 260)",
+          "oklch(61% 0.035 260)",
+          "oklch(73% 0.028 260)",
+          "oklch(84% 0.018 260)",
+          "oklch(95% 0.006 260)"
+        ]
+      },
+      "slate-soft": {
+        "role": "neutral",
+        "displayName": "Slate Soft",
+        "canonical": "#475569",
+        "tonalRamp": [
+          "oklch(15% 0.017 257)",
+          "oklch(27% 0.028 257)",
+          "oklch(38% 0.035 257)",
+          "oklch(50% 0.037 257)",
+          "oklch(61% 0.035 257)",
+          "oklch(73% 0.028 257)",
+          "oklch(84% 0.018 257)",
+          "oklch(95% 0.006 257)"
+        ]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#94a3b8",
+        "tonalRamp": [
+          "oklch(15% 0.016 257)",
+          "oklch(27% 0.026 257)",
+          "oklch(38% 0.033 257)",
+          "oklch(50% 0.035 257)",
+          "oklch(61% 0.033 257)",
+          "oklch(73% 0.026 257)",
+          "oklch(84% 0.017 257)",
+          "oklch(95% 0.005 257)"
+        ]
+      },
+      "logo-navy": {
+        "role": "neutral",
+        "displayName": "Logo Navy",
+        "canonical": "#060a18",
+        "tonalRamp": [
+          "oklch(15% 0.014 269)",
+          "oklch(27% 0.023 269)",
+          "oklch(38% 0.029 269)",
+          "oklch(50% 0.031 269)",
+          "oklch(61% 0.029 269)",
+          "oklch(73% 0.023 269)",
+          "oklch(84% 0.015 269)",
+          "oklch(95% 0.005 269)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Dashboard title",
+        "purpose": "Fluid dashboard titles such as Employee dashboard."
+      },
+      "headline": {
+        "displayName": "Shared heading",
+        "purpose": "The shared page heading utility."
+      },
+      "title": {
+        "displayName": "Panel title",
+        "purpose": "Employee Dashboard section headings."
+      },
+      "body": {
+        "displayName": "Workspace body",
+        "purpose": "Compact workspace copy and metric context."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Short status labels, sample notices and quiet annotations."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        "purpose": "Ambient edge for white cards."
+      },
+      {
+        "name": "raised-panel",
+        "value": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+        "purpose": "Local overlays such as settings and queue details."
+      },
+      {
+        "name": "overlay",
+        "value": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+        "purpose": "Header disclosures and Employee Dashboard details."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "Shared easing for short state transitions."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Shared entrance easing token."
+      },
+      {
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Row, action and field feedback."
+      },
+      {
+        "name": "standard",
+        "value": "250ms",
+        "purpose": "Auth loading entrance and shared transition timing."
+      },
+      {
+        "name": "slow",
+        "value": "400ms",
+        "purpose": "Longest shared timing token."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1200px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "560px"
+      },
+      {
+        "name": "short-height",
+        "value": "450px"
+      },
+      {
+        "name": "employee-dashboard-wide-container",
+        "value": "960px"
+      },
+      {
+        "name": "employee-dashboard-stack-container",
+        "value": "740px"
+      },
+      {
+        "name": "employee-dashboard-compact-container",
+        "value": "460px"
+      },
+      {
+        "name": "employee-dashboard-row-container",
+        "value": "340px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled action used for account setup.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Complete account setup</button>",
+      "css": ".ds-primary {\n  min-height: 44px;\n  padding: 12px 16px;\n  border: 1px solid var(--nx-primary-600, #1d4ed8);\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-primary-600, #1d4ed8);\n  color: var(--nx-surface, #fff);\n  font: 400 16px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n  cursor: pointer;\n}\n.ds-primary:hover { background: var(--nx-primary-700, #1e40af); }\n.ds-primary:focus-visible { outline: 2px solid var(--nx-focus-ring, #2563eb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered profile action for opening a prepared detail.",
+      "html": "<button type=\"button\" class=\"ds-secondary\">View contact preview</button>",
+      "css": ".ds-secondary {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 44px;\n  padding: 8px 16px;\n  border: 1px solid var(--nx-border-strong, #d3dde9);\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-surface, #fff);\n  color: var(--nx-primary-700, #1e40af);\n  font: 600 13px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n  cursor: pointer;\n  transition: background-color var(--nx-dur-fast, 150ms) var(--nx-ease, cubic-bezier(0, 0, 0.2, 1));\n}\n.ds-secondary:hover, .ds-secondary:active { background: var(--nx-primary-50, #eff6ff); }\n.ds-secondary:focus-visible { outline: 2px solid var(--nx-primary-700, #1e40af); outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .ds-secondary { transition: none; } }"
+    },
+    {
+      "name": "Notification icon button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Quiet 44px header utility with a compact unread count.",
+      "html": "<button type=\"button\" class=\"ds-bell\" aria-label=\"Notifications, 3 unread examples\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></svg><span aria-hidden=\"true\" class=\"ds-count\">3</span></button>",
+      "css": ".ds-bell {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 44px;\n  height: 44px;\n  padding: 0;\n  border: 0;\n  border-radius: var(--nx-radius-sm, 8px);\n  background: transparent;\n  color: var(--nx-text-soft, #475569);\n  cursor: pointer;\n}\n.ds-bell:hover, .ds-bell:active { background: var(--nx-primary-50, #eff6ff); color: var(--nx-primary-700, #1e40af); }\n.ds-bell:focus-visible { outline: 2px solid var(--nx-primary-700, #1e40af); outline-offset: 2px; }\n.ds-count {\n  position: absolute;\n  inset: 0 0 auto auto;\n  box-sizing: border-box;\n  min-width: 18px;\n  padding: 0 4px;\n  border-radius: var(--nx-radius, 12px);\n  background: var(--nx-danger-strong, #b91c1c);\n  color: var(--nx-surface, #fff);\n  font: 600 12px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}"
+    },
+    {
+      "name": "Unavailable command",
+      "kind": "button",
+      "refersTo": "button-disabled",
+      "description": "Disabled mark-all button with nearby guidance.",
+      "html": "<div class=\"ds-unavailable\"><button type=\"button\" disabled aria-describedby=\"ds-mark-all-hint\">Mark all read</button><small id=\"ds-mark-all-hint\">Marking notifications as read is unavailable in this preview.</small></div>",
+      "css": ".ds-unavailable {\n  display: grid;\n  gap: 4px;\n  width: min(160px, 100%);\n  color: var(--nx-text-soft, #475569);\n  font: 400 13px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}\n.ds-unavailable button:disabled {\n  min-height: 32px;\n  padding: 4px 8px;\n  border: 1px solid var(--nx-border-strong, #d3dde9);\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-surface-2, #f8fafc);\n  color: var(--nx-text-soft, #475569);\n  opacity: 1;\n  font: inherit;\n  cursor: not-allowed;\n}"
+    },
+    {
+      "name": "Read-only field",
+      "kind": "input",
+      "refersTo": "field-readonly",
+      "description": "Labeled example value from the search disclosure.",
+      "html": "<label class=\"ds-readonly\">Search example<input readonly value=\"Pages and people\" aria-describedby=\"ds-search-hint\"><small id=\"ds-search-hint\">Fixed example. Typing, searching and opening results are unavailable.</small></label>",
+      "css": ".ds-readonly {\n  display: grid;\n  gap: 8px;\n  width: min(360px, 100%);\n  color: var(--nx-text, #1e293b);\n  font: 400 16px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}\n.ds-readonly input {\n  box-sizing: border-box;\n  width: 100%;\n  min-width: 0;\n  padding: 12px;\n  border: 1px solid var(--nx-border-strong, #d3dde9);\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-surface-2, #f8fafc);\n  color: var(--nx-text, #1e293b);\n  font: 400 13.3333px/normal \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}\n.ds-readonly input:focus-visible { outline: 2px solid var(--nx-focus-ring, #2563eb); outline-offset: 2px; }\n.ds-readonly small { color: var(--nx-text-soft, #475569); }"
+    },
+    {
+      "name": "Positive status",
+      "kind": "chip",
+      "refersTo": "status-positive",
+      "description": "Text and soft green for a completed state.",
+      "html": "<span class=\"ds-status\">Complete</span>",
+      "css": ".ds-status {\n  display: inline-block;\n  padding: 4px 8px;\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-success-soft, #dcfce7);\n  color: var(--nx-success-strong, #15803d);\n  font: 600 12px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}"
+    },
+    {
+      "name": "Grouped sidebar",
+      "kind": "nav",
+      "refersTo": "nav-current",
+      "description": "An expandable task group with a visible current page.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Example sidebar\"><details open><summary>My workspace <svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><ul><li><a href=\"#ds-current-dashboard\" id=\"ds-current-dashboard\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></svg>Dashboard</a></li><li><a href=\"#ds-attendance-link\" id=\"ds-attendance-link\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 8v4h4\"/></svg>Time Management</a></li></ul></details></nav>",
+      "css": ".ds-nav {\n  width: min(252px, 100%);\n  border-right: 1px solid var(--nx-border, #e3e9f2);\n  background: var(--nx-surface, #fff);\n  color: var(--nx-text, #1e293b);\n  font: 500 13px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}\n.ds-nav summary {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  box-sizing: border-box;\n  min-height: 44px;\n  padding: 8px 16px;\n  list-style: none;\n  color: var(--nx-primary-700, #1e40af);\n  font-size: 12px;\n  font-weight: 700;\n  cursor: pointer;\n}\n.ds-nav summary::-webkit-details-marker { display: none; }\n.ds-nav details:not([open]) summary svg { transform: rotate(-90deg); }\n.ds-nav ul { display: grid; gap: 4px; margin: 0; padding: 0 12px 8px; list-style: none; }\n.ds-nav a {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  box-sizing: border-box;\n  min-height: 44px;\n  padding: 8px 12px;\n  border-radius: var(--nx-radius-sm, 8px);\n  color: var(--nx-text-soft, #475569);\n  text-decoration: none;\n}\n.ds-nav a svg { flex-shrink: 0; }\n.ds-nav a:hover { background: var(--nx-surface-2, #f8fafc); color: var(--nx-primary-700, #1e40af); }\n.ds-nav a[aria-current=\"page\"] {\n  background: var(--nx-primary-50, #eff6ff);\n  color: var(--nx-primary-700, #1e40af);\n  font-weight: 600;\n  outline: 1px solid var(--nx-primary-100, #dbeafe);\n  outline-offset: -1px;\n}\n.ds-nav summary:focus-visible, .ds-nav a:focus-visible { outline: 2px solid var(--nx-primary-700, #1e40af); outline-offset: -2px; }"
+    },
+    {
+      "name": "Leave balance card",
+      "kind": "card",
+      "refersTo": "dashboard-card",
+      "description": "Employee Dashboard card with an aligned total and period.",
+      "html": "<section class=\"ds-card\" aria-labelledby=\"ds-leave-title\"><h2 id=\"ds-leave-title\"><span class=\"ds-card-icon\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v4m8-4v4M3 10h18\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/></svg></span>Leave balance</h2><div class=\"ds-balance\"><p>Available on <time datetime=\"2026-12-18\">18 Dec 2026</time></p><p><strong>80</strong> <span>hours</span></p></div></section>",
+      "css": ".ds-card {\n  box-sizing: border-box;\n  width: min(400px, 100%);\n  padding: 16px 24px;\n  border: 1px solid var(--nx-border-strong, #d3dde9);\n  border-radius: var(--nx-radius-lg, 18px);\n  background: var(--nx-surface, #fff);\n  color: var(--nx-ink, #0f172a);\n  box-shadow: var(--nx-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));\n  font: 400 16px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n  font-variant-numeric: tabular-nums;\n}\n.ds-card h2 {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 44px;\n  margin: 0 0 12px;\n  font-size: 18px;\n  font-weight: 700;\n  line-height: 1.3;\n  letter-spacing: -.025em;\n}\n.ds-card-icon {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 38px;\n  height: 38px;\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-primary-50, #eff6ff);\n  color: var(--nx-primary-700, #1e40af);\n}\n.ds-balance { padding: 16px 0 12px; border-top: 1px solid var(--nx-border, #e3e9f2); }\n.ds-balance p { margin: 0; color: var(--nx-text-soft, #475569); }\n.ds-balance p:first-child { font-size: 13px; }\n.ds-balance strong { color: var(--nx-primary-700, #1e40af); font-size: 56px; font-weight: 700; line-height: 1.15; letter-spacing: -.04em; }\n.ds-balance span { font-size: 13px; font-weight: 600; }"
+    },
+    {
+      "name": "Current shift summary",
+      "kind": "custom",
+      "refersTo": "shift-summary",
+      "description": "Pale blue inset for the scheduled shift and recorded punches.",
+      "html": "<section class=\"ds-shift\" aria-label=\"Scheduled shift\"><div><p class=\"ds-shift-label\">Scheduled shift</p><p class=\"ds-schedule\">9:00 AM–5:00 PM</p></div><span class=\"ds-shift-status\">On shift</span><dl class=\"ds-punches\"><div><dt>Clock-in</dt><dd>9:00 AM</dd></div><div><dt>Clock-out</dt><dd>Not recorded</dd></div></dl></section>",
+      "css": ".ds-shift {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  align-items: start;\n  gap: 8px 12px;\n  box-sizing: border-box;\n  width: min(400px, 100%);\n  padding: 12px 16px;\n  border: 1px solid var(--nx-primary-100, #dbeafe);\n  border-radius: var(--nx-radius, 12px);\n  background: var(--nx-primary-50, #eff6ff);\n  color: var(--nx-ink, #0f172a);\n  font: 400 16px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n  font-variant-numeric: tabular-nums;\n}\n.ds-shift-label, .ds-punches dt { margin: 0; color: var(--nx-text-soft, #475569); font-size: 13px; }\n.ds-schedule { margin: 2px 0 0; font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -.035em; }\n.ds-shift-status {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 4px 8px;\n  border-radius: 99px;\n  background: var(--nx-success-soft, #dcfce7);\n  color: var(--nx-success-strong, #15803d);\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1.35;\n}\n.ds-shift-status::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }\n.ds-punches {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  margin: 0;\n  padding-top: 8px;\n  border-top: 1px solid var(--nx-primary-100, #dbeafe);\n}\n.ds-punches div + div { padding-left: 16px; border-left: 1px solid var(--nx-primary-100, #dbeafe); }\n.ds-punches dd { margin: 2px 0 0; color: var(--nx-text, #1e293b); font-size: 14px; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Workday Desk",
+    "overview": "Nexus feels familiar, practical, and organized around everyday tasks. White navigation and work surfaces sit on a quiet, cool canvas. Clear headings, aligned figures and a restrained blue accent make it easy to find the next item and its status.\n\nThe Employee Dashboard is the visual reference. It pairs the current shift with a compact hours comparison, shows leave by type with its period, and gives tasks and requests distinct lists with dates and statuses. Keep links next to their subject. The other dashboards share the shell and primitives and organize content around their own decisions.",
+    "keyCharacteristics": [
+      "Grouped navigation with a clear current location.",
+      "Compact and familiar controls with generous separation between tasks.",
+      "Quiet surfaces with measured borders, subtle card shadows and stronger overlay shadows.",
+      "Comparisons with readable units and dates, plus nearby links to genuine destinations."
+    ],
+    "rules": [
+      {
+        "name": "The Readable Status Rule",
+        "body": "Pair status color with text. On solid colors, Slate Soft on white is 7.58:1, Action Blue on white is 6.70:1, Success Ink on Success Wash is 4.57:1 and Warning Ink on Warning Wash is 4.51:1. Slate Muted on white is 2.56:1. Reserve that pairing for decorative details and verify actual rendered combinations for WCAG AA.",
+        "section": "colors"
+      },
+      {
+        "name": "The Aligned Figures Rule",
+        "body": "Set comparable figures with tabular numerals. Right-align amounts in labeled rows and table columns. Give each page one h1 and order section headings by meaning.",
+        "section": "typography"
+      },
+      {
+        "name": "The Task Rhythm Rule",
+        "body": "Use the 4, 8 and 12px steps inside a task. Use 16, 24 and 32px to separate related blocks and keep priority content close to the top.",
+        "section": "layout"
+      },
+      {
+        "name": "The Measured Depth Rule",
+        "body": "Use the surface and its border to define ordinary sections. Use stronger shadows for overlaps that need a visible boundary.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the Nexus identity and keep blue emphasis tied to navigation, actions and meaningful data.",
+      "Do use visible focus, a skip link, logical tab order, native semantics, labeled regions and named icon controls.",
+      "Do gate modules, previews and related links through current permissions before displaying them.",
+      "Do keep motion short and tied to a specific state change. Honor reduced motion and keep the final state immediately available.",
+      "Do review keyboard and touch use, 200% zoom, short viewports and reduced motion."
+    ],
+    "donts": [
+      "Don't bury priority data under a welcome banner, decorative chart or repeated metrics.",
+      "Don't style disabled commands like active controls or imply an unavailable action succeeded.",
+      "Don't add chart reveals, live updates or interactive legend filtering to sample comparisons.",
+      "Don't hand-edit generated tokens, introduce a competing palette or use ordinary page CSS to redefine shared primitives."
+    ]
+  }
+}
