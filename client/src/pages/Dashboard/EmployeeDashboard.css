@@ -4,7 +4,7 @@
   max-width: 1360px;
   margin-inline: auto;
   color: var(--nx-ink);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -21,7 +21,7 @@
   color: var(--nx-ink);
   font-size: clamp(1.75rem, 4.5cqi, 2.375rem);
   font-weight: 700;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
   line-height: 1.18;
 }
 
@@ -240,7 +240,8 @@
   background: var(--nx-primary-50);
 }
 
-.edash-plot { position: relative; height: 144px; }
+.edash-plot { position: relative; height: 144px; min-width: 0; overflow: clip; }
+.edash-plot canvas { max-width: 100%; }
 .edash-plot-skeleton, .edash-plot-message { min-height: 144px; }
 
 .edash-plot-skeleton > div {
@@ -318,7 +319,7 @@
   color: var(--nx-primary-700);
   font-size: 3.5rem;
   font-weight: 700;
-  letter-spacing: -.07em;
+  letter-spacing: -.04em;
   line-height: 1.15;
 }
 
@@ -430,6 +431,7 @@
 
 .edash-detail-close:hover { background: var(--nx-primary-50); color: var(--nx-primary-700); }
 .edash-detail-body { padding: var(--nx-sp-4) var(--nx-sp-5) var(--nx-sp-5); }
+.edash-detail-body .edash-link { margin-top: var(--nx-sp-1); }
 .edash-detail-body dl { margin-top: var(--nx-sp-4); }
 .edash-detail-body dl div { padding: var(--nx-sp-3) 0; border-top: 1px solid var(--nx-border); }
 .edash-detail-body dt { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
