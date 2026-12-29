@@ -31,8 +31,24 @@ export function authorizedWorkspace(workspaces, permissions, preferred) {
   return allowed.find(workspace => workspace.id === preferred) || [...allowed].sort((a,b) => a.home - b.home)[0] || null;
 }
 
-/** Accept only exact, registered local destinations after sign-in. */
+/** Keep navigation state limited to sample record IDs and known time sections. */
+export function parseDestination(destination) {
+  const [active, query] = (destination ?? '').split('?', 2);
+  const params = new URLSearchParams(query);
+  const id = params.get('item');
+  const section = params.get('section');
+  if (/^[A-Z]{2,8}-[0-9]{1,8}$/.test(id)) {
+    return { active, selection: `?item=${id}` };
+  }
+  if (active === 'time-management' && ['attendance', 'corrections', 'leave'].includes(section)) {
+    return { active, selection: `?section=${section}` };
+  }
+  return { active, selection: '' };
+}
+
+/** Resolve permissions against the exact registered path, independently of the selected record. */
 export function loginDestination(routes, permissions, requested) {
-  const target = routes.find(item => item.id === requested || item.route === `#/${requested}`);
-  return canAccess(target, permissions) ? target.route : homeRoute(routes, permissions);
+  const { active, selection } = parseDestination(requested);
+  const target = routes.find(item => item.id === active || item.route === `#/${active}`);
+  return canAccess(target, permissions) ? target.route + selection : homeRoute(routes, permissions);
 }

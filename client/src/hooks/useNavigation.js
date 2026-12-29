@@ -1,24 +1,15 @@
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from 'react';
+import { parseDestination } from '../utils/access.js';
+
+function subscribe(onChange) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+
+const currentHash = () => window.location.hash || '#/login';
+const navigate = route => { window.location.hash = route; };
 
 export function useNavigation() {
-  const [active, setActive] = useState(() => {
-    const hash = window.location.hash || "#/login";
-    return hash.replace("#/", "");
-  });
-
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash || "#/login";
-      setActive(hash.replace("#/", ""));
-    };
-
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
-  }, []);
-
-  const navigate = (route) => {
-    window.location.hash = route;
-  };
-
-  return { active, navigate };
+  const hash = useSyncExternalStore(subscribe, currentHash);
+  return { ...parseDestination(hash.replace(/^#\//, '')), navigate };
 }

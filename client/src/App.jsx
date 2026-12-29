@@ -33,11 +33,6 @@ const Employees = lazy(() =>
 const HRPolicies = lazy(() => import("./pages/HRPolicies/HRPoliciesPreview.jsx"));
 const Helpdesk = lazy(() => import("./pages/Helpdesk/HelpdeskPreview.jsx"));
 const Settings = lazy(() => import("./pages/Settings/SettingsPreview.jsx"));
-const PageStub = lazy(() =>
-  import("./pages/PageStub/PageStub.jsx").then((m) => ({
-    default: m.PageStub,
-  })),
-);
 const TeamOverview = lazy(() => import("./pages/Manager/TeamOverview.jsx").then((m) => ({ default: m.TeamOverview })));
 const TeamCalendar = lazy(() => import("./pages/Manager/TeamCalendar.jsx").then((m) => ({ default: m.TeamCalendar })));
 const LeaveApprovals = lazy(() => import("./pages/Manager/LeaveApprovals.jsx").then((m) => ({ default: m.LeaveApprovals })));
@@ -113,14 +108,14 @@ const PAGE_COMPONENTS = {
 };
 
 export default function App() {
-  const { active } = useNavigation();
+  const { active, selection } = useNavigation();
   if (active === 'accept-invitation') return <AcceptInvitation />;
   return active === 'login'
     ? <ProtectedRoute publicOnly><Login /></ProtectedRoute>
-    : <ProtectedRoute><ProtectedApplication active={active} /></ProtectedRoute>;
+    : <ProtectedRoute><ProtectedApplication active={active} selection={selection} /></ProtectedRoute>;
 }
 
-function ProtectedApplication({ active }) {
+function ProtectedApplication({ active, selection }) {
   const { permissions } = useAuth();
   const permittedNav = permittedItems(NAV_ITEMS, permissions);
   const requestedItem = ROUTES.find(item => item.route === `#/${active}`);
@@ -130,7 +125,7 @@ function ProtectedApplication({ active }) {
   }, [active, requestedItem, isPermitted]);
 
   const content = requestedItem ? <ProtectedRoute route={requestedItem}>
-    <RouteContent item={requestedItem} />
+    <RouteContent item={requestedItem} selection={selection} />
   </ProtectedRoute> : <NotFound />;
 
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
@@ -138,12 +133,16 @@ function ProtectedApplication({ active }) {
   </DashboardLayout>;
 }
 
-function RouteContent({ item }) {
+function RouteContent({ item, selection }) {
   let content;
   if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<EmployeeDashboard />} />;
   else {
     const PageComponent = PAGE_COMPONENTS[item.id];
-    content = PageComponent ? <PageComponent key={item.id} /> : <PageStub key={item.id} title={item.label} />;
+    const params = new URLSearchParams(selection);
+    content = PageComponent ? <PageComponent key={item.id + selection}
+      initialItemId={params.get('item')} initialSection={params.get('section')} /> : <NotFound />;
   }
-  return <Suspense fallback={<div className="nx-page-loading"><div className="nx-page-loading__spinner" /></div>}>{content}</Suspense>;
+  return <Suspense fallback={<div className="nx-page-loading" role="status">
+    <div className="nx-page-loading__spinner" /><span className="nx-sr-only">Loading {item.label}</span>
+  </div>}>{content}</Suspense>;
 }
