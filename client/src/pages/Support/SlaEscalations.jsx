@@ -140,8 +140,8 @@ function RiskDetail({ ticket, onClose }) {
   </PreviewDialog>;
 }
 
-export function SlaEscalations({ state = 'ready' }) {
-  const [ticket, setTicket] = useState(null);
+export function SlaEscalations({ state = 'ready', initialItemId }) {
+  const [ticket, setTicket] = useState(() => flaggedTickets.find(item => item.id === initialItemId));
 
   return <SupportPage title="SLAs & Escalations" className="support-sla" state={state}
     empty="There are no flagged tickets or unknown SLA examples to show.">

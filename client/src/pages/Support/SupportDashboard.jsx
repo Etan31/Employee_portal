@@ -3,6 +3,7 @@ import { PreviewFeedback, PreviewStatus, SectionHeading } from '../../components
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { agentName, assignedTickets, flaggedTickets, queues, reportPeriod, summary } from '../../data/sampleSupport.js';
 import { canAccess } from '../../utils/access.js';
+import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { ResolutionTrend } from './ResolutionTrend.jsx';
 import { SlaStatus, SupportPage } from './SupportPage.jsx';
 import './SupportDashboard.css';
@@ -48,11 +49,11 @@ function Metrics({ items, label }) {
 function TicketList({ tickets, showSla = false, empty }) {
   return tickets.length ? <ul className="sdash-tickets">
     {tickets.map(ticket => <li key={ticket.id}>
-      <div className="sdash-ticket-copy">
+      <RecordLink className="sdash-ticket-copy" route={showSla ? routes.sla : routes.assigned} itemId={ticket.id}>
         <strong>{ticket.subject}</strong>
         <span>{ticket.id} · {ticket.queue ?? 'Queue unavailable'}</span>
         {showSla && <span>{ticket.deadline ? `Due ${ticket.deadline}` : 'Deadline unavailable'}</span>}
-      </div>
+      </RecordLink>
       {showSla ? <SlaStatus ticket={ticket} /> : <PreviewStatus>{ticket.status ?? 'Status unavailable'}</PreviewStatus>}
     </li>)}
   </ul> : <PreviewFeedback title={empty} />;

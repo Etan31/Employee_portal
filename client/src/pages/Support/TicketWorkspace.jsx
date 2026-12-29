@@ -7,9 +7,9 @@ import './TicketWorkspace.css';
 
 const priorities = { normal: 'Normal', high: 'High', urgent: 'Urgent' };
 
-function TicketRow({ ticket, selected, detailId, onSelect }) {
+function TicketRow({ ticket, selected, detailId, onSelect, linkedRow }) {
   return <li>
-    <button type="button" className="support-tickets__row" aria-controls={detailId}
+    <button type="button" className="support-tickets__row" aria-controls={detailId} ref={linkedRow}
       aria-pressed={selected} onClick={event => onSelect(ticket, event.currentTarget)}>
       <span className="support-tickets__labels">
         <span className="support-tickets__id">{ticket.id}</span>
@@ -44,16 +44,17 @@ function TicketFacts({ ticket }) {
 }
 
 // On narrow screens, selecting a ticket replaces the list and Back restores the exact row.
-export function TicketWorkspace({ tickets, title, children }) {
+export function TicketWorkspace({ tickets, title, children, initialItemId }) {
   const id = useId();
-  const [selection, setSelection] = useState(null);
+  const [selection, setSelection] = useState(() => tickets.find(ticket => ticket.id === initialItemId));
   const opener = useRef(null);
+  const linkedRow = useRef(null);
   const heading = useRef(null);
   const ticket = selection ?? tickets[0];
 
   useLayoutEffect(() => {
     if (selection) heading.current?.focus();
-    else opener.current?.focus();
+    else (opener.current ?? linkedRow.current)?.focus();
   }, [selection]);
 
   function selectTicket(row, trigger) {
@@ -66,7 +67,7 @@ export function TicketWorkspace({ tickets, title, children }) {
     <section className="support-panel support-tickets__list" aria-labelledby={id}>
       <SectionHeading icon={Tickets} title={title} id={id} />
       <ul role="list">{tickets.map(row => <TicketRow key={row.id} ticket={row} selected={row === ticket}
-        detailId={`${id}-detail`} onSelect={selectTicket} />)}</ul>
+        detailId={`${id}-detail`} linkedRow={row.id === initialItemId ? linkedRow : undefined} onSelect={selectTicket} />)}</ul>
     </section>
     <article id={`${id}-detail`} className="support-panel support-tickets__detail" aria-labelledby={`${id}-subject`}>
       <header className="support-tickets__header">

@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, ChevronRight, FileText, Pencil, Search } from 'lucide-react';
 import {
-  PreviewAction, PreviewDialog, PreviewField, PreviewForm, PreviewOptions, PreviewStatus, SectionHeading,
+  PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewOptions, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
 import { articleCategories, supportArticles } from '../../data/sampleSupportArticles.js';
@@ -14,26 +14,27 @@ import './KnowledgeBase.css';
 const knowledgeRoute = ROUTES.find(({ id }) => id === 'support/knowledge-base');
 const editAccess = { permissions: [...knowledgeRoute.permissions, 'knowledge.manage'] };
 
-function ArticleIndex({ selected, readerId, onOpen }) {
+function ArticleIndex({ selected, readerId, onOpen, noResults = false }) {
   const headingId = useId();
   const hintId = useId();
 
   return <section className="support-panel support-knowledge__index" aria-labelledby={headingId}>
     <div className="support-knowledge__index-heading">
       <SectionHeading id={headingId} icon={BookOpen} title="Published articles" />
-      <span>{supportArticles.length} articles</span>
+      <span>{noResults ? 0 : supportArticles.length} articles</span>
     </div>
     <div className="support-knowledge__options">
       <label className="support-knowledge__search">
         <span>Search articles</span>
         <span className="support-knowledge__search-input">
           <Search size={16} aria-hidden="true" />
-          <input type="search" readOnly placeholder="Title or topic" aria-describedby={hintId} />
+          <input type="search" readOnly value={noResults ? 'Office relocation' : ''} placeholder="Title or topic" aria-describedby={hintId} />
         </span>
       </label>
       <PreviewOptions label="Category" options={articleCategories} overlay />
     </div>
     <p className="support-knowledge__hint" id={hintId}>Search and category filtering are unavailable in this preview.</p>
+    {noResults ? <PreviewFeedback kind="no-results" title="No articles match this search." /> :
     <ul className="support-knowledge__articles" role="list">
       {supportArticles.map(article => <li key={article.id}>
         <button type="button" className="support-button support-knowledge__open" aria-controls={readerId}
@@ -46,7 +47,7 @@ function ArticleIndex({ selected, readerId, onOpen }) {
           <ChevronRight className="support-knowledge__arrow" size={16} aria-hidden="true" />
         </button>
       </li>)}
-    </ul>
+    </ul>}
   </section>;
 }
 
@@ -121,6 +122,7 @@ export function KnowledgeBase({ state = 'ready' }) {
   if (!canAccess(knowledgeRoute, permissions)) return null;
 
   const canEdit = canAccess(editAccess, permissions);
+  const noResults = state === 'no-results';
   const pageState = state === 'ready' && !article ? 'empty' : state;
 
   function openArticle(nextArticle, opener) {
@@ -137,9 +139,9 @@ export function KnowledgeBase({ state = 'ready' }) {
     openerRef.current?.focus();
   }
 
-  return <SupportPage title="Knowledge Base" state={pageState} empty="There are no published articles to show."
+  return <SupportPage title="Knowledge Base" state={noResults ? 'ready' : pageState} empty="There are no published articles to show."
     className="support-knowledge">
-    {article && <div className="support-knowledge__layout" data-reading={reading}>
+    {noResults ? <ArticleIndex noResults /> : article && <div className="support-knowledge__layout" data-reading={reading}>
       <ArticleIndex selected={article} readerId={readerId} onOpen={openArticle} />
       <ArticleReader article={article} id={readerId} titleRef={titleRef} canEdit={canEdit}
         onEdit={() => setEditing(true)} onBack={showIndex} />

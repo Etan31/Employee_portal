@@ -101,8 +101,9 @@
 .sdash-tickets > li { align-items: flex-start; }
 .sdash-tickets > li > .nx-preview-status { flex: none; max-width: 40%; }
 
-.sdash-ticket-copy { display: grid; min-width: 0; gap: 2px; }
-.sdash-ticket-copy strong { font-size: var(--nx-fs-sm); line-height: 1.4; }
+.sdash-ticket-copy { display: grid; align-content: center; min-width: 0; min-height: 44px; gap: 2px; }
+.sdash-ticket-copy strong { color: var(--nx-primary-700); font-size: var(--nx-fs-sm); line-height: 1.4; }
+.sdash-ticket-copy:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .sdash-ticket-copy span { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
 
 @container support (max-width: 480px) {
