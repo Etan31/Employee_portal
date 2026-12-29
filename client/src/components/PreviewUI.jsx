@@ -74,7 +74,7 @@ export function PreviewDialog({ title, onClose, children, variant = 'detail', cl
   const id = useId();
   return <dialog ref={ref} className={className} aria-labelledby={id} onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}>
     {header ? header(id) : <header className="nx-preview-dialog__header"><h2 id={id}>{title}</h2><button type="button" onClick={onClose} aria-label="Close"><X size={20} aria-hidden="true" /></button></header>}
-    <div className={bodyClassName}>{children}</div>
+    <div className={bodyClassName}>{typeof children === 'function' ? children(id) : children}</div>
   </dialog>;
 }
 

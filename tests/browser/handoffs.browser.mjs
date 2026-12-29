@@ -6,6 +6,56 @@ const permissions = ['dashboard.read', 'task.self', 'time.self'];
 const task = 'Review January coverage plan';
 const focused = locator => locator.evaluate(node => document.activeElement === node);
 
+async function checkEnlargedEmployeeDashboard(page) {
+  const style = await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const main = page.getByRole('main');
+  const hours = page.locator('.edash-hours-details');
+  await hours.locator('summary').press('Enter');
+  const table = hours.getByRole('table');
+  await table.waitFor();
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await main.evaluate(el => [el, ...el.querySelectorAll('.edash-panel--attendance, .edash-shift, .edash-shift *, .edash-hours-details')]
+      .every(node => node.scrollWidth <= node.clientWidth + 1)), 'Shift or daily hours overflow at ' + width);
+    if (await table.evaluate(el => el.offsetWidth > el.closest('details').clientWidth + 1)) {
+      const scroller = hours.getByRole('region', { name: /hours/i });
+      await hours.locator('summary').focus();
+      await page.keyboard.press('Tab');
+      assert.ok(await focused(scroller));
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+    }
+  }
+  await hours.locator('summary').press('Enter');
+  const tasks = page.getByRole('region', { name: 'Assigned tasks' }).getByRole('button');
+  await tasks.first().waitFor();
+  for (const [width, height] of [[320, 400], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    for (const task of await tasks.all()) {
+      await task.press('Enter');
+      const dialog = page.getByRole('dialog');
+      const close = dialog.getByRole('button', { name: 'Close details' });
+      const link = dialog.getByRole('link', { name: 'Open in Task Box' });
+      await close.waitFor();
+      for (const key of ['Tab', 'Shift+Tab']) {
+        assert.ok(await focused(close));
+        await page.keyboard.press(key);
+        assert.ok(await focused(link));
+        assert.ok(await link.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return [rect.top + 2, rect.bottom - 2].every(y =>
+            el.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
+        }), 'Task Box link obscured at ' + width);
+        await page.keyboard.press(key);
+      }
+      await page.keyboard.press('Escape');
+      assert.ok(await focused(task));
+    }
+  }
+  await style.evaluate(el => el.remove());
+}
+
 try {
   const session = await openSession(portal, { permissions });
   const { page } = session;
@@ -65,6 +115,8 @@ try {
     await session.assertIsolation();
     console.log('PASS employee dashboard to Task Box, leave, corrections and nested dialogs at', width, height);
   }
+  await page.goto(portal.origin + '/#/dashboard');
+  await checkEnlargedEmployeeDashboard(page);
   await page.goto(portal.origin + '/#/time-management?item=LV-9999');
   await page.getByRole('tabpanel', { name: 'Attendance', exact: true }).waitFor();
   assert.equal(await page.getByRole('dialog').count(), 0);

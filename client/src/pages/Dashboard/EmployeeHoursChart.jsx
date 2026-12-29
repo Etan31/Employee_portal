@@ -1,12 +1,13 @@
 import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import { ChartFrame } from '../../components/PreviewUI.jsx';
+import { dashboardChartProps } from '../Workspace/dashboardCharts.js';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
 
 const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
 
-const options = {
+const chartProps = dashboardChartProps({
   animation: false,
   responsive: true,
   maintainAspectRatio: false,
@@ -15,7 +16,7 @@ const options = {
     x: {
       grid: { display: false },
       border: { color: chartColor('--nx-border-strong') },
-      ticks: { color: chartColor('--nx-text-soft'), font: { family: 'Plus Jakarta Sans, sans-serif', size: 12 } },
+      ticks: { color: chartColor('--nx-text-soft'), maxRotation: 0 },
     },
     y: {
       min: 0,
@@ -31,7 +32,7 @@ const options = {
       callbacks: { label: ({ dataset, formattedValue }) => `${dataset.label}: ${formattedValue} h` },
     },
   },
-};
+});
 
 export default function EmployeeHoursChart({ days }) {
   const data = {
@@ -59,7 +60,7 @@ export default function EmployeeHoursChart({ days }) {
   };
 
   return <ChartFrame className="edash-plot">
-    <Bar data={data} options={options} role="img"
+    <Bar data={data} {...chartProps} role="img"
       aria-label="Daily recorded and scheduled hours. The View daily hours table lists each value." />
   </ChartFrame>;
 }

@@ -77,15 +77,17 @@ function WeeklyHours({ week }) {
     </HoursPlotBoundary>
     <details className="edash-hours-details">
       <summary>View daily hours <ChevronRight size={16} aria-hidden="true" /></summary>
-      <table>
-        <caption className="nx-sr-only">Recorded and scheduled hours, {week.period}</caption>
-        <thead><tr><th scope="col">Day</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
-        <tbody>{week.days.map(day => <tr key={day.date}>
-          <th scope="row"><time dateTime={day.date}>{day.dateLabel}</time></th>
-          <td>{day.recorded === null ? 'Unavailable' : `${day.recorded} h`}</td>
-          <td>{day.scheduled} h</td>
-        </tr>)}</tbody>
-      </table>
+      <div className="edash-hours-scroll" role="region" aria-label="Daily hours" tabIndex={0}>
+        <table>
+          <caption className="nx-sr-only">Recorded and scheduled hours, {week.period}</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
+          <tbody>{week.days.map(day => <tr key={day.date}>
+            <th scope="row"><time dateTime={day.date}>{day.dateLabel}</time></th>
+            <td>{day.recorded === null ? 'Unavailable' : `${day.recorded} h`}</td>
+            <td>{day.scheduled} h</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
     </details>
   </figure>;
 }
@@ -96,15 +98,19 @@ function AttendancePanel() {
     <PanelHeading icon={Clock3} title="Shift & attendance" id="edash-attendance-title"
       route={timeRoute} linkLabel="Time management" />
     <div className="edash-shift">
-      <div>
-        <p className="edash-shift-label">Scheduled shift</p>
-        <p className="edash-shift-time">{shift.schedule}</p>
+      <div className="edash-shift-layout">
+        <div className="edash-shift-schedule">
+          <div>
+            <p className="edash-shift-label">Scheduled shift</p>
+            <p className="edash-shift-time">{shift.schedule}</p>
+          </div>
+          <Status tone="positive">{shift.status}</Status>
+        </div>
+        <dl className="edash-punches">
+          <div><dt>Clock-in</dt><dd>{shift.clockIn ?? 'Not recorded'}</dd></div>
+          <div><dt>Clock-out</dt><dd>{shift.clockOut ?? 'Not recorded'}</dd></div>
+        </dl>
       </div>
-      <Status tone="positive">{shift.status}</Status>
-      <dl className="edash-punches">
-        <div><dt>Clock-in</dt><dd>{shift.clockIn ?? 'Not recorded'}</dd></div>
-        <div><dt>Clock-out</dt><dd>{shift.clockOut ?? 'Not recorded'}</dd></div>
-      </dl>
     </div>
     <WeeklyHours week={sampleAttendanceWeek} />
   </section>;
@@ -146,18 +152,18 @@ function ActivityPanel({ id, icon, title, route, linkLabel, rows, empty, onOpen 
 
 function ActivityDetail({ item, route, onClose }) {
   return <PreviewDialog className="edash-detail" bodyClassName="edash-detail-body" onClose={onClose}
-    header={id => <header className="edash-detail-header">
-      <div>
-        <p className="edash-detail-id">{item.id} <span aria-hidden="true">·</span> Sample data</p>
-        <h2 id={id}>{item.title}</h2>
-      </div>
+    header={() => <header className="edash-detail-header">
+      <p className="edash-detail-id">{item.id} <span aria-hidden="true">·</span> Sample data</p>
       <button type="button" className="edash-detail-close" aria-label="Close details" onClick={onClose}>
         <X size={21} aria-hidden="true" />
       </button>
     </header>}>
-      <Status tone={item.tone}>{item.status}</Status>
-      <dl>{item.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? 'Unavailable'}</dd></div>)}</dl>
-      <RecordLink className="edash-link" route={route} itemId={item.id} />
+      {id => <>
+        <h2 id={id}>{item.title}</h2>
+        <Status tone={item.tone}>{item.status}</Status>
+        <dl>{item.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? 'Unavailable'}</dd></div>)}</dl>
+        <RecordLink className="edash-link" route={route} itemId={item.id} />
+      </>}
     </PreviewDialog>;
 }
 
