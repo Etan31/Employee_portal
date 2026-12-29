@@ -138,8 +138,8 @@ function AttendanceDetail({ row, onClose }) {
   </PreviewDialog>;
 }
 
-export function HRAttendance({ state = 'ready' }) {
-  const [detail, setDetail] = useState(null);
+export function HRAttendance({ state = 'ready', initialItemId }) {
+  const [detail, setDetail] = useState(() => attendanceRoster.find(row => row.employee.employeeNumber === initialItemId));
 
   return <HRPage title="Attendance" context={`${attendanceSummary.date} · ${attendanceTimeZone}`}
     className="hr-attendance" state={state} empty="No attendance records for this date.">

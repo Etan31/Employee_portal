@@ -87,11 +87,12 @@ function CaseDetails({ request, showSubject = true }) {
   </div>;
 }
 
-export function HRRequests({ state = 'ready' }) {
+export function HRRequests({ state = 'ready', initialItemId }) {
   const detailId = useId();
   const inlineDetail = useRef(null);
-  const [selected, setSelected] = useState(hrRequestCases[0]);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const initialCase = hrRequestCases.find(request => request.id === initialItemId);
+  const [selected, setSelected] = useState(initialCase ?? hrRequestCases[0]);
+  const [sheetOpen, setSheetOpen] = useState(Boolean(initialCase));
   const pageState = state === 'ready' && !selected ? 'empty' : state;
 
   function openCase(request) {

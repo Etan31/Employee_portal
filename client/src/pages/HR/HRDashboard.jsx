@@ -6,9 +6,10 @@ import { LabeledRows, MetricRow, PreviewDialog, PreviewFeedback, PreviewStatus, 
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import {
   activeHeadcount, asOf, attendanceSummary, departments, leaveDistribution, leavePeriod, leaveTotal,
-  lifecycleStages, requestStatusTones, requestSummary,
+  lifecycleStages, requestStatusTones, requestSummary, workforce,
 } from '../../data/sampleHR.js';
 import { canAccess } from '../../utils/access.js';
+import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { HRChart, HRPage } from './HRPage.jsx';
 import { headcountData, headcountOptions } from './hrCharts.js';
 import './HRDashboard.css';
@@ -28,7 +29,7 @@ const tools = ROUTES.filter(route => route.workspace === 'hr' && !widgetRoutes.h
 const employeeDashboard = ROUTES.find(({ id }) => id === 'my-dashboard');
 
 const attendanceRows = attendanceSummary.exceptions.map(({ id, name, issue }) => ({
-  id,
+  id: workforce.find(person => person.id === id)?.employeeNumber,
   title: name,
   subtitle: issue,
   fields: [['Employee', name], ['Date', attendanceSummary.date], ['Exception', issue]],
@@ -82,7 +83,7 @@ function ReviewPanel({ id, icon, title, route, context, metric, unit, rows, empt
     <p className="hrdash-metric"><strong>{metric}</strong> {unit}</p>
     {rows.length ? <ul className="hrdash-review">
       {rows.map(row => <li key={row.id}>
-        <button type="button" aria-haspopup="dialog" onClick={() => onOpen({ route, title: detailTitle, fields: row.fields })}>
+        <button type="button" aria-haspopup="dialog" onClick={() => onOpen({ route, title: detailTitle, id: row.id, fields: row.fields })}>
           <span className="hrdash-review-text"><strong>{row.title}</strong><span>{row.subtitle}</span></span>
           {row.status && <PreviewStatus tone={requestStatusTones[row.status]}>{row.status}</PreviewStatus>}
           <ChevronRight size={16} aria-hidden="true" />
@@ -155,6 +156,7 @@ export function HRDashboard({ permissions, state = 'ready' }) {
     {detail && canAccess(detail.route, permissions) && <PreviewDialog title={detail.title} onClose={() => setDetail(null)}>
       <span className="hr-sample">Sample data</span>
       <LabeledRows rows={detail.fields} />
+      <RecordLink className="hrdash-link" route={detail.route} itemId={detail.id} />
     </PreviewDialog>}
   </HRPage>;
 }
