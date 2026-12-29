@@ -1,13 +1,22 @@
 # Nexus Employee Portal
 
-## Register
-product
+<!-- impeccable:product-schema 1 -->
 
-## Purpose and users
+## Platform
 
-Nexus is an internal portal for employees, managers, HR administrators, support agents and system administrators. Each person signs in with an existing account and sees only the workspaces and pages their current permissions allow.
+web
 
-The [frontend roadmap](docs/execution-roadmap.md) defines this redesign. The [product blueprint](docs/Nexus_Employee_Portal_Blueprint.md) provides longer-term context. Its service and workflow requirements are outside this release.
+## Users
+
+Nexus serves employees, managers, HR administrators, support agents and system administrators.
+
+## Product Purpose
+
+Help people see what needs their attention and find the page or record where they can follow up.
+
+## Positioning
+
+Employee self-service and specialist workplace operations share one internal portal. Each workspace has a dashboard organized around the decisions its users make.
 
 ## What each dashboard should answer
 
@@ -19,13 +28,31 @@ The [frontend roadmap](docs/execution-roadmap.md) defines this redesign. The [pr
 | Support Agent | Which tickets need attention first? | Volume, SLA risk, assignments and resolution trends |
 | System Administrator | What needs access or system review? | Account states, roles, security events and system overview |
 
-## Experience principles
+## Operating Context
 
-- Establish the redesign on the Employee Dashboard. Keep the Nexus name, logo and primary colors. Combine clear data comparisons and compact tables with generous separation between tasks.
-- Use a shared shell with grouped, collapsible navigation. A workspace choice changes the view within existing grants. Keep the five dashboard compositions distinct.
-- Give a number its unit, period and context. Keep fictional examples consistent between related pages, and label them **Sample data** close to the content.
-- Keep the signed-in identity separate from fictional records. Use real access checks even for visual examples. Preserve the completed F01–F03 flows, including existing invitation acceptance.
-- Let people explore tabs, details, forms and confirmations. Show unavailable final actions clearly. No new business operations, searches, saved preferences, notification changes or simulated successes.
-- Make the whole portal reviewable with keyboard, touch and assistive technology on desktop, tablet and mobile.
+People with grants for multiple workspaces can switch between them from the shared dashboard. Dashboard links can open the matching sample record in its feature page.
 
-See [design guidance](DESIGN.md), the [role specification](docs/frontend-role-ui-spec.md) and the [implementation guide](docs/prompt/README.md).
+## Capabilities and Constraints
+
+- Sign-in, session refresh, sign-out and acceptance of existing invitations use the real work account.
+- Business records and workflows are previews. People can explore tabs, details, forms and confirmations. Final actions that would change records, submit requests, update notifications or save preferences are unavailable. Show success only for actions that actually completed.
+- The header search shows fixed examples. Page filters that accept input narrow local sample data.
+
+## Brand Commitments
+
+Preserve the Nexus name, logo and primary colors. See [DESIGN.md](DESIGN.md) for the visual system.
+
+## Evidence on Hand
+
+- Fictional records and prepared page states are available for review. [Sample data](client/src/data/) · [Preview fixtures](tests/fixtures/preview-states.jsx)
+- The access source files show how account grants apply to routes. [Account access](client/src/hooks/auth.hooks.jsx) · [Route registry](client/src/data/nav.js)
+
+## Product Principles
+
+- Give every number a unit, a period and enough context to interpret it.
+- Keep fictional examples consistent across related pages. Label them **Sample data** beside the content and keep the signed-in identity distinct from fictional records.
+- Apply real permission checks to preview routes and links. Explain unavailable actions where people encounter them.
+
+## Accessibility & Inclusion
+
+Make the portal usable with a keyboard, touch and assistive technology across desktop, tablet and mobile.
