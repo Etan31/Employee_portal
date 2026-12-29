@@ -9,7 +9,7 @@ import { useAuth } from "./hooks/auth.hooks.jsx";
 import { canAccess, permittedItems } from './utils/access.js';
 import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import { DashboardHome } from './pages/Workspace/DashboardHome.jsx';
-import { RoleAdministration, AccessAudit } from './pages/Workspace/RoleAdministration.jsx';
+import { AccessAudit } from './pages/Workspace/RoleAdministration.jsx';
 import { AppDataProvider } from './hooks/appData.hooks.jsx';
 import { AcceptInvitation } from './pages/Workspace/AcceptInvitation.jsx';
 
@@ -63,6 +63,7 @@ const SlaEscalations = lazy(() => import("./pages/Support/SlaEscalations.jsx").t
 const KnowledgeBase = lazy(() => import("./pages/Support/KnowledgeBase.jsx").then((m) => ({ default: m.KnowledgeBase })));
 const QueueAnalytics = lazy(() => import("./pages/Support/QueueAnalytics.jsx").then((m) => ({ default: m.QueueAnalytics })));
 const Accounts = lazy(() => import("./pages/Admin/Accounts.jsx").then((m) => ({ default: m.Accounts })));
+const RolesPermissions = lazy(() => import("./pages/Admin/RolesPermissions.jsx").then((m) => ({ default: m.RolesPermissions })));
 const OrganizationConfig = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.OrganizationConfig })));
 const FeatureFlags = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FeatureFlags })));
 const Integrations = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.Integrations })));
@@ -105,6 +106,7 @@ const PAGE_COMPONENTS = {
   "support/knowledge-base": KnowledgeBase,
   "support/reports": QueueAnalytics,
   "admin/accounts": Accounts,
+  "admin/roles": RolesPermissions,
   "admin/organization": OrganizationConfig,
   "admin/feature-flags": FeatureFlags,
   "admin/integrations": Integrations,
@@ -146,7 +148,6 @@ function ProtectedApplication({ active }) {
 function RouteContent({ item }) {
   let content;
   if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<EmployeeDashboard />} />;
-  else if (item.id === 'admin/roles') content = <RoleAdministration />;
   else if (item.id === 'admin/audit') content = <AccessAudit />;
   else {
     const PageComponent = PAGE_COMPONENTS[item.id];

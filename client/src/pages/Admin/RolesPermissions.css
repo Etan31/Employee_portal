@@ -1,0 +1,304 @@
+.admin-roles__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nx-sp-3);
+  padding: var(--nx-sp-3) var(--nx-sp-4);
+  border: 1px solid var(--nx-primary-100);
+  border-radius: var(--nx-radius);
+  background: var(--nx-primary-50);
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-sm);
+}
+
+.admin-roles__notice svg { flex: none; }
+
+.admin-roles__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--nx-sp-5);
+}
+
+.admin-roles__intro {
+  margin-block: var(--nx-sp-2) var(--nx-sp-4);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.admin-roles__distribution {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface-2);
+}
+
+.admin-roles__distribution > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--nx-sp-1);
+  padding: var(--nx-sp-3);
+}
+
+.admin-roles__distribution > div + div { border-inline-start: 1px solid var(--nx-border); }
+.admin-roles__distribution svg { color: var(--nx-primary-700); }
+
+.admin-roles__distribution dt {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+  font-weight: 650;
+}
+
+.admin-roles__distribution dd {
+  grid-row: 2;
+  margin: 0;
+  color: var(--nx-ink);
+  font-size: var(--nx-fs-xl);
+  font-weight: 750;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+
+.admin-roles__matrix-meta, .admin-roles__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+}
+
+.admin-roles__matrix-meta {
+  justify-content: space-between;
+  margin-block: var(--nx-sp-3);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+}
+
+.admin-roles__capability {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-sp-1);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+  font-weight: 600;
+}
+
+.admin-roles__capability svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--nx-surface-2);
+}
+
+.admin-roles__capability[data-included='true'] { color: var(--nx-primary-700); }
+.admin-roles__capability[data-included='true'] svg { background: var(--nx-primary-50); }
+
+.admin-roles__groups {
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+}
+
+.admin-roles__group + .admin-roles__group { border-block-start: 1px solid var(--nx-border); }
+
+.admin-roles__group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-sp-3);
+  min-height: 44px;
+  padding: var(--nx-sp-3) var(--nx-sp-4);
+  border-radius: var(--nx-radius-sm);
+  list-style: none;
+  font-weight: 700;
+}
+
+.admin-roles__group summary svg { flex: none; color: var(--nx-primary-700); }
+.admin-roles__group summary:hover { background: var(--nx-primary-50); }
+.admin-roles__group summary::-webkit-details-marker { display: none; }
+.admin-roles__group details[open] > summary svg,
+.admin-roles__group[open] > summary svg { transform: rotate(180deg); }
+
+.admin-roles__table-wrap {
+  position: relative;
+  overflow: auto;
+  border-block-start: 1px solid var(--nx-border);
+}
+
+.admin-roles__table-wrap:focus-visible,
+.admin-roles .admin-roles__group summary:focus-visible,
+.admin-roles__account--open:focus-visible {
+  outline: 2px solid var(--nx-focus-ring);
+  outline-offset: -2px;
+}
+
+.admin-roles__table {
+  width: 100%;
+  min-width: 35rem;
+  border-collapse: collapse;
+}
+
+.admin-roles__table :is(th, td) {
+  padding: var(--nx-sp-2);
+  text-align: center;
+}
+
+.admin-roles__table thead {
+  background: var(--nx-surface-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+  overflow-wrap: normal;
+}
+
+.admin-roles__table thead th { padding-inline: var(--nx-sp-1); }
+
+.admin-roles__table th:first-child {
+  width: 34%;
+  padding-inline-start: var(--nx-sp-4);
+  text-align: start;
+}
+
+.admin-roles__table tbody th { font-size: var(--nx-fs-sm); }
+.admin-roles__table tbody tr { border-block-start: 1px solid var(--nx-border); }
+
+.admin-roles__table tbody th span {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+  font-weight: 400;
+}
+
+.admin-roles__mobile-comparison { display: none; }
+
+.admin-roles__accounts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--nx-border);
+  list-style: none;
+}
+
+.admin-roles__accounts > li + li { border-block-start: 1px solid var(--nx-border); }
+
+.admin-roles__account {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+  width: 100%;
+  padding: var(--nx-sp-3) var(--nx-sp-2);
+  text-align: start;
+}
+
+.admin-roles__account--open { border: 0; background: transparent; }
+.admin-roles__account--open:hover { background: var(--nx-primary-50); }
+.admin-roles__account--open > svg { color: var(--nx-primary-700); }
+
+.admin-roles__initials {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--nx-primary-50);
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-xs);
+  font-weight: 700;
+}
+
+.admin-roles__account-label {
+  display: grid;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.admin-roles__account-label > span { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
+
+.admin-roles__choices {
+  display: grid;
+  min-width: 0;
+  gap: var(--nx-sp-2);
+  margin: var(--nx-sp-4) 0;
+  padding: var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+}
+
+.admin-roles__choices legend { padding-inline: var(--nx-sp-1); font-weight: 700; }
+.admin-roles__choices p { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
+
+.admin-roles__choices label {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-3);
+  padding: var(--nx-sp-2);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface-2);
+}
+
+.admin-roles__choices label > span { display: grid; }
+.admin-roles__choices small { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
+
+.admin-roles__choices input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--nx-primary);
+  cursor: not-allowed;
+}
+
+.admin-roles__reason textarea {
+  width: 100%;
+  padding: var(--nx-sp-3);
+  resize: vertical;
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface-2);
+  color: var(--nx-text);
+  font: inherit;
+}
+
+.admin-roles__dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--nx-sp-2); }
+.admin-roles__dialog-actions > button:last-child { background: var(--nx-primary-50); }
+
+@container admin (min-width: 1040px) {
+  .admin-roles__layout { grid-template-columns: minmax(0, 7fr) minmax(17rem, 3fr); }
+}
+
+@container admin (max-width: 630px) {
+  .admin-roles__distribution { grid-template-columns: 1fr; }
+  .admin-roles__distribution > div {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--nx-sp-2);
+    padding: var(--nx-sp-2) var(--nx-sp-3);
+  }
+  .admin-roles__distribution > div + div {
+    border-block-start: 1px solid var(--nx-border);
+    border-inline-start: 0;
+  }
+  .admin-roles__distribution dd { grid-row: auto; font-size: var(--nx-fs-base); }
+  .admin-roles__table-wrap, .admin-roles__legend { display: none; }
+  .admin-roles__mobile-comparison { display: grid; }
+  .admin-roles__mobile-comparison details { border-block-start: 1px solid var(--nx-border); }
+  .admin-roles__mobile-comparison summary {
+    padding-inline-start: var(--nx-sp-5);
+    color: var(--nx-text-soft);
+    font-size: var(--nx-fs-sm);
+  }
+  .admin-roles__mobile-comparison dl { margin: 0; padding: 0 var(--nx-sp-4) var(--nx-sp-2) var(--nx-sp-5); }
+  .admin-roles__mobile-comparison dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--nx-sp-1) var(--nx-sp-2);
+    padding-block: var(--nx-sp-2);
+    border-block-start: 1px solid var(--nx-border);
+  }
+  .admin-roles__mobile-comparison dt { font-size: var(--nx-fs-sm); font-weight: 700; }
+  .admin-roles__mobile-comparison dd { margin: 0; }
+  .admin-roles__mobile-description { grid-column: 1 / -1; color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
+}
