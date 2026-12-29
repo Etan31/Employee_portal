@@ -27,6 +27,8 @@ try {
   for (const [width, height] of [[1280, 800], [768, 900], [390, 844], [320, 400]]) {
     await page.setViewportSize({ width, height });
     await openFromHome(task, 'task-box?item=TSK-1151');
+    // The outgoing dashboard dialog has the same task title until React switches pages.
+    await page.getByRole('heading', { name: 'Task Box', level: 1, exact: true }).waitFor();
     await page.getByRole('heading', { name: task }).waitFor();
     if (width <= 700) {
       await page.getByRole('dialog', { name: task }).waitFor();
