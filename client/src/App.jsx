@@ -65,7 +65,7 @@ const QueueAnalytics = lazy(() => import("./pages/Support/QueueAnalytics.jsx").t
 const Accounts = lazy(() => import("./pages/Admin/Accounts.jsx").then((m) => ({ default: m.Accounts })));
 const RolesPermissions = lazy(() => import("./pages/Admin/RolesPermissions.jsx").then((m) => ({ default: m.RolesPermissions })));
 const OrganizationConfig = lazy(() => import("./pages/Admin/OrganizationConfig.jsx").then((m) => ({ default: m.OrganizationConfig })));
-const FeatureFlags = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FeatureFlags })));
+const FeatureFlags = lazy(() => import("./pages/Admin/FeatureFlags.jsx").then((m) => ({ default: m.FeatureFlags })));
 const Integrations = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.Integrations })));
 const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.SystemHealth })));
 const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
