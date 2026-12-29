@@ -58,7 +58,7 @@ const HolidayCalendar = lazy(() => import("./pages/HR/HolidayCalendar.jsx").then
 const PolicyAdministration = lazy(() => import("./pages/HR/PolicyAdministration.jsx").then((m) => ({ default: m.PolicyAdministration })));
 const HRRequests = lazy(() => import("./pages/HR/HRRequests.jsx").then((m) => ({ default: m.HRRequests })));
 const HRReports = lazy(() => import("./pages/HR/HRReports.jsx").then((m) => ({ default: m.HRReports })));
-const QueueInbox = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueInbox })));
+const QueueInbox = lazy(() => import("./pages/Support/QueueInbox.jsx").then((m) => ({ default: m.QueueInbox })));
 const MyAssignedTickets = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.MyAssignedTickets })));
 const SlaEscalations = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.SlaEscalations })));
 const KnowledgeBase = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.KnowledgeBase })));
