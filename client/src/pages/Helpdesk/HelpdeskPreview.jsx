@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { BookOpen, ChevronDown, ChevronRight, Headset, Inbox, MessageCircle, Paperclip, Plus, UserRound } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, Inbox, MessageCircle, Paperclip, Plus } from 'lucide-react';
+import { PublicTicketThread } from '../../components/PublicTicketThread.jsx';
 import {
   PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
@@ -73,8 +74,6 @@ function TicketList({ id, detailId, tickets, selected, onSelect, state }) {
 
 function TicketDetail({ id, headingRef, ticket, onReply }) {
   const titleId = useId();
-  const conversationId = useId();
-  const messages = ticket.publicMessages ?? [];
 
   return (
     <article id={id} className="helpdesk-preview__card helpdesk-preview__detail" aria-labelledby={titleId}>
@@ -92,41 +91,11 @@ function TicketDetail({ id, headingRef, ticket, onReply }) {
         </dl>
       </header>
 
-      <section className="helpdesk-preview__description" aria-label="Original request">
-        <h3>Original request</h3>
-        <p>{ticket.description ?? 'Description unavailable.'}</p>
-      </section>
-
-      <section className="helpdesk-preview__conversation" aria-labelledby={conversationId}>
-        <header className="helpdesk-preview__conversation-heading">
-          <h3 id={conversationId}>Public conversation</h3>
-          <button className="helpdesk-preview__reply" type="button" aria-haspopup="dialog" onClick={onReply}>
-            <MessageCircle size={16} aria-hidden="true" /> Reply
-          </button>
-        </header>
-        {messages.length ? (
-          <ol className="helpdesk-preview__messages">
-            {messages.map(message => {
-              const SpeakerIcon = message.role === 'Support' ? Headset : UserRound;
-              return (
-                <li key={message.id}>
-                  <span className="helpdesk-preview__speaker-icon"><SpeakerIcon size={16} aria-hidden="true" /></span>
-                  <div>
-                    <div className="helpdesk-preview__message-byline">
-                      <strong>{message.speaker}</strong>
-                      <span>{message.role}</span>
-                      <time dateTime={message.dateTime}>{message.timeLabel}</time>
-                    </div>
-                    <p>{message.body}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        ) : (
-          <PreviewFeedback title="No replies yet">Public messages for this sample ticket would appear here.</PreviewFeedback>
-        )}
-      </section>
+      <PublicTicketThread description={ticket.description} messages={ticket.publicMessages ?? []}>
+        <button className="helpdesk-preview__reply" type="button" aria-haspopup="dialog" onClick={onReply}>
+          <MessageCircle size={16} aria-hidden="true" /> Reply
+        </button>
+      </PublicTicketThread>
     </article>
   );
 }
