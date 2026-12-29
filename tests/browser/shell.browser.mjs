@@ -23,6 +23,32 @@ async function checkDisclosure(page, trigger, title, closeName) {
   return panel;
 }
 
+async function checkEnlargedHeader(page, search, bell) {
+  const style = await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  for (const width of [320, 360, 361, 390, 561, 1280]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.evaluate(() => document.fonts.ready);
+    const bounds = await search.boundingBox();
+    assert.ok(bounds.x + bounds.width <= (await bell.boundingBox()).x, 'Search overlaps Notifications');
+    assert.ok(await search.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Search overflow at ' + width);
+    if (width === 1280) {
+      assert.ok(await button(page, 'Collapse sidebar').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
+    // Click the painted label edge, where the Preview text used to extend over the bell.
+    const label = search.locator('span:visible').last();
+    const { x, y, width: w, height: h } = await (await label.count() ? label : search).boundingBox();
+    await page.mouse.click(x + w - 8, y + h / 2);
+    assert.equal(await search.getAttribute('aria-expanded'), 'true', 'Search hit target at ' + width);
+    assert.equal(await bell.getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Escape');
+    await bell.click();
+    assert.equal(await bell.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+  }
+  await style.evaluate(el => el.remove());
+  await page.setViewportSize({ width: 1440, height: 960 });
+}
+
 async function verifyShell() {
   const session = await openSession(portal, { permissions: [
     'dashboard.read', 'hr.workspace', 'employee.read_private', 'manager.workspace', 'team.read',
@@ -64,6 +90,7 @@ async function verifyShell() {
   await button(page, 'Close search preview').click();
   assert.ok(await focused(search));
   const bell = button(page, /^Notifications,/);
+  await checkEnlargedHeader(page, search, bell);
   const notices = await checkDisclosure(page, bell, 'Notifications', 'Close notifications');
   assert.ok(await button(notices, 'Mark all read').isDisabled());
   await notices.getByRole('link', { name: 'Notification settings' }).click();

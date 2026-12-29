@@ -5,7 +5,8 @@
 .nx-sidebar__apps-btn { display: flex; align-items: center; justify-content: flex-start; gap: var(--nx-sp-3); width: 100%; min-height: 44px; padding: var(--nx-sp-3); background: var(--nx-primary-50); color: var(--nx-primary-700); border-radius: var(--nx-radius); }
 .nx-sidebar__apps-btn:hover { background: var(--nx-primary-100); }
 .nx-layout--collapsed .nx-sidebar__apps-btn { justify-content: center; padding: var(--nx-sp-2); }
-.nx-sidebar__apps-label { font-size: var(--nx-fs-base); font-weight: 600; white-space: nowrap; }
+.nx-sidebar__apps-btn svg { flex: none; }
+.nx-sidebar__apps-label { font-size: var(--nx-fs-base); font-weight: 600; text-align: start; overflow-wrap: anywhere; }
 .nx-sidebar__drawer-close { margin-left: auto; }
 .nx-sidebar__nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--nx-sp-2) 0 var(--nx-sp-4); scroll-padding-block: var(--nx-sp-4); }
 .nx-sidebar__group { margin-bottom: var(--nx-sp-2); }
@@ -24,7 +25,7 @@
 .nx-layout--collapsed .nx-sidebar__item { justify-content: center; padding: var(--nx-sp-2); }
 .nx-sidebar__section { display: flex; flex-direction: column; gap: var(--nx-sp-2); padding: var(--nx-sp-3); border-top: 1px solid var(--nx-border); }
 .nx-sidebar__section-label { display: block; font-size: var(--nx-fs-xs); font-weight: 600; color: var(--nx-text-soft); }
-.nx-sidebar__select { width: 100%; min-width: 0; min-height: 44px; padding: var(--nx-sp-2); font-size: var(--nx-fs-xs); border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-sm); background: var(--nx-surface); color: var(--nx-primary-700); }
+.nx-sidebar__select { width: 100%; min-width: 0; min-height: 44px; padding: var(--nx-sp-2); font-size: var(--nx-fs-xs); text-overflow: ellipsis; border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-sm); background: var(--nx-surface); color: var(--nx-primary-700); }
 .nx-sidebar__footer { display: flex; flex-direction: column; align-items: flex-start; gap: var(--nx-sp-2); padding: var(--nx-sp-2) var(--nx-sp-4); border-top: 1px solid var(--nx-border); }
 .nx-sidebar__footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; border-radius: var(--nx-radius-sm); }
 .nx-sidebar__footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
