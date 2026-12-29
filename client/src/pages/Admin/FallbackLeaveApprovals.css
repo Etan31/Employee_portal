@@ -1,0 +1,152 @@
+.fallback-leave .fallback-leave__context {
+  border-inline-start: 3px solid var(--nx-primary);
+  background: var(--nx-primary-50);
+  box-shadow: none;
+}
+
+.fallback-leave__context p {
+  margin-block-start: var(--nx-sp-2);
+  max-inline-size: 64ch;
+  color: var(--nx-text-soft);
+}
+
+.fallback-leave .fallback-leave__queue { padding: 0; }
+
+.fallback-leave__queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2) var(--nx-sp-4);
+  padding: var(--nx-sp-3) clamp(16px, 3cqi, 24px);
+}
+
+.fallback-leave__queue > .nx-preview-feedback { margin: 0 var(--nx-sp-4) var(--nx-sp-4); }
+
+.fallback-leave__cases { margin: 0; padding: 0; list-style: none; }
+
+.fallback-leave__cases > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--nx-sp-3) var(--nx-sp-4);
+  padding: var(--nx-sp-4) clamp(16px, 3cqi, 24px);
+  border-block-start: 1px solid var(--nx-border);
+}
+
+.fallback-leave__identity,
+.fallback-leave__route { display: grid; align-content: start; gap: var(--nx-sp-1); }
+
+.fallback-leave__identity > strong { line-height: 1.4; }
+
+.fallback-leave__identity span,
+.fallback-leave__timing dt,
+.fallback-leave__route p,
+.fallback-leave__decision-reason p,
+.fallback-leave__confirm-actions p { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
+
+.fallback-leave__route > span {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--nx-sp-1);
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-sm);
+  font-weight: 700;
+}
+
+.fallback-leave__route > strong,
+.fallback-leave__timing,
+.fallback-leave__controls .admin-button,
+.fallback-leave__review-actions .admin-button { font-size: var(--nx-fs-sm); }
+
+.fallback-leave__controls svg,
+.fallback-leave__route svg,
+.fallback-leave__review-actions svg { flex: none; }
+
+.fallback-leave__timing {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-1) var(--nx-sp-3);
+  margin: 0;
+}
+
+.fallback-leave__timing dd { margin: 0; }
+
+.fallback-leave__controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2);
+}
+
+.fallback-leave__dialog-context {
+  margin-block-end: var(--nx-sp-4);
+  padding: var(--nx-sp-3);
+  background: var(--nx-primary-50);
+  border-inline-start: 3px solid var(--nx-primary);
+  border-radius: var(--nx-radius-sm);
+}
+
+.fallback-leave__dialog-identity {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2) var(--nx-sp-4);
+  padding-block-end: var(--nx-sp-3);
+  border-block-end: 1px solid var(--nx-border);
+}
+
+.fallback-leave__sheet .nx-preview-labeled { margin: 0; font-size: var(--nx-fs-sm); }
+.fallback-leave__sheet .nx-preview-labeled dd { max-inline-size: 100%; font-weight: 600; }
+
+.fallback-leave__review-actions,
+.fallback-leave__confirm-actions {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2);
+  margin-block-start: var(--nx-sp-4);
+}
+
+.fallback-leave__decision-reason {
+  margin-block-start: var(--nx-sp-4);
+  padding: var(--nx-sp-3);
+  background: var(--nx-surface-2);
+  border-radius: var(--nx-radius-sm);
+}
+
+.fallback-leave__decision-reason h3 { margin-block-end: var(--nx-sp-1); font-size: var(--nx-fs-sm); }
+
+.fallback-leave__confirm-actions p { flex-basis: 100%; }
+
+.fallback-leave__confirm-actions .admin-button:disabled {
+  min-block-size: 44px;
+  color: var(--nx-preview-muted);
+  background: var(--nx-preview-disabled-surface);
+}
+
+@container admin (min-width: 36rem) {
+  .fallback-leave__cases > li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fallback-leave__controls { justify-content: end; }
+}
+
+@container admin (min-width: 49rem) {
+  .fallback-leave__cases > li { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .95fr) minmax(0, 9rem); }
+  .fallback-leave__timing,
+  .fallback-leave__controls { display: grid; }
+  .fallback-leave__controls { justify-items: end; }
+}
+
+@media (max-width: 560px) {
+  .fallback-leave .fallback-leave__sheet {
+    margin: auto 0 0;
+    max-block-size: calc(100dvh - var(--nx-sp-4));
+    border-radius: var(--nx-radius-lg) var(--nx-radius-lg) 0 0;
+  }
+
+  .fallback-leave__sheet .nx-preview-labeled > div { gap: var(--nx-sp-1) var(--nx-sp-3); }
+}

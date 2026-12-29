@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useNavigation } from "./hooks/useNavigation.js";
-import { useWorkspace } from "./hooks/workspace.hooks.js";
 import { NAV_ITEMS, ROUTES } from "./data/nav.js";
 import { DashboardLayout } from "./layouts/DashboardLayout/DashboardLayout.jsx";
 import { Login } from "./pages/Login/Login.jsx";
@@ -9,7 +8,6 @@ import { useAuth } from "./hooks/auth.hooks.jsx";
 import { canAccess, permittedItems } from './utils/access.js';
 import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import { DashboardHome } from './pages/Workspace/DashboardHome.jsx';
-import { AppDataProvider } from './hooks/appData.hooks.jsx';
 import { AcceptInvitation } from './pages/Workspace/AcceptInvitation.jsx';
 
 import "./styles/global.css";
@@ -68,10 +66,9 @@ const FeatureFlags = lazy(() => import("./pages/Admin/FeatureFlags.jsx").then((m
 const Integrations = lazy(() => import("./pages/Admin/Integrations.jsx").then((m) => ({ default: m.Integrations })));
 const SecurityAudit = lazy(() => import("./pages/Admin/SecurityAudit.jsx").then((m) => ({ default: m.SecurityAudit })));
 const SystemHealth = lazy(() => import("./pages/Admin/SystemHealth.jsx").then((m) => ({ default: m.SystemHealth })));
-const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
+const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/FallbackLeaveApprovals.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
-const PREVIEW_WORKSPACES = ['manager', 'hr', 'support'];
 
 const PAGE_COMPONENTS = {
   'my-dashboard': EmployeeDashboard,
@@ -124,8 +121,7 @@ export default function App() {
 }
 
 function ProtectedApplication({ active }) {
-  const { user, permissions } = useAuth();
-  const { selected } = useWorkspace(permissions);
+  const { permissions } = useAuth();
   const permittedNav = permittedItems(NAV_ITEMS, permissions);
   const requestedItem = ROUTES.find(item => item.route === `#/${active}`);
   const isPermitted = canAccess(requestedItem, permissions);
@@ -137,12 +133,8 @@ function ProtectedApplication({ active }) {
     <RouteContent item={requestedItem} />
   </ProtectedRoute> : <NotFound />;
 
-  // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = PREVIEW_WORKSPACES.includes(requestedItem?.workspace) ||
-    (active === 'dashboard' && PREVIEW_WORKSPACES.includes(selected)) ||
-    ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
-    {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
+    {content}
   </DashboardLayout>;
 }
 
