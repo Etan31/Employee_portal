@@ -9,7 +9,6 @@ import { useAuth } from "./hooks/auth.hooks.jsx";
 import { canAccess, permittedItems } from './utils/access.js';
 import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import { DashboardHome } from './pages/Workspace/DashboardHome.jsx';
-import { AccessAudit } from './pages/Workspace/RoleAdministration.jsx';
 import { AppDataProvider } from './hooks/appData.hooks.jsx';
 import { AcceptInvitation } from './pages/Workspace/AcceptInvitation.jsx';
 
@@ -67,6 +66,7 @@ const RolesPermissions = lazy(() => import("./pages/Admin/RolesPermissions.jsx")
 const OrganizationConfig = lazy(() => import("./pages/Admin/OrganizationConfig.jsx").then((m) => ({ default: m.OrganizationConfig })));
 const FeatureFlags = lazy(() => import("./pages/Admin/FeatureFlags.jsx").then((m) => ({ default: m.FeatureFlags })));
 const Integrations = lazy(() => import("./pages/Admin/Integrations.jsx").then((m) => ({ default: m.Integrations })));
+const SecurityAudit = lazy(() => import("./pages/Admin/SecurityAudit.jsx").then((m) => ({ default: m.SecurityAudit })));
 const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.SystemHealth })));
 const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
@@ -110,6 +110,7 @@ const PAGE_COMPONENTS = {
   "admin/organization": OrganizationConfig,
   "admin/feature-flags": FeatureFlags,
   "admin/integrations": Integrations,
+  "admin/audit": SecurityAudit,
   "admin/health": SystemHealth,
   "admin/fallback-approvals": FallbackLeaveApprovals,
 };
@@ -148,7 +149,6 @@ function ProtectedApplication({ active }) {
 function RouteContent({ item }) {
   let content;
   if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<EmployeeDashboard />} />;
-  else if (item.id === 'admin/audit') content = <AccessAudit />;
   else {
     const PageComponent = PAGE_COMPONENTS[item.id];
     content = PageComponent ? <PageComponent key={item.id} /> : <PageStub key={item.id} title={item.label} />;
