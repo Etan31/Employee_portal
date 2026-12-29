@@ -10,22 +10,23 @@ function subscribeToSheetLayout(onChange) {
 
 const usesSheetLayout = () => window.matchMedia(sheetQuery).matches;
 
-export function useTaskBoxPreview() {
+export function useTaskBoxPreview(initialTask) {
   const useSheet = useSyncExternalStore(subscribeToSheetLayout, usesSheetLayout, () => false);
   const [tab, setTab] = useState('assigned');
-  const [selectedTask, setSelectedTask] = useState(null);
-  const [dialog, setDialog] = useState(null);
+  const [selectedTask, setSelectedTask] = useState(initialTask);
+  const [dialog, setDialog] = useState(useSheet && initialTask ? 'detail' : null);
   const [linkedIdsByTask, setLinkedIdsByTask] = useState({});
 
   function selectTab(nextTab) {
     if (nextTab === tab) return;
     setTab(nextTab);
     setSelectedTask(null);
+    setDialog(null);
   }
 
   function openTask(task) {
     setSelectedTask(task);
-    if (useSheet) setDialog('detail');
+    setDialog(useSheet ? 'detail' : null);
   }
 
   function updateTaskLinks(taskId, linkedIds) {

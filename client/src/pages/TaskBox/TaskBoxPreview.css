@@ -301,9 +301,8 @@
 .taskbox-preview__row:active { background: var(--nx-primary-50); }
 
 .taskbox-preview__row[aria-pressed='true'] {
-  border-color: var(--nx-primary-100);
+  border-color: var(--nx-primary);
   background: var(--nx-primary-50);
-  box-shadow: inset 3px 0 var(--nx-primary);
 }
 
 .taskbox-preview__row-main,

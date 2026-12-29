@@ -97,10 +97,11 @@ function TaskDeadline({ task, showTime = false }) {
   </span>;
 }
 
-function TaskRow({ task, selected, useSheet, detailId, onOpen }) {
+function TaskRow({ task, selected, useSheet, detailId, onOpen, linked }) {
   const id = useId();
   return <li>
-    <button className="taskbox-preview__row" type="button" aria-labelledby={`${id}-title`} aria-describedby={`${id}-meta`}
+    <button className="taskbox-preview__row" type="button" autoFocus={linked}
+      aria-labelledby={`${id}-title`} aria-describedby={`${id}-meta`}
       aria-haspopup={useSheet ? 'dialog' : undefined} aria-controls={useSheet ? undefined : detailId}
       aria-pressed={useSheet ? undefined : selected} onClick={() => onOpen(task)}>
       <span className="taskbox-preview__row-main">
@@ -264,6 +265,7 @@ function TaskCreationDialog({ onClose, raisedBy }) {
 
 const feedback = {
   empty: { assigned: 'No assigned tasks', raised: 'No tasks raised' },
+  'no-results': { title: 'No matching tasks', note: 'No tasks match this search and filter combination.' },
   skeleton: { title: 'Loading tasks' },
   error: { title: 'Tasks could not be displayed', note: 'Task details are unavailable.' },
   unavailable: { title: 'Task Box is unavailable' },
@@ -278,15 +280,15 @@ function TaskListFeedback({ state, tab }) {
 }
 
 // Exceptional states are rendered only in isolated reviews.
-export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy = 'Unavailable' }) {
+export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy = 'Unavailable', initialItemId }) {
   const listId = useId();
   const detailId = useId();
   const {
     tab, selectTab, selectedTask, openTask, useSheet, dialog, openCreation, openHistory, closeDialog, linkedIdsByTask, updateTaskLinks,
-  } = useTaskBoxPreview();
+  } = useTaskBoxPreview(sampleTaskLists.assigned.find(task => task.id === initialItemId));
   const tasks = state === 'populated' ? sampleTaskLists[tab] : [];
   const task = tasks.length ? selectedTask ?? tasks[0] : null;
-  const showQueueControls = state === 'populated' || state === 'empty';
+  const showQueueControls = ['populated', 'empty', 'no-results'].includes(state);
   const showCreate = canCreate && showQueueControls;
   const taskDetails = task && <TaskDetails key={task.id} task={task} linkedIds={linkedIdsByTask[task.id] ?? []}
     onLinkChange={linkedIds => updateTaskLinks(task.id, linkedIds)} />;
@@ -311,7 +313,7 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
           {showQueueControls && <TaskQueueControls onOpenHistory={openHistory} />}
           {tasks.length ? <ul className="taskbox-preview__list">
             {tasks.map(row => <TaskRow key={row.id} task={row} selected={task.id === row.id}
-              useSheet={useSheet} detailId={detailId} onOpen={openTask} />)}
+              linked={tab === 'assigned' && row.id === initialItemId} useSheet={useSheet} detailId={detailId} onOpen={openTask} />)}
           </ul> : <TaskListFeedback state={state === 'populated' ? 'empty' : state} tab={tab} />}
         </div>
       </div>
@@ -326,7 +328,7 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
       </section>}
     </div>
 
-    {dialog === 'detail' && task && <PreviewDialog title={task.title} onClose={closeDialog}
+    {useSheet && dialog === 'detail' && task && <PreviewDialog title={task.title} onClose={closeDialog}
       className="nx-preview-dialog taskbox-preview__dialog taskbox-preview__dialog--sheet">
       <div className="taskbox-preview__detail-heading">
         <span className="taskbox-preview__reference">{task.id}</span><SampleLabel />
@@ -338,11 +340,11 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
   </section>;
 }
 
-export default function TaskBoxPreview() {
+export default function TaskBoxPreview({ initialItemId }) {
   const { permissions, profile, user } = useAuth();
   if (!canAccess(taskRoute, permissions)) return null;
 
   const employeeName = `${profile?.first_name ?? ''} ${profile?.last_name ?? ''}`.trim();
   const raisedBy = employeeName || user?.email?.split('@')[0] || 'Unavailable';
-  return <TaskBoxView canCreate raisedBy={raisedBy} />;
+  return <TaskBoxView canCreate raisedBy={raisedBy} initialItemId={initialItemId} />;
 }
