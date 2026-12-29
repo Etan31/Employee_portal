@@ -2,15 +2,13 @@
 
 ## Status and scope
 
-The application implementation covers the identity slice for all five personas. It is
-not a claim that the whole blueprint, or production deployment, is complete. Existing
-attendance, leave, task, helpdesk, policy and dashboard widgets still include sample data.
-Do not use those modules as operational records yet. Mood collection was removed per ADR-008.
+Migration 008 adds staff and company records, directory and reporting scopes, invitation
+acceptance and lifecycle enforcement. It preserves 006/007 grants. System administrators
+never receive private HR access implicitly.
 
-Phase 1 previously lacked actual staff/company records, a directory backed by protected
-data, reporting scopes, provisioning/acceptance and lifecycle enforcement. Migration 008
-and the corresponding screens implement those foundations. Roles and permission grants
-from 006/007 are preserved. System administrators never receive private HR access implicitly.
+The portal connects sign-in, session management, access checks and invitation acceptance
+through the [identity gateway](../README.md#environment). Business pages use sample data.
+The [workspace guide](../README.md#workspaces-and-access) summarizes current boundaries.
 
 ## Deploy in order
 
@@ -32,8 +30,9 @@ from 006/007 are preserved. System administrators never receive private HR acces
    `INVITATION_REDIRECT_URL` on the Express/Vercel server (HTTPS in production).
    The URL should be the portal root. Supabase consumes its Auth callback before the
    access resolver sends the invited user to `#/accept-invitation`.
-4. Deploy API and frontend together after the migration. Development Vite proxies `/api`
-   to port 3000. Production `/api/protected/invitations/:staffId/send` must reach Express.
+4. Deploy the API and frontend together after the migration. Vite proxies `/api` to
+   the configured backend port (default 3000). In production, route `/api/identity`
+   and `/api/protected` to Express. Keep both Supabase API keys on the server.
 5. Run `pnpm sync:identity` from a **single scheduled worker**, at least once per minute.
    It needs the server environment. Jobs are created transactionally for suspension,
    restoration and deactivation; failed Auth operations remain queued. Monitor nonzero
@@ -50,13 +49,15 @@ invitation token. See [Auth invitations](https://supabase.com/docs/reference/jav
 
 ## Operating flow
 
-- HR: open Employee Lifecycle; create a department if needed; add staff number, legal/work
-  name, work email, job title, start date and reporting manager; save with a reason.
-  A top-level staff member may have no manager. Request the account from the staff row.
-- Administrator: open Accounts and send the requested invitation. Default Employee is
-  assigned during validated linking. Any additional approved roles are assigned in
-  Roles & Permissions and audited separately. Queue membership is a Phase 4 workflow;
-  a Support Agent role alone must never authorize all future tickets.
+These steps describe the service contracts. Invitees can complete setup in the portal.
+HR and administration screens illustrate the other operations with disabled final actions.
+
+- HR records the department, staff number, work name, email, job title, start date,
+  reporting manager and reason, then requests an account. A top-level staff member may
+  have no manager.
+- An authorized administrator sends the requested invitation through the protected API.
+  Validated linking assigns the Employee role. The role assignment RPC audits additional
+  approved grants separately. Support ticket access also requires queue membership.
 - Invitee: open the email, set credentials and confirm account ownership. Acceptance
   requires a matching verified Auth email, a linked pending employee, an active company
   and an unexpired sent invitation. The app invitation expires after seven days; Supabase
@@ -74,7 +75,7 @@ invitation token. See [Auth invitations](https://supabase.com/docs/reference/jav
 Delivery uses a two-minute database lease and a one-minute resend interval. Provider
 failure resets the request for retry. If delivery succeeds but linking fails, access stays
 blocked. Retry after the lease expires reconciles a matching Auth identity only if it was
-invited after the HR request and is not linked to another staff record. The UI distinguishes
+invited after the HR request and is not linked to another staff record. The API distinguishes
 reconciliation from a newly sent email. Existing unrelated Auth users are not silently adopted.
 
 ## Data and API ownership
@@ -110,18 +111,17 @@ account.invite; returns `{sent:true,reconciled:false}` or `{sent:false,reconcile
 execute the claim/finish RPCs, which also recheck the administrator's current permission.
 
 `user_roles.starts_at/ends_at` are enforced by both access resolution and RLS permission
-checks. The existing role screen makes immediate grants; scheduled grant editing is not
-exposed yet. Assigning roles anew replaces their previous windows. Business-specific scope
+checks. The role editor is a preview. Assigning roles anew through the RPC replaces
+their previous windows. Business-specific scope
 tables and approval workflows belong to their later slices; a role flag is not row access.
 
 ## Verification and next gate
 
-Run `pnpm test:rbac`, `pnpm test:rbac:browser`, `pnpm test:identity:browser`, targeted
-lint and `pnpm build`. Database tests use actual PostgreSQL execution in PGlite; browser
-tests use mocked network responses and do not prove production Auth email delivery.
+Run the [verification suite](../README.md#verification). PGlite executes the migration
+and policy tests locally. Browser tests intercept responses or use a local provider.
 
-Before calling Phase 1 deployed: verify migration on the actual schema, company assignments,
-SMTP and redirect settings, invite-only Auth, the identity worker, real invitation acceptance
-and suspension with an existing session. Then begin Phase 2 attendance events, duplicate
-clock-in prevention and timezone boundaries. Leave, queues, HR private editing, policies and
-leasing remain subsequent milestones, not completed features of this slice.
+Before rollout, check the actual schema, company assignments, SMTP and redirect settings,
+invite-only Auth, the identity worker and an authorized email invitation in staging.
+Verify that transferring a report changes team scope, pending accounts remain inactive
+until verified acceptance, failed provisioning can retry, suspension blocks an existing
+session and role changes preserve a last active administrator.
