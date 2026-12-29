@@ -84,7 +84,7 @@
 .nx-workspace-preview .nx-preview-options ul { display: grid; gap: var(--nx-sp-1); }
 .nx-workspace-preview .nx-preview-dialog__body { padding: var(--nx-sp-5); }
 .nx-workspace-preview .nx-preview-labeled > div { flex-wrap: wrap; }
-.nx-workspace-preview .nx-preview-labeled dd { margin-left: auto; }
+.nx-workspace-preview .nx-preview-labeled dd { margin-inline-start: auto; text-align: end; }
 .nx-workspace-preview .nx-preview-action small, .nx-workspace-preview .nx-preview-field small { font-size: var(--nx-fs-sm); }
 
 .mgr-page { container-name: manager; }
@@ -140,4 +140,53 @@
     max-height: 100dvh;
     border-radius: 0;
   }
+}
+
+/* Dashboard cards can be narrow even when the surrounding page is wide. */
+:is(.mdash-panel, .hrdash-panel, .sdash-panel, .adash-panel) {
+  container: dashboard-panel / inline-size;
+}
+.nx-dashboard-list-note {
+  margin-block-start: var(--nx-sp-2);
+  font-size: var(--nx-fs-base);
+  color: var(--nx-text-soft);
+}
+:is(.hrdash, .adash) .nx-preview-metric {
+  flex-wrap: wrap;
+  row-gap: var(--nx-sp-1);
+}
+:is(.hrdash, .adash) .nx-preview-metric dd {
+  margin-inline-start: auto;
+  text-align: end;
+}
+:is(.mdash, .hrdash, .sdash, .adash) :is(a, summary) svg { flex: none; }
+:is(.mdash, .hrdash, .sdash, .adash):dir(rtl) :is(.lucide-arrow-right, .lucide-chevron-right) {
+  scale: -1 1;
+}
+
+@container dashboard-panel (max-width: 20rem) {
+  :is(.mdash-review-row, .hrdash-review button):has(.nx-preview-status) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+  }
+  :is(.mdash-review-row, .hrdash-review button):has(.nx-preview-status) svg {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  :is(.mdash-review-row, .hrdash-review button):has(.nx-preview-status) > .nx-preview-status {
+    grid-column: 1;
+    max-width: 100%;
+  }
+}
+
+@container (max-width: 22rem) {
+  :is(.mdash, .hrdash, .sdash, .adash) .nx-workspace-preview__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  :is(.mdash, .hrdash, .sdash, .adash).nx-workspace-preview { font-size: var(--nx-fs-md); }
+  :is(.mdash, .hrdash, .sdash, .adash).nx-workspace-preview
+    :is(.nx-workspace-preview__header p, .nx-preview-status, a, summary, .nx-preview-metric) { font-size: var(--nx-fs-base); }
 }

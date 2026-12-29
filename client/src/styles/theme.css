@@ -60,6 +60,10 @@
   --nx-fs-lg: 1.125rem;
   --nx-fs-xl: 1.375rem;
   --nx-fs-2xl: 1.75rem;
+  --nx-fs-metric-weekly-hours: 1.5rem;
+  --nx-fs-metric-team-coverage: 2.125rem;
+  --nx-fs-metric-leave-balance: 3.5rem;
+  --nx-fs-metric-leave-balance-narrow: 2.75rem;
 
   /* Spacing scale */
   --nx-sp-1: 4px;

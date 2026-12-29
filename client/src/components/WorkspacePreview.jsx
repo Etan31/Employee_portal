@@ -3,9 +3,15 @@ import { CalendarDays } from 'lucide-react';
 import { ChartFrame, PreviewFeedback } from './PreviewUI.jsx';
 import './WorkspacePreview.css';
 
+// Chart.js can leave a blank canvas without throwing when 2D drawing is disabled.
+function canDrawChart() {
+  try { return Boolean(document.createElement('canvas').getContext('2d')); }
+  catch { return false; }
+}
+
 // Keep the accompanying values readable even if the canvas fails to mount.
 export class WorkspaceChart extends Component {
-  state = { unavailable: false };
+  state = { unavailable: !canDrawChart() };
 
   static getDerivedStateFromError() {
     return { unavailable: true };

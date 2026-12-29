@@ -31,13 +31,17 @@ export function authorizedWorkspace(workspaces, permissions, preferred) {
   return allowed.find(workspace => workspace.id === preferred) || [...allowed].sort((a,b) => a.home - b.home)[0] || null;
 }
 
+export function isRecordId(id) {
+  return typeof id === 'string' && /^[A-Z]{2,8}-[0-9]{1,8}$/.test(id);
+}
+
 /** Keep navigation state limited to sample record IDs and known time sections. */
 export function parseDestination(destination) {
   const [active, query] = (destination ?? '').split('?', 2);
   const params = new URLSearchParams(query);
   const id = params.get('item');
   const section = params.get('section');
-  if (/^[A-Z]{2,8}-[0-9]{1,8}$/.test(id)) {
+  if (isRecordId(id)) {
     return { active, selection: `?item=${id}` };
   }
   if (active === 'time-management' && ['attendance', 'corrections', 'leave'].includes(section)) {
