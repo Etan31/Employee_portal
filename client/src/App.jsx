@@ -62,7 +62,7 @@ const QueueInbox = lazy(() => import("./pages/Support/QueueInbox.jsx").then((m) 
 const MyAssignedTickets = lazy(() => import("./pages/Support/MyAssignedTickets.jsx").then((m) => ({ default: m.MyAssignedTickets })));
 const SlaEscalations = lazy(() => import("./pages/Support/SlaEscalations.jsx").then((m) => ({ default: m.SlaEscalations })));
 const KnowledgeBase = lazy(() => import("./pages/Support/KnowledgeBase.jsx").then((m) => ({ default: m.KnowledgeBase })));
-const QueueAnalytics = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueAnalytics })));
+const QueueAnalytics = lazy(() => import("./pages/Support/QueueAnalytics.jsx").then((m) => ({ default: m.QueueAnalytics })));
 const OrganizationConfig = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.OrganizationConfig })));
 const FeatureFlags = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FeatureFlags })));
 const Integrations = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.Integrations })));
