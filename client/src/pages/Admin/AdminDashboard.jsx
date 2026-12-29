@@ -9,6 +9,9 @@ import { WorkspaceChart } from '../../components/WorkspacePreview.jsx';
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { accountSummary, asOf, auditEvents, roleDistribution, services } from '../../data/sampleAdmin.js';
 import { canAccess } from '../../utils/access.js';
+import { DashboardList } from '../Workspace/DashboardList.jsx';
+import { dashboardChartProps } from '../Workspace/dashboardCharts.js';
+import { formatAmount, isAmount, textOr } from '../Workspace/dashboardValues.js';
 import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { AdminPage } from './AdminPage.jsx';
 import './AdminDashboard.css';
@@ -33,22 +36,24 @@ const accountStates = [
   { key: 'deactivated', label: 'Deactivated' },
 ];
 const serviceTones = { Healthy: 'positive', Degraded: 'warning', Unavailable: 'neutral' };
-const recentEvents = auditEvents.slice(0, 4);
+const roles = (roleDistribution ?? []).map(item => ({
+  role: textOr(item?.role, 'Role unavailable'), count: isAmount(item?.count) ? item.count : null,
+}));
 
 const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
 const roleChart = {
   data: {
-    labels: roleDistribution.map(({ role }) => role),
+    labels: roles.map(({ role }) => role),
     datasets: [{
       label: 'Assignments',
-      data: roleDistribution.map(({ count }) => count ?? null),
+      data: roles.map(({ count }) => count),
       backgroundColor: chartColor('--nx-primary'),
       hoverBackgroundColor: chartColor('--nx-primary-700'),
       borderRadius: 4,
       maxBarThickness: 18,
     }],
   },
-  options: {
+  ...dashboardChartProps({
     animation: false,
     indexAxis: 'y',
     maintainAspectRatio: false,
@@ -60,7 +65,6 @@ const roleChart = {
         border: { display: false },
         grid: { color: chartColor('--nx-border') },
         ticks: { color: chartColor('--nx-text-soft'), precision: 0, maxTicksLimit: 5 },
-        title: { display: true, text: 'Assignments', color: chartColor('--nx-text-soft') },
       },
       y: {
         border: { display: false },
@@ -68,7 +72,7 @@ const roleChart = {
         ticks: { autoSkip: false, color: chartColor('--nx-text-soft') },
       },
     },
-  },
+  }),
 };
 
 function DashboardPanel({ id, icon, title, route, children }) {
@@ -82,27 +86,29 @@ function AccountPanel() {
   return <DashboardPanel id="adash-accounts" icon={Users} title="Account states" route={routes.accounts}>
     <dl className="adash-account-total">
       <dt>Total accounts</dt>
-      <dd>{accountSummary.total ?? 'Unavailable'}</dd>
+      <dd>{formatAmount(accountSummary?.total)}</dd>
     </dl>
     <dl className="adash-account-states">
       {accountStates.map(({ key, label }) =>
-        <MetricRow key={key} label={label} value={accountSummary[key]} />)}
+        <MetricRow key={key} label={label} value={formatAmount(accountSummary?.[key])} />)}
     </dl>
   </DashboardPanel>;
 }
 
 function RolesPanel() {
   return <DashboardPanel id="adash-roles" icon={KeyRound} title="Role distribution" route={routes.roles}>
-    {roleDistribution.some(({ count }) => count != null) ? <>
+    {roles.some(({ count }) => count != null) ? <>
       <p className="adash-note">One account can have several roles.</p>
       <WorkspaceChart className="adash-role-chart">
         <Bar {...roleChart} role="img" aria-label="Assignments by role. Open View role counts for the values." />
       </WorkspaceChart>
+      <p className="adash-role-unit" aria-hidden="true">Assignments</p>
       <details className="adash-role-values">
         <summary>View role counts<ChevronRight size={16} aria-hidden="true" /></summary>
         <dl>
-          {roleDistribution.map(({ role, count }) =>
-            <MetricRow key={role} label={role} value={count} unit={count === 1 ? 'assignment' : 'assignments'} />)}
+          {roles.map(({ role, count }, index) =>
+            <MetricRow key={index} label={role} value={count == null ? null : formatAmount(count)}
+              unit={count === 1 ? 'assignment' : 'assignments'} />)}
         </dl>
       </details>
     </> : <PreviewFeedback title="No role counts to show for this snapshot." />}
@@ -111,28 +117,28 @@ function RolesPanel() {
 
 function AuditPanel({ onOpen }) {
   return <DashboardPanel id="adash-audit" icon={ShieldCheck} title="Recent security activity" route={routes.audit}>
-    {recentEvents.length ? <ul className="adash-audit-list">
-      {recentEvents.map(event => <li key={event.id}>
+    <DashboardList items={auditEvents} limit={4} className="adash-audit-list" empty="No security events to show for this snapshot.">
+      {(event, index) => <li key={event.id || index}>
         <button type="button" aria-haspopup="dialog" onClick={() => onOpen(event)}>
           <span className="adash-audit-copy">
-            <strong>{event.action}</strong>
-            <span>{event.target ?? 'Target unavailable'}</span>
-            {event.time ? <time dateTime={event.dateTime}>{event.time}</time> : <span>Time unavailable</span>}
+            <strong dir="auto">{textOr(event.action, 'Action unavailable')}</strong>
+            <span dir="auto">{textOr(event.target, 'Target unavailable')}</span>
+            {textOr(event.time, '') ? <time dateTime={event.dateTime}>{event.time}</time> : <span>Time unavailable</span>}
           </span>
           <ChevronRight size={16} aria-hidden="true" />
         </button>
-      </li>)}
-    </ul> : <PreviewFeedback title="No security events to show for this snapshot." />}
+      </li>}
+    </DashboardList>
   </DashboardPanel>;
 }
 
 function HealthPanel() {
   return <DashboardPanel id="adash-health" icon={Activity} title="Service status" route={routes.health}>
     <p className="adash-note">Sample snapshot · {asOf}</p>
-    {services.length ? <dl className="adash-services">
-      {services.map(({ id, name, status }) => <MetricRow key={id} label={name}
-        value={<PreviewStatus tone={serviceTones[status]}>{status ?? 'Status unavailable'}</PreviewStatus>} />)}
-    </dl> : <PreviewFeedback title="No service statuses to show for this snapshot." />}
+    <DashboardList as="dl" items={services} className="adash-services" empty="No service statuses to show for this snapshot.">
+      {({ id, name, status }, index) => <MetricRow key={id || index} label={textOr(name, 'Service unavailable')}
+        value={<PreviewStatus tone={serviceTones[status]}>{textOr(status, 'Status unavailable')}</PreviewStatus>} />}
+    </DashboardList>
   </DashboardPanel>;
 }
 
@@ -140,8 +146,8 @@ function AuditDetail({ event, onClose }) {
   return <PreviewDialog title="Security event" onClose={onClose}>
     <span className="admin-sample">Sample data</span>
     <LabeledRows rows={[
-      ['Event', event.id], ['Action', event.action], ['Actor', event.actor],
-      ['Target', event.target], ['Time', event.time && <time dateTime={event.dateTime}>{event.time}</time>],
+      ['Event', textOr(event.id)], ['Action', textOr(event.action)], ['Actor', textOr(event.actor)],
+      ['Target', textOr(event.target)], ['Time', textOr(event.time, null) && <time dateTime={event.dateTime}>{event.time}</time>],
     ]} />
     <RecordLink route={routes.audit} itemId={event.id} />
   </PreviewDialog>;
@@ -173,7 +179,9 @@ export function AdminDashboard({ permissions, state = 'ready' }) {
         </li>)}
       </ul>
     </DashboardPanel>}
-    {!hasWidgets && !permittedTools.length && <PreviewFeedback title="No administration tools have been assigned to your account." />}
+    {!hasWidgets && !permittedTools.length && <PreviewFeedback title="No administration tools have been assigned to your account.">
+      Contact your administrator if you need access.
+    </PreviewFeedback>}
     {canAccess(employeeDashboard, permissions) && <footer>
       <a className="nx-preview-link" href={employeeDashboard.route}>
         My employee dashboard<ArrowRight size={15} aria-hidden="true" />
