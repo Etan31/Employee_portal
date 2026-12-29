@@ -111,8 +111,11 @@
   }
 }
 
+@container attendance-preview (max-width: 940px) {
+  .attendance-calendar-day-status > span { display: none; }
+}
+
 @container attendance-preview (max-width: 560px) {
   .attendance-calendar-month { --rdp-day-height: 46px; }
   .attendance-calendar-month .rdp-month_grid { border-spacing: 2px var(--nx-sp-1); }
-  .attendance-calendar-day-status > span { display: none; }
 }

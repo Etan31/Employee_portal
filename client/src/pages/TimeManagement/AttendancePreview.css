@@ -13,7 +13,7 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 }
 
 .attendance-preview,
-.attendance-preview-dialog { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.attendance-preview-dialog { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; }
 
 .attendance-preview-page-heading,
 .attendance-preview-trend-heading,
@@ -61,6 +61,7 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 }
 
 .attendance-preview-section-tab button {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: var(--nx-sp-2);
@@ -95,7 +96,7 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
   gap: var(--nx-sp-4);
 }
 
-@media (min-height: 320px) {
+@media (min-height: 581px) {
   .nx-content:has(> .nx-dashboard-grid > .attendance-preview) {
     display: flex;
     flex-direction: column;
@@ -188,6 +189,7 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 
 .attendance-preview-clock-buttons button,
 .attendance-preview-detail-button {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: var(--nx-sp-1);
@@ -327,6 +329,7 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 }
 
 .attendance-preview-dialog .nx-preview-dialog__header button {
+  min-height: 44px;
   display: grid;
   flex-shrink: 0;
   place-items: center;

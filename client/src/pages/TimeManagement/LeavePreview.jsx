@@ -50,7 +50,7 @@ function LeaveStatus({ record }) {
   </PreviewStatus>;
 }
 
-function LeaveRequests({ empty, onOpen, onNew }) {
+function LeaveRequests({ empty, onOpen, onNew, initialRecord }) {
   const heading = useId();
   const tabsId = useId();
   const [selected, setSelected] = useState('pending');
@@ -77,7 +77,7 @@ function LeaveRequests({ empty, onOpen, onNew }) {
               <span>{record.summary ?? 'Hours unavailable'}</span>
             </div>
             <LeaveStatus record={record} />
-            <button type="button" className="leave-preview-detail" aria-haspopup="dialog"
+            <button type="button" className="leave-preview-detail" aria-haspopup="dialog" autoFocus={record === initialRecord}
               aria-label={`Details for ${record.title}, ${record.id}`} onClick={() => onOpen(record, tab.id === 'pending')}>
               Details <ChevronRight size={16} aria-hidden="true" />
             </button>
@@ -220,8 +220,8 @@ function LeaveRequestForm({ onClose }) {
 
 // The protected Time management route grants this panel and its openers through time.self.
 // Exceptional states are for isolated renders.
-export default function LeavePreview({ state = 'populated' }) {
-  const [dialog, setDialog] = useState(null);
+export default function LeavePreview({ state = 'populated', initialRecord }) {
+  const [dialog, setDialog] = useState(initialRecord ? { record: initialRecord, canPreviewCancellation: true } : null);
   const onClose = () => setDialog(null);
 
   if (state !== 'populated' && state !== 'empty') {
@@ -235,7 +235,7 @@ export default function LeavePreview({ state = 'populated' }) {
   return <div className="leave-preview">
     <LeaveBalances />
     <div className="leave-preview-activity">
-      <LeaveRequests empty={state === 'empty'}
+      <LeaveRequests empty={state === 'empty'} initialRecord={initialRecord}
         onOpen={(record, canPreviewCancellation) => setDialog({ record, canPreviewCancellation })}
         onNew={() => setDialog({ newRequest: true })} />
       <div className="leave-preview-calendar">

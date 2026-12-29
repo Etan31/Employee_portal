@@ -1,3 +1,5 @@
+.leave-preview { container: attendance-preview / inline-size; }
+
 .leave-preview,
 .leave-preview-activity,
 .leave-preview-calendar {
