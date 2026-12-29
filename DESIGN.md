@@ -55,6 +55,35 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1.5
+  chart-label:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.2
+  metric-weekly-hours:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-0.04em"
+  metric-leave-balance:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "3.5rem"
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "-0.04em"
+  metric-leave-balance-narrow:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "2.75rem"
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "-0.04em"
+  metric-team-coverage:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "2.125rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.04em"
 rounded:
   sm: "8px"
   md: "12px"
@@ -168,6 +197,10 @@ See [PRODUCT.md](PRODUCT.md) for the brand commitments this palette serves.
 
 Use Plus Jakarta Sans Variable, bundled locally, with system fallbacks. At a 16px root the shared size scale is 12, 13, 14, 16, 18, 22 and 28px. Dashboard page titles step from 28 to 38px (700) as their container grows. The shared heading utility is 22px (600). Dashboard section titles are 18px (700), dropping to 16px on a narrow Employee Dashboard. Use 14px for compact workspace copy, 13px for metadata and navigation, and 12px for short labels and statuses.
 
+When the dashboard is narrower than 13rem at the user's text size, the title can scale down to the section heading size to keep words together. Use the chart label size from `--nx-fs-xs`. Canvas labels, units and tooltips follow the bundled family and the user's text size. Keep the full category names and values available beside the chart when space limits an axis label.
+
+Use the `--nx-fs-metric-*` tokens for the Employee weekly hours and leave balance and the Manager coverage count. The leave balance has a compact size for narrow dashboards. Keep units and comparison totals smaller than the main figure.
+
 **The Aligned Figures Rule.** Set comparable figures with tabular numerals. Right-align amounts in labeled rows and table columns. Give each page one h1 and order section headings by meaning.
 
 ## Layout
@@ -177,6 +210,8 @@ Give the shell a 252px sidebar, a 72px collapsed rail and a 72px header in a typ
 The Employee Dashboard uses twelve columns with a 16px gap. Shift and leave span seven and five columns, and tasks and requests sit side by side underneath. At a dashboard width of 740px the cards stack. At 460px card padding and headings tighten, and at 340px a row’s status can sit below its label. Other workspaces use their own composition and container queries within the shared shell.
 
 The main viewport thresholds are 1200px for wide page layouts, 900px for tablet shell behavior and 560px for phone layouts. At 900px the sidebar becomes a modal 280px drawer capped at 90vw. At 560px header disclosures become bottom sheets. At heights of 450px or less, shorten the shell header and inset disclosures so their sticky close controls remain reachable. Wrap action groups and use single-column forms and contained table scrollers on narrow screens.
+
+Allow the shift status to wrap below the schedule. Stack the clock values when the inset has less than 13rem of content width. Keep weekdays, ticket counts and hours intact. Give wide comparisons a named, keyboard-scrollable region inside the card. In the Support trend table, let row headings scroll with the values when the region is 8.5rem wide or narrower.
 
 **The Task Rhythm Rule.** Use the 4, 8 and 12px steps inside a task. Use 16, 24 and 32px to separate related blocks and keep priority content close to the top.
 
@@ -209,9 +244,12 @@ Use the existing React, Vite, CSS and pnpm setup with the root package manifest.
 - Give cards descriptive headings and links near their subject. Keep Sample data close to fictional records and distinguish it from account identity. Use compact badges, named dates and plain dividers. Reuse `MetricRow`, `LabeledRows` and `PreviewTable` for aligned values. Caption real comparisons and expose a labeled row action for details.
 - Use Chart.js with `react-chartjs-2`. Use lines for dated trends, bars for group comparisons and text for a single measure. Include axes, units, time period and a readable summary or table. Keep chart tooltips visual and make the same information available without hover. Use static chart data and a fixed legend.
 - Mount `PreviewDialog` only while open. Label it, keep the close control in view, contain focus, support Escape and restore focus on dismissal. Use [RecordLink](client/src/pages/Workspace/RecordLink.jsx) for permitted links to the same sample record. Use `PreviewFeedback` for empty, skeleton, error and unavailable examples as applicable. Preserve the actual access-denied, recovery and announcement behavior.
+- In Employee activity details, keep the record ID and Close button above the scrolling content. Scroll the title with the details so the whole focused record link remains visible.
 
 ### Navigation and header disclosures
 
+- Start a newly selected dashboard at the top of the main scroll area. Keep focus on the desktop selector and announce the new workspace. The Employee shortcut selects Employee in the sidebar and marks Dashboard as the current page. Back restores the previous specialist workspace.
+- Let Search drop its optional scope and Preview label as text grows or space narrows. Preserve the accessible name and separate hit areas for Search, Notifications and the account menu.
 - Expand the group containing the current route and mark the current item with text, shape and `aria-current`. Keep collapsed icons named and preserve native workspace selection. Use Lucide through `lucide-react` for interface icons, hide decorative glyphs from assistive technology and preserve the custom mark.
 - [Search](client/src/layouts/DashboardLayout/SearchPreview.jsx) opens a labeled region with a read-only field and plain example rows. Fixed examples come from [sampleSearch.js](client/src/data/sampleSearch.js). Gate page examples through the route registry and show the people section only with `directory.read`. Use normal field and list semantics. Keep searching, keyboard shortcuts and opening examples unavailable.
 - [Notifications](client/src/layouts/DashboardLayout/NotificationPreview.jsx) requires `notification.read` for both the bell and panel. Gate the genuine Settings link through the registered route and its `preferences.self` grant. Keep the three unread examples, one read example and fixed PHT dates in [sampleNotifications.js](client/src/data/sampleNotifications.js) aligned with the Employee Dashboard. Make read state available to assistive technology. Use a pale blue read row with a lighter heading. Use 8px vertical and 12px horizontal spacing in the header and body, 8px spacing in rows and 4px above timestamps and action guidance. The bell, close and Settings link retain 44px targets. The disabled mark-all control uses the compact 32px treatment.
