@@ -1,21 +1,35 @@
 # Nexus Employee Portal
 
-Nexus is an internal portal for employees, managers, HR administrators, support agents and
-system administrators. Supabase sign-in, invitations, access checks, staff directory, profile
-reads and account administration already have service integrations. Attendance, leave and
-other business screens still contain sample records and local actions.
+Nexus serves Employee, Manager, HR Administrator, Support Agent and System Administrator workspaces. Sign-in, session refresh, invitation acceptance, access checks and navigation use the current account. The [route registry](client/src/data/nav.js) defines 40 protected routes. [App.jsx](client/src/App.jsx) handles `#/login` and `#/accept-invitation` separately.
 
-## Frontend planning
+Business pages use labeled sample data. Dashboard links open the matching view or record, including Task Box and Time Management. Inspecting a form or confirmation leaves business records unchanged. See [product scope](PRODUCT.md), [design and accessibility](DESIGN.md) and the [review checklist](#frontend-review).
 
-The [frontend redesign roadmap](docs/execution-roadmap.md) covers five dashboards and all
-40 registered routes. The [control inventory](docs/ui-control-inventory.md) describes the
-current implementation. The [interface specification](docs/frontend-role-ui-spec.md) and
-[prompt guide](docs/prompt/README.md) describe the planned redesign.
+## Workspaces and access
 
-P0 updates documentation only. Preserve F01–F03, including sign-in, invitation acceptance,
-RBAC and navigation. Redesigned business pages will show labeled fictional examples from
-shared frontend modules. Keep their existing service implementations in source and
-disconnect them from the new views. No backend work is planned.
+All five dashboards share `#/dashboard`. Users with multiple workspace grants can switch between their authorized dashboards. `#/my-dashboard` opens the employee view directly. Check the [route and permission tests](tests/unit/frontend-coverage.test.mjs) for the full mapping of routes, grants and preview IDs.
+
+| Workspace | Cards | Scope |
+|---|---|---|
+| Employee | E01–E12 | Own tasks, attendance, corrections, leave and requests. Company directory entries show work fields only |
+| Manager | M00–M06 | Current direct reports, team schedules, tasks and ordinary approvals. Exclude self-approval and private medical details |
+| HR Administrator | H00–H10 | Company employment records, policies, leave administration, HR cases and reporting. Keep private data separate from directory fields |
+| Support Agent | S00–S05 | Queue membership and assignment govern ticket access, including comments and attachments. HR cases require separate authorization |
+| System Administrator | A00–A08 | Accounts, grants, configuration, audit and health. Private HR data and fallback leave approval require separate grants |
+
+The original architecture decisions still guide development. Use one application with additive grants. Supabase Auth owns credentials and the database owns employment and permission records. [Route guards](client/src/components/ProtectedRoute/ProtectedRoute.jsx) check grants before mounting content. Sensitive operations also require current server or database authorization, record ownership and workflow checks. Preserve row-level security, audit changes with the verified actor and exclude credentials from logs. See [RBAC setup](docs/RBAC.md) and the [identity deployment guide](docs/identity-foundation.md).
+
+### Frontend review
+
+- F01–F03 cover account access, invitation setup and navigation. Check permitted and denied deep links, a revoked grant, a missing route, recovery and logout. Recheck permissions before returning to a saved destination.
+- F04–F05 cover header search and notifications. The two panels and 45 workspace cards have [isolated preview states](tests/fixtures/preview-states.jsx). Inspect populated, empty, loading, error and unavailable views. Use local samples for temporary filters and details. Keep submissions, file selection, business requests and preference writes disabled.
+- Verify dashboard links select the same record after navigation. Check keyboard and touch access, nested dialogs, Escape, focus return, text alternatives for charts, reduced motion, 200% zoom and short or narrow screens. Inspect browser requests, cookies and storage on entry, focus, reload and logout.
+- Record significant changes in the [activity log](docs/activity-log.md). The original blueprint, permission glossary, P1 audits, control inventory and page briefs are available in Git history at `a65bb85`. For example, use `git show a65bb85:docs/execution-roadmap.md` to inspect the earlier roadmap.
+
+### Before connecting business operations
+
+The [attendance and leave migration](supabase/migrations/010_attendance_leave.sql) and [database tests](tests/unit/attendance-leave.test.mjs) cover shifts, clock events, corrections, leave in hours, routing, ledger changes and audit. Keep event timestamps in UTC and calendar dates as dates. Confirm the company timezone (initially Asia/Manila), paid holidays, accrual rules and fallback approver before rollout. Check overnight shifts, duplicate punches and overlapping leave.
+
+Define task ownership separately from ticket queues, confirm HR reporting scope and test revocation across teams and queues. Keep policy acknowledgments tied to a published version. Multi-company switching and commercial leasing remain deferred. Leasing would require separate capabilities and allocation checks. Mood collection remains outside scope.
 
 ## Stack
 
@@ -37,7 +51,7 @@ disconnect them from the new views. No backend work is planned.
 │   ├── index.js          Server bootstrap (Render / local)
 │   ├── env.js            Loads .env and validates required vars at startup
 │   ├── middleware/       JWT verification + RBAC guards
-│   ├── routes/           Protected profiles and invitations
+│   ├── routes/           Identity gateway, protected profiles and invitations
 │   ├── services/         Invitation delivery and identity synchronization
 │   └── utils/            supabaseAdmin client, logger
 ├── api/index.js          Vercel serverless entry (re-exports server/app.js)
@@ -54,58 +68,36 @@ runs from the repo root.
 
 ## Environment
 
-The root `.env` is shared by both apps (Vite reads it; the server loads it via `server/env.js`).
-See `.env.example` for the configuration and [supabase/SETUP.md](supabase/SETUP.md)
-for creating a fresh or replacement Supabase project.
+Copy `.env.example` to an ignored root `.env` and fill it in locally. Configure the same variables on the API host. See [database setup](supabase/SETUP.md) for a new project.
 
-Client (must be `VITE_`-prefixed, non-secret):
+- `SUPABASE_URL` identifies the project. The build uses its project reference to name the existing user session.
+- `SUPABASE_PUBLISHABLE_KEY` is required for sign-in, refresh, access checks and invitation acceptance through `/api/identity`. Use a current publishable key. Remove old client-prefixed keys from local and hosted environments.
+- `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_KEY`) is for privileged server operations only. Keep both API keys on the server, out of frontend variables, cookies and browser storage.
+- Set `ALLOWED_ORIGINS`, `INVITATION_REDIRECT_URL`, `PORT` and `NODE_ENV` for each deployment. Allowlist the portal root in Supabase Auth.
 
-```
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-```
-
-Server (secret, never shipped to the browser):
-
-```
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SECRET_KEY=your-secret-key
-ALLOWED_ORIGINS=http://localhost:5173
-PORT=3000
-NODE_ENV=development
-```
-
-The server requires `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (or legacy
-`SUPABASE_SERVICE_KEY`). It verifies user tokens through Supabase Auth, supporting
-the current signing keys without a shared JWT secret. The frontend also accepts
-the legacy `VITE_SUPABASE_ANON_KEY` configuration.
+The same-origin identity gateway adds the publishable key upstream and passes the user's bearer token for authenticated requests. The SDK keeps its user-specific session across reloads. The client omits cookies on identity requests.
 
 ## Local development
 
-Frontend (from repo root, port 5173):
+From the repository root, run `pnpm install --frozen-lockfile` once. Start `node server/index.js` and `pnpm dev` in separate terminals. Vite serves http://localhost:5173 and proxies `/api` to the configured backend port (default 3000). Restart both processes after configuration changes. `pnpm build` emits `client/dist`.
 
-```bash
-pnpm install
-pnpm dev
-```
+## Verification
 
-Backend (port 3000):
+| Command or directory | Coverage |
+|---|---|
+| `pnpm lint` and `pnpm build` | Source checks and production frontend |
+| `pnpm test:rbac` | `tests/unit/` contains authorization, PGlite migrations and policies, API, identity and domain checks |
+| `pnpm test:browser` | `tests/browser/` runs current suites serially. Run `pnpm build` first for production checks. Tests use temporary local servers and intercepted responses or a local identity provider. Install Edge on Windows or Playwright Chromium elsewhere |
+| `pnpm test:rbac:browser` and `pnpm test:identity:browser` | Run the access or identity suite individually |
+| `tests/helpers/` and `tests/fixtures/` | Shared browser harness, exported grants, isolated state renders and historical simulation inputs |
+| `tests/browser/legacy/` | Earlier live-page contracts, retained separately. Run `pnpm exec node tests/browser/legacy/<name>.browser.mjs` individually. Their old selectors and editable workflows conflict with the current sample views |
+| `tests/artifacts/` | Ignored local diagnostics |
 
-```bash
-cd server
-pnpm install
-pnpm dev      # nodemon; or `pnpm start`
-```
-
-Build the frontend for production (outputs to `client/dist`):
-
-```bash
-pnpm build
-```
+Browser fixtures exercise the UI without sending credentials or invitations to a provider. Complete the [staging checks](docs/identity-foundation.md#verification-and-next-gate) before rollout.
 
 ## API endpoints
 
-All `/api/protected/*` routes require `Authorization: Bearer <supabase-jwt>`.
+`/api/identity` permits only password sign-in, refresh, reading the current user, password setup, logout, access resolution and invitation acceptance. All `/api/protected/*` routes require `Authorization: Bearer <supabase-jwt>`.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -127,6 +119,6 @@ All `/api/protected/*` routes require `Authorization: Bearer <supabase-jwt>`.
 ## Notes
 
 - Identity foundation: [migration, invitation workflow and deployment gate](docs/identity-foundation.md).
-- See [PRODUCT.md](PRODUCT.md) for product intent. Use the frontend roadmap for execution order.
+- Use [the verification commands](#verification) after changing a route, grant or workflow.
 - Use pnpm only; npm/yarn lockfiles are gitignored.
 - Never commit `.env` or the Supabase service-role key.
