@@ -10,6 +10,8 @@ const HRDashboard = lazy(() => import('../HR/HRDashboard.jsx')
   .then(module => ({ default: module.HRDashboard })));
 const SupportDashboard = lazy(() => import('../Support/SupportDashboard.jsx')
   .then(module => ({ default: module.SupportDashboard })));
+const AdminDashboard = lazy(() => import('../Admin/AdminDashboard.jsx')
+  .then(module => ({ default: module.AdminDashboard })));
 
 export function Workspace({ workspaceId }) {
   const { permissions } = useAuth();
@@ -17,6 +19,7 @@ export function Workspace({ workspaceId }) {
   if (workspaceId === 'manager') return <ManagerDashboard permissions={permissions} />;
   if (workspaceId === 'hr') return <HRDashboard permissions={permissions} />;
   if (workspaceId === 'support') return <SupportDashboard permissions={permissions} />;
+  if (workspaceId === 'admin') return <AdminDashboard permissions={permissions} />;
   const modules = permittedItems(ROUTES, permissions).filter(item => item.workspace === workspaceId && !item.home);
   return <section className="nx-workspace">
     <header><h1 className="nx-h1">{workspace.label}</h1><p>{workspace.description}</p></header>
