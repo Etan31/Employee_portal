@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { useHeaderDisclosure } from './useHeaderDisclosure.js';
 import { ArrowRight, Bell, CalendarDays, Clock3, ListChecks, Settings, X } from 'lucide-react';
 import { ROUTES } from '../../data/nav.js';
 import { sampleNotifications, sampleNotificationSummary } from '../../data/sampleNotifications.js';
@@ -28,7 +29,7 @@ export function NotificationPreviewPanel({ permissions = [], onClose, onNavigate
     return () => window.removeEventListener('resize', measure);
   }, [permitted]);
   if (!permitted) return null;
-  return <section ref={panel} id={id} className="nx-notification-preview__panel" aria-labelledby={titleId}>
+  return <section ref={panel} id={id} tabIndex={-1} className="nx-notification-preview__panel" aria-labelledby={titleId}>
     <header className="nx-notification-preview__heading">
       <div><h2 id={titleId}>Notifications</h2><span className="nx-notification-preview__sample">Sample data</span></div>
       <button type="button" className="nx-notification-preview__close" onClick={onClose} aria-label="Close notifications"><X size={20} aria-hidden="true" /></button>
@@ -60,32 +61,13 @@ export function NotificationPreviewPanel({ permissions = [], onClose, onNavigate
 }
 
 export function NotificationPreview({ permissions, open, onOpenChange, onNavigate }) {
-  const container = useRef(null);
-  const trigger = useRef(null);
-  const panelId = useId();
   const permitted = permissions.includes('notification.read');
-  useEffect(() => {
-    if (!open || !permitted) return;
-    const dismiss = event => {
-      if (event.type === 'keydown' && event.key !== 'Escape') return;
-      if (event.type === 'pointerdown' && container.current?.contains(event.target)) return;
-      // Keep restored focus when dismissing onto non-interactive page content.
-      if (event.type === 'pointerdown' && !event.target.closest('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')) event.preventDefault();
-      if (event.type === 'keydown') { event.preventDefault(); event.stopPropagation(); }
-      onOpenChange(false);
-      trigger.current?.focus();
-    };
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('keydown', dismiss);
-    return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', dismiss); };
-  }, [open, permitted, onOpenChange]);
+  const { panelId, trigger, close, containerProps } = useHeaderDisclosure(open && permitted, onOpenChange);
   if (!permitted) return null;
-  return <div ref={container} className="nx-notification-preview" onBlur={event => {
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) onOpenChange(false);
-  }}>
+  return <div className="nx-notification-preview" {...containerProps}>
     <button ref={trigger} type="button" className="nx-notification-preview__trigger" aria-label={`Notifications, ${sampleNotificationSummary.unreadCount} unread examples`} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => onOpenChange(!open)}>
       <Bell size={20} aria-hidden="true" /><span className="nx-notification-preview__badge" aria-hidden="true">{sampleNotificationSummary.unreadCount}</span>
     </button>
-    {open && <NotificationPreviewPanel id={panelId} permissions={permissions} onNavigate={onNavigate} onClose={() => { onOpenChange(false); trigger.current?.focus(); }} />}
+    {open && <NotificationPreviewPanel id={panelId} permissions={permissions} onNavigate={onNavigate} onClose={close} />}
   </div>;
 }

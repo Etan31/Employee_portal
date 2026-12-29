@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
+import { useHeaderDisclosure } from './useHeaderDisclosure.js';
 import { FileText, Search, UserRound, X } from 'lucide-react';
 import { ROUTES } from '../../data/nav.js';
 import { SEARCH_PAGE_EXAMPLES, SEARCH_PEOPLE_EXAMPLES } from '../../data/sampleSearch.js';
@@ -15,7 +16,7 @@ export function SearchPreviewPanel({ permissions, onClose, variant = 'populated'
   const hintId = useId();
   const pages = SEARCH_PAGE_EXAMPLES.map(key => ROUTES.find(route => route.id === key))
     .filter(route => canAccess(route, permissions));
-  return <section id={id} className="nx-search-preview__panel" aria-labelledby={titleId}>
+  return <section id={id} tabIndex={-1} className="nx-search-preview__panel" aria-labelledby={titleId}>
     <header className="nx-search-preview__heading">
       <div><h2 id={titleId}>Search pages and people</h2><span className="nx-search-preview__sample">Sample data</span></div>
       <button type="button" className="nx-search-preview__close" onClick={onClose} aria-label="Close search preview"><X size={20} aria-hidden="true" /></button>
@@ -45,30 +46,11 @@ export function SearchPreviewPanel({ permissions, onClose, variant = 'populated'
 }
 
 export function SearchPreview({ permissions, open, onOpenChange }) {
-  const ref = useRef(null);
-  const trigger = useRef(null);
-  const panelId = useId();
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = event => {
-      if (event.type === 'keydown' && event.key !== 'Escape') return;
-      if (event.type === 'pointerdown' && ref.current?.contains(event.target)) return;
-      // A click on plain content must not undo the restored disclosure focus.
-      if (event.type === 'pointerdown' && !event.target.closest('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')) event.preventDefault();
-      if (event.type === 'keydown') { event.preventDefault(); event.stopPropagation(); }
-      onOpenChange(false);
-      trigger.current?.focus();
-    };
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('keydown', dismiss);
-    return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', dismiss); };
-  }, [open, onOpenChange]);
-  return <div ref={ref} className="nx-search-preview" onBlur={event => {
-    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) onOpenChange(false);
-  }}>
+  const { panelId, trigger, close, containerProps } = useHeaderDisclosure(open, onOpenChange);
+  return <div className="nx-search-preview" {...containerProps}>
     <button ref={trigger} type="button" className="nx-search-preview__trigger" aria-label="Search pages and people" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => onOpenChange(!open)}>
-      <Search size={18} aria-hidden="true" /><span>Search pages and people</span><span className="nx-search-preview__tag">Preview</span>
+      <Search size={18} aria-hidden="true" /><span>Search<span className="nx-search-preview__scope"> pages and people</span></span><span className="nx-search-preview__tag">Preview</span>
     </button>
-    {open && <SearchPreviewPanel id={panelId} permissions={permissions} onClose={() => { onOpenChange(false); trigger.current?.focus(); }} />}
+    {open && <SearchPreviewPanel id={panelId} permissions={permissions} onClose={close} />}
   </div>;
 }

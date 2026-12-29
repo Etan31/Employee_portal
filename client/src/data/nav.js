@@ -45,7 +45,14 @@ export const WORKSPACES = [
     ] },
   { id: 'manager', label: 'Manager Workspace', permission: 'manager.workspace', home: 3,
     description: 'Team operations and approvals within your reporting scope.',
-    modules: [['team', 'Team Overview', 'team.read'], ['calendar', 'Team Calendar', 'team.read'], ['leave-approvals', 'Leave Approvals', 'leave.approve'], ['attendance-exceptions', 'Attendance Calendar', 'attendance.review'], ['tasks', 'Team Tasks', 'task.assign_team'], ['reports', 'Team Reports', 'team.report.read']] },
+    modules: [
+      ['team', 'Team Overview', 'team.read', 'users'],
+      ['calendar', 'Team Calendar', 'team.read', 'calendar'],
+      ['leave-approvals', 'Leave Approvals', 'leave.approve', 'calendar-check'],
+      ['attendance-exceptions', 'Attendance Calendar', 'attendance.review', 'clock'],
+      ['tasks', 'Team Tasks', 'task.assign_team', 'list-checks'],
+      ['reports', 'Team Reports', 'team.report.read', 'chart-column'],
+    ] },
   { id: 'support', label: 'Support Operations', permission: 'support.workspace', home: 4,
     description: 'Service requests and support operations for your assigned queues.',
     modules: [
@@ -70,7 +77,6 @@ export const ROUTES = [
     ...workspace.modules.map(([id, label, permission, icon = 'layout-dashboard']) => route(`${workspace.id}/${id}`, label, permission, {
       icon,
       route: `#/${FEATURE_PATHS[workspace.id][id]}`, workspace: workspace.id, hidden: true,
-      available: (workspace.id === 'admin') || (workspace.id === 'hr') || (workspace.id === 'manager') || (workspace.id === 'support'),
       permissions: [workspace.permission, permission],
     })),
   ]),
