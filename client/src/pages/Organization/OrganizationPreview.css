@@ -509,6 +509,7 @@
   }
 
   .org-preview-summary {
+    grid-template-columns: repeat(3, auto);
     margin-block: var(--nx-sp-3);
     padding-block: var(--nx-sp-2);
   }

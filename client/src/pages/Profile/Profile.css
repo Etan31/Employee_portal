@@ -5,7 +5,7 @@
   margin-inline: auto;
   color: var(--nx-ink);
   font-size: var(--nx-fs-base);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
 
 .mprofile-page-heading { margin: var(--nx-sp-1) 0 var(--nx-sp-5); }
@@ -78,7 +78,7 @@
 .mprofile-button--secondary:hover, .mprofile-button--secondary:active { background: var(--nx-primary-50); }
 .mprofile-panel .mprofile-button, .mprofile-guidance .mprofile-button { margin-top: var(--nx-sp-4); }
 .mprofile-guidance .mprofile-help { margin-top: var(--nx-sp-2); font-size: var(--nx-fs-xs); }
-.mprofile-dialog { position: fixed; inset: 0; margin: auto; max-width: calc(100% - 32px); max-height: calc(100% - 32px); font-size: var(--nx-fs-base); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.mprofile-dialog { position: fixed; inset: 0; margin: auto; max-width: calc(100% - 32px); max-height: calc(100% - 32px); font-size: var(--nx-fs-base); font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; }
 .mprofile-dialog .nx-preview-dialog__header { position: sticky; top: 0; z-index: 1; background: var(--nx-surface); }
 .mprofile-dialog .nx-preview-dialog__header button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-sm); color: var(--nx-text-soft); }
 .mprofile-dialog .nx-preview-dialog__header button:hover { color: var(--nx-primary-700); background: var(--nx-primary-50); }
