@@ -97,9 +97,9 @@ function EventDetails({ event, onClose }) {
   </PreviewDialog>;
 }
 
-export function SecurityAudit({ state = 'ready' }) {
+export function SecurityAudit({ state = 'ready', initialItemId }) {
   const headingId = useId();
-  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [selectedEvent, setSelectedEvent] = useState(() => auditEvents.find(event => event.id === initialItemId));
 
   return <AdminPage title="Security Audit" className="admin-audit" state={state} empty="No security events in this period.">
     <section className="admin-panel admin-audit__stream" aria-labelledby={headingId}>

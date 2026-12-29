@@ -9,6 +9,7 @@ import { WorkspaceChart } from '../../components/WorkspacePreview.jsx';
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { accountSummary, asOf, auditEvents, roleDistribution, services } from '../../data/sampleAdmin.js';
 import { canAccess } from '../../utils/access.js';
+import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { AdminPage } from './AdminPage.jsx';
 import './AdminDashboard.css';
 
@@ -142,6 +143,7 @@ function AuditDetail({ event, onClose }) {
       ['Event', event.id], ['Action', event.action], ['Actor', event.actor],
       ['Target', event.target], ['Time', event.time && <time dateTime={event.dateTime}>{event.time}</time>],
     ]} />
+    <RecordLink route={routes.audit} itemId={event.id} />
   </PreviewDialog>;
 }
 
