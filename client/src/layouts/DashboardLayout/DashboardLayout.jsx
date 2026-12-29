@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useSyncExternalStore } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { useWorkspace } from '../../hooks/workspace.hooks.js';
 import { useModalDialog } from '../../hooks/useModalDialog.js';
@@ -66,6 +66,8 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const dropdownRef = useRef(null);
 
   const mainRef = useRef(null);
+  const dashboardWorkspace = activeRoute === 'dashboard' ? selected : null;
+  const previousDashboardWorkspace = useRef(dashboardWorkspace);
   const focusAfterDrawer = useRef(false);
   const showLabels = expanded || mobile;
   const availableWorkspaces = WORKSPACES.filter(item => permissions.includes(item.permission));
@@ -75,7 +77,16 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const workspaceItems = allowedRoutes.filter(item => item.workspace === selected);
   const dashboard = allowedRoutes.find(item => item.id === 'dashboard');
   const currentRoute = allowedRoutes.find(item => item.route === `#/${activeRoute}`);
+  const currentNavItem = currentRoute?.id === 'my-dashboard' ? dashboard : currentRoute;
   const currentWorkspace = WORKSPACES.find(item => item.id === currentRoute?.workspace);
+
+  useLayoutEffect(() => {
+    const previous = previousDashboardWorkspace.current;
+    previousDashboardWorkspace.current = dashboardWorkspace;
+    if (previous && dashboardWorkspace && previous !== dashboardWorkspace) {
+      mainRef.current?.scrollTo(0, 0);
+    }
+  }, [dashboardWorkspace]);
 
   // Direct links and dashboard shortcuts can land below the visible tool list.
   useEffect(() => {
@@ -137,7 +148,11 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
     try {
       selectWorkspace(id);
       setActionError('');
-      if (activeRoute !== 'dashboard' || mobileNavOpen) navigateTo('#/dashboard');
+      if (activeRoute !== 'dashboard') navigateTo('#/dashboard');
+      else if (mobileNavOpen) {
+        focusAfterDrawer.current = true;
+        setDrawerOpen(false);
+      }
     } catch { setActionError('Workspace selection is not available yet. Please try again later.'); }
   };
   const handleLogout = async () => {
@@ -151,20 +166,22 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const Sidebar = mobile ? 'dialog' : 'aside';
   const navLink = item => {
     const NavIcon = NAV_ICONS[item.icon] || LayoutDashboard;
-    return <li key={item.id} className="nx-sidebar__list-item"><a href={item.route}
-    className={`nx-sidebar__item ${currentRoute?.id === item.id ? 'nx-sidebar__item--active' : ''}`}
-    aria-current={currentRoute?.id === item.id ? 'page' : undefined} aria-label={!showLabels ? item.label : undefined}
+    const isCurrent = currentNavItem?.id === item.id;
+    const destination = isCurrent ? currentRoute.route : item.route;
+    return <li key={item.id} className="nx-sidebar__list-item"><a href={destination}
+    className={`nx-sidebar__item ${isCurrent ? 'nx-sidebar__item--active' : ''}`}
+    aria-current={isCurrent ? 'page' : undefined} aria-label={!showLabels ? item.label : undefined}
     title={!showLabels ? item.label : undefined} onClick={event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      navigateTo(item.route);
+      navigateTo(destination);
     }}>
     <NavIcon size={18} strokeWidth={1.8} aria-hidden="true" className="nx-sidebar__icon" />{showLabels && <span className="nx-sidebar__label">{item.label}</span>}
   </a></li>;
   };
   const navGroup = (label, items) => items.length > 0 && (showLabels
     ? <details key={`${label}-${activeRoute}`} className="nx-sidebar__group" open>
-        <summary className={`nx-sidebar__group-heading ${items.some(item => item.id === currentRoute?.id) ? 'nx-sidebar__group-heading--active' : ''}`}>{label}<ChevronDown size={15} aria-hidden="true" /></summary>
+        <summary className={`nx-sidebar__group-heading ${items.some(item => item.id === currentNavItem?.id) ? 'nx-sidebar__group-heading--active' : ''}`}>{label}<ChevronDown size={15} aria-hidden="true" /></summary>
         <ul className="nx-sidebar__list">{items.map(navLink)}</ul>
       </details>
     : <ul key={label} className="nx-sidebar__list" aria-label={label}>{items.map(navLink)}</ul>);
@@ -215,7 +232,10 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
         </div>
       </header>
       <main ref={mainRef} id="nx-main-content" className="nx-content" tabIndex={-1} aria-label="Main content">
-        <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (activeRoute === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentRoute?.label || 'Page unavailable'}</p>
+        <span className="nx-sr-only" aria-live="polite" aria-atomic="true">
+          {dashboardWorkspace && (workspace?.label || 'Employee dashboard')}
+        </span>
+        <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (currentNavItem?.id === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentNavItem?.label || 'Page unavailable'}</p>
         {actionError && <p className="nx-shell-feedback nx-shell-feedback--error" role="alert">{actionError}</p>}
         <div className="nx-dashboard-grid">{children}</div>
       </main>

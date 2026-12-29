@@ -20,7 +20,9 @@ export function useWorkspace(permissions, activeRoute) {
   const preferred = useSyncExternalStore(subscribe, snapshot, () => null);
   const route = ROUTES.find(item => item.route === `#/${activeRoute}` && canAccess(item, permissions));
   const routeWorkspace = route?.workspace;
-  const workspace = authorizedWorkspace(WORKSPACES, permissions, routeWorkspace || preferred);
+  // The Employee shortcut applies to this page while keeping the dashboard preference for Back.
+  const routePreference = route?.id === 'my-dashboard' ? 'employee' : routeWorkspace;
+  const workspace = authorizedWorkspace(WORKSPACES, permissions, routePreference || preferred);
   const selected = workspace?.id || 'employee';
   const selectWorkspace = useCallback(id => {
     if (id === 'employee' ? !permissions.includes('dashboard.read') :
