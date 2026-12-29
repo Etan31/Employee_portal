@@ -166,38 +166,15 @@
 .mgr-leave__field textarea[aria-invalid='true'] { border-color: var(--nx-danger-strong); }
 .mgr-leave__reason-label [role='alert'] { color: var(--nx-danger-strong); }
 
-.mgr-leave__attachment,
-.mgr-leave__picker {
+.mgr-leave .mgr-leave__picker:disabled {
   display: flex;
   align-items: center;
   gap: var(--nx-sp-2);
-}
-
-.mgr-leave__picker {
-  position: relative;
-  flex: 1;
   min-height: 44px;
   font-weight: 600;
-  color: var(--nx-primary-700);
-}
-
-.mgr-leave__picker svg { flex: none; }
-.mgr-leave__filename { display: flex; min-width: 0; }
-.mgr-leave__filename span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mgr-leave__filename span + span { flex: none; max-width: 50%; }
-.mgr-leave__picker:hover { background: var(--nx-primary-50); }
-.mgr-leave__picker:focus-within {
-  outline: 2px solid var(--nx-focus-ring);
-  outline-offset: 2px;
-}
-
-.mgr-leave__picker input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+  color: var(--nx-preview-muted);
+  background: var(--nx-preview-disabled-surface);
+  cursor: not-allowed;
 }
 
 .mgr-leave__reject-actions {

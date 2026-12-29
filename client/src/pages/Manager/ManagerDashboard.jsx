@@ -8,6 +8,7 @@ import {
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { attendanceTrend, coverage, exceptions, pendingLeave, reportPeriod, snapshot, team, workload } from '../../data/sampleManager.js';
 import { canAccess } from '../../utils/access.js';
+import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { ManagerChart, ManagerPage } from './ManagerPage.jsx';
 import './ManagerDashboard.css';
 
@@ -209,6 +210,7 @@ export function ManagerDashboard({ permissions, state }) {
       title={detail.record.title} onClose={() => setDetail(null)}>
       <span className="mgr-sample">Sample data</span>
       <LabeledRows rows={detail.record.fields} />
+      <RecordLink className="mdash-link" route={detail.route} itemId={detail.record.id} />
     </PreviewDialog>}
   </ManagerPage>;
 }

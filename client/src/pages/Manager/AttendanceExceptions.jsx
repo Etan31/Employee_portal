@@ -34,8 +34,8 @@ function PunchCell({ member, record, onOpen }) {
   </button>;
 }
 
-function CalendarGrid({ week, onlyExceptions, onOpen }) {
-  const [selectedDate, setSelectedDate] = useState(null);
+function CalendarGrid({ week, onlyExceptions, onOpen, initialDate }) {
+  const [selectedDate, setSelectedDate] = useState(initialDate);
   const { days, flaggedDates } = week;
   const rows = onlyExceptions ? week.rows.filter(row => row.flags.length) : week.rows;
   const firstFlag = days.find(day => flaggedDates.has(day.date));
@@ -94,10 +94,22 @@ function CalendarGrid({ week, onlyExceptions, onOpen }) {
   </>;
 }
 
-export function AttendanceExceptions({ state }) {
-  const [index, setIndex] = useState(managerAttendanceWeeks.length - 1);
+function findException(id) {
+  if (!id) return null;
+  for (const [weekIndex, week] of managerAttendanceWeeks.entries()) {
+    for (const { member, flags } of week.rows) {
+      const record = flags.find(flag => flag.exceptionId === id);
+      if (record) return { member, record, weekIndex };
+    }
+  }
+  return null;
+}
+
+export function AttendanceExceptions({ state, initialItemId }) {
+  const initial = findException(initialItemId);
+  const [index, setIndex] = useState(initial?.weekIndex ?? managerAttendanceWeeks.length - 1);
   const [onlyExceptions, setOnlyExceptions] = useState(false);
-  const [detail, setDetail] = useState(null);
+  const [detail, setDetail] = useState(initial);
   const week = managerAttendanceWeeks[index];
 
   return <ManagerPage title="Attendance Calendar" context={`As of ${snapshot}`}
@@ -121,7 +133,8 @@ export function AttendanceExceptions({ state }) {
           </button>
         </div>
       </div>
-      <CalendarGrid key={week.label} week={week} onlyExceptions={onlyExceptions} onOpen={setDetail} />
+      <CalendarGrid key={week.label} week={week} onlyExceptions={onlyExceptions} onOpen={setDetail}
+        initialDate={index === initial?.weekIndex ? initial.record.date : undefined} />
     </section>
     {detail && <AttendanceDetails {...detail} onClose={() => setDetail(null)} />}
   </ManagerPage>;
