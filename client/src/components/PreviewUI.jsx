@@ -42,8 +42,26 @@ export function PreviewForm({ children }) {
   return <form onSubmit={event => event.preventDefault()}>{children}</form>;
 }
 
-export function PreviewOptions({ label, options }) {
-  return <details className="nx-preview-options"><summary>{label}</summary><ul>{options.map(option => <li key={option}><button type="button" disabled>{option}</button></li>)}</ul></details>;
+export function PreviewOptions({ label, options, overlay = false, scrollable = false }) {
+  function dismiss(event) {
+    const disclosure = event.currentTarget;
+    if (event.key !== 'Escape' || !disclosure.open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    disclosure.open = false;
+    disclosure.querySelector('summary').focus();
+  }
+
+  function leaveOverlay(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+  }
+
+  return <details className="nx-preview-options" onKeyDown={dismiss} onBlur={overlay ? leaveOverlay : undefined}>
+    <summary>{label}</summary>
+    <ul tabIndex={scrollable ? 0 : undefined}>
+      {options.map(option => <li key={option}><button type="button" disabled>{option}</button></li>)}
+    </ul>
+  </details>;
 }
 
 export function PreviewTabs({ tabs, selected, onSelect }) {

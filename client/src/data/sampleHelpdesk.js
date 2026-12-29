@@ -40,22 +40,24 @@ export const LAPTOP_SUPPORT_REQUEST = {
   ],
 };
 
+export const TRAINING_FOLDER_REQUEST = {
+  id: 'TKT-1997',
+  subject: 'Access to the team training folder',
+  requester: LAPTOP_SUPPORT_REQUEST.requester,
+  category: 'Access Request',
+  priority: 'normal',
+  status: 'Open',
+  created: '2026-05-13',
+  createdLabel: 'May 13, 2026',
+  updated: '2026-05-13',
+  updatedLabel: 'May 13, 2026',
+  description: 'I can open the training schedule, but the shared folder linked from the schedule asks me to request access. I need to read the materials for next week’s onboarding session.',
+  publicMessages: [],
+};
+
 export const SAMPLE_HELPDESK_TICKETS = [
   LAPTOP_SUPPORT_REQUEST,
-  {
-    id: 'TKT-1997',
-    subject: 'Access to the team training folder',
-    requester: LAPTOP_SUPPORT_REQUEST.requester,
-    category: 'Access Request',
-    priority: 'normal',
-    status: 'Open',
-    created: '2026-05-13',
-    createdLabel: 'May 13, 2026',
-    updated: '2026-05-13',
-    updatedLabel: 'May 13, 2026',
-    description: 'I can open the training schedule, but the shared folder linked from the schedule asks me to request access. I need to read the materials for next week’s onboarding session.',
-    publicMessages: [],
-  },
+  TRAINING_FOLDER_REQUEST,
   {
     id: 'TKT-1984',
     subject: 'Meeting room display loses its connection',

@@ -1,0 +1,153 @@
+.hr-holidays__overview-header,
+.hr-holidays__controls,
+.hr-holidays__dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-sp-2);
+}
+
+.hr-holidays__overview-header {
+  justify-content: space-between;
+  gap: var(--nx-sp-3);
+}
+
+.hr-holidays .hr-holidays__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-sp-2);
+  border-color: var(--nx-primary-700);
+  background: var(--nx-primary-700);
+  color: var(--nx-surface);
+}
+
+.hr-holidays .hr-holidays__add:hover {
+  border-color: var(--nx-primary-600);
+  background: var(--nx-primary-600);
+}
+
+.hr-holidays__year { position: relative; }
+
+.hr-holidays__year .nx-preview-options ul {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  width: max-content;
+  min-width: 100%;
+  margin-block: var(--nx-sp-1) 0;
+  padding: var(--nx-sp-2);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface);
+  box-shadow: var(--nx-shadow-sm);
+}
+
+.hr-holidays__totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nx-sp-2);
+  margin: var(--nx-sp-4) 0 0;
+}
+
+.hr-holidays__totals > div {
+  padding: var(--nx-sp-3);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface-2);
+}
+
+.hr-holidays__totals dt {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+  font-weight: 600;
+}
+
+.hr-holidays__totals dd {
+  margin: var(--nx-sp-1) 0 0;
+  font-size: var(--nx-fs-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hr-holidays__months {
+  display: grid;
+  gap: var(--nx-sp-3);
+  margin-top: var(--nx-sp-3);
+}
+
+.hr-holidays .hr-holidays__month { padding: var(--nx-sp-3); }
+
+.hr-holidays__month h3 {
+  margin: 0;
+  font-size: var(--nx-fs-base);
+  font-weight: 700;
+}
+
+.hr-holidays__month > p,
+.hr-holidays__row time {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.hr-holidays__month > p { margin: var(--nx-sp-2) 0 0; }
+
+.hr-holidays__list {
+  display: grid;
+  gap: var(--nx-sp-2);
+  margin: var(--nx-sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hr-holidays__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  width: 100%;
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+  text-align: start;
+}
+
+.hr-holidays__row:hover {
+  border-color: var(--nx-border-strong);
+  background: var(--nx-primary-50);
+}
+
+.hr-holidays__row-copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--nx-sp-1);
+}
+
+.hr-holidays__row strong { font-size: var(--nx-fs-sm); }
+.hr-holidays__row > svg { color: var(--nx-text-soft); }
+
+.hr-holidays__dialog-actions {
+  align-items: start;
+  margin-top: var(--nx-sp-4);
+}
+
+.hr-holidays__dialog-actions .nx-preview-action { margin: 0; }
+
+@container hr (min-width: 540px) {
+  .hr-holidays__months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container hr (min-width: 790px) {
+  .hr-holidays__months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container hr (max-width: 539px) {
+  .hr-holidays .hr-holidays__month--empty { display: none; }
+}
+
+@container hr (max-width: 330px) {
+  .hr-holidays__totals { gap: var(--nx-sp-1); }
+  .hr-holidays__totals > div { padding: var(--nx-sp-2); }
+  .hr-holidays__totals dt { font-size: var(--nx-fs-xs); }
+}

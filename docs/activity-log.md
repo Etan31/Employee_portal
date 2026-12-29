@@ -313,3 +313,19 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-27 — Team Overview punch issues
 
 - Added a panel with each affected member’s name, date and punch issue for the current sample week. Managers with attendance review access can open the same details as the Attendance Calendar or follow the calendar link.
+
+## 2026-12-28 — HR Administration (P7, H00–H10)
+
+- Replaced the HR tool list and legacy screens with a permission-aware dashboard and ten responsive previews, including work records and a request inbox with case histories.
+- Shared the Manager page layout and chart fallback. HR reuses Employee and Manager examples for work identities, attendance, leave, holidays and published policies.
+- Kept the original HR implementations in source and disconnected their business data provider. HR forms and confirmations can be inspected without changing records or requesting access.
+
+## 2026-12-29 — Support Operations (P8, S00–S05)
+
+- Added a permission-aware dashboard, queue inbox, assigned tickets, SLA review, published knowledge base and queue analytics using the Manager and HR workspace layout.
+- Shared the Employee Helpdesk conversation and FAQ examples with Support. One dated queue snapshot keeps assignments, SLA risks and reporting totals consistent across the six pages.
+- Preserved the original screens in source and disconnected the business data provider. Claim, response, escalation and article editor previews leave records unchanged.
+
+## 2026-12-29 — Queue Inbox scrolling
+
+- Anchored screen-reader labels to the scrollable ticket list so rows outside its visible area no longer add blank space below the last card.

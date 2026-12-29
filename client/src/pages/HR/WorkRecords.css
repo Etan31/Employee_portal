@@ -1,0 +1,157 @@
+.hr-work-records__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--nx-sp-5);
+}
+
+.hr-work-records__index-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-sp-2);
+  padding-block-end: var(--nx-sp-4);
+}
+
+.hr-work-records__index-heading > span {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-work-records__roster {
+  list-style: none;
+  border-top: 1px solid var(--nx-border);
+}
+
+.hr-work-records__roster li + li { border-top: 1px solid var(--nx-border); }
+
+.hr-work-records__person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--nx-sp-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  border-radius: var(--nx-radius-sm);
+  text-align: start;
+}
+
+.hr-work-records__person:is(:hover, [aria-current='true']) { background: var(--nx-primary-50); }
+.hr-work-records__person[aria-current='true'] { box-shadow: inset 3px 0 var(--nx-primary); }
+.hr-work-records__person:focus-visible { outline-offset: -2px; }
+.hr-work-records__person > svg { color: var(--nx-primary-700); }
+
+.hr-work-records__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--nx-primary-100);
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-xs);
+  font-weight: 700;
+}
+
+.hr-work-records__avatar--large {
+  width: 48px;
+  height: 48px;
+  font-size: var(--nx-fs-md);
+}
+
+.hr-work-records__person-label,
+.hr-work-records__identity-label {
+  display: grid;
+  min-width: 0;
+  gap: var(--nx-sp-1);
+  overflow-wrap: anywhere;
+}
+
+.hr-work-records__person-label span,
+.hr-work-records__identity-label p {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.hr-work-records__detail { display: none; }
+
+.hr-work-records__summary {
+  display: grid;
+  gap: var(--nx-sp-4);
+}
+
+.hr-work-records__detail > .hr-work-records__summary { margin-block-start: var(--nx-sp-4); }
+
+.hr-work-records__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+  padding: var(--nx-sp-4);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface-2);
+}
+
+.hr-work-records__identity-label { flex: 1 1 150px; }
+.hr-work-records__identity-label h3 {
+  color: var(--nx-ink);
+  font-size: var(--nx-fs-xl);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+
+.hr-work-records__sections {
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+}
+
+.hr-work-records__section + .hr-work-records__section { border-top: 1px solid var(--nx-border); }
+
+.hr-work-records__section summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  min-height: 48px;
+  padding: var(--nx-sp-2) var(--nx-sp-4);
+  border-radius: var(--nx-radius-sm);
+  list-style: none;
+  cursor: pointer;
+}
+
+.hr-work-records__section summary::-webkit-details-marker { display: none; }
+.hr-work-records__section summary span { font-weight: 700; }
+.hr-work-records__section summary svg { color: var(--nx-primary-700); }
+.hr-work-records__section summary:hover { background: var(--nx-primary-50); }
+.hr-work-records__section[open] summary > svg:last-child { transform: rotate(180deg); }
+
+.hr-work-records__section .nx-preview-labeled {
+  margin: 0 var(--nx-sp-4) var(--nx-sp-2) calc(var(--nx-sp-4) + 18px + var(--nx-sp-2));
+}
+
+.hr-work-records__section .nx-preview-labeled > div { padding-block: var(--nx-sp-2); }
+.hr-work-records__section .nx-preview-labeled > div:last-child { border-bottom: 0; }
+.hr-work-records__section .nx-preview-labeled dd { font-weight: 600; }
+
+@container hr (min-width: 720px) {
+  .hr-work-records__layout { grid-template-columns: minmax(16rem, .86fr) minmax(0, 1.14fr); }
+  .hr-work-records__detail { display: block; }
+  .hr-work-records__roster { max-block-size: min(38rem, 70dvh); overflow: auto; }
+}
+
+@media (max-width: 560px) {
+  .hr-work-records .nx-preview-dialog.hr-work-records__sheet {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    border-radius: var(--nx-radius-lg) var(--nx-radius-lg) 0 0;
+  }
+
+  .hr-work-records__section .nx-preview-labeled { margin-inline-start: var(--nx-sp-4); }
+}

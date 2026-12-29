@@ -1,0 +1,125 @@
+.hr-leave-policies__layout {
+  display: grid;
+  gap: var(--nx-sp-4);
+  align-items: start;
+}
+
+.hr-leave-policies__period {
+  margin-top: var(--nx-sp-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.hr-leave-policies__catalog {
+  display: grid;
+  gap: var(--nx-sp-2);
+  margin-top: var(--nx-sp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.hr-leave-policies__type {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  width: 100%;
+  padding: var(--nx-sp-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface);
+  text-align: start;
+}
+
+.hr-leave-policies__type:hover { background: var(--nx-surface-2); }
+
+.hr-leave-policies__type[aria-pressed='true'] {
+  border-color: var(--nx-primary);
+  background: var(--nx-primary-50);
+}
+
+.hr-leave-policies__type-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  aspect-ratio: 1;
+  border-radius: var(--nx-radius-sm);
+  color: var(--nx-primary-700);
+  background: var(--nx-primary-50);
+}
+
+.hr-leave-policies__type[aria-pressed='true'] .hr-leave-policies__type-icon { background: var(--nx-primary-100); }
+
+.hr-leave-policies__type-copy {
+  display: grid;
+  gap: var(--nx-sp-1);
+}
+
+.hr-leave-policies__type-copy > span,
+.hr-leave-policies__chevron { color: var(--nx-text-soft); }
+.hr-leave-policies__type-copy > span { font-size: var(--nx-fs-xs); }
+
+.hr-leave-policies__rules-header h3 {
+  margin-top: var(--nx-sp-4);
+  font-size: var(--nx-fs-lg);
+  letter-spacing: -.02em;
+}
+
+.hr-leave-policies__rules .nx-preview-labeled dd { font-weight: 600; }
+
+.hr-leave-policies__proposal {
+  margin-top: var(--nx-sp-4);
+  padding: var(--nx-sp-4);
+  border-radius: var(--nx-radius);
+  background: var(--nx-primary-50);
+}
+
+.hr-leave-policies__proposal h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-base);
+}
+
+.hr-leave-policies__proposal p {
+  margin-top: var(--nx-sp-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.hr-leave-policies__proposal .hr-button { margin-top: var(--nx-sp-3); }
+
+.hr-leave-policies__form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--nx-sp-2);
+  margin-top: var(--nx-sp-4);
+}
+
+.hr-leave-policies__form-actions .nx-preview-action { margin: 0; }
+
+@container hr (min-width: 690px) {
+  .hr-leave-policies__layout { grid-template-columns: minmax(260px, 1fr) minmax(0, 1.36fr); }
+}
+
+@media (min-width: 560px) {
+  .hr-leave-policies__form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nx-sp-3);
+  }
+
+  .hr-leave-policies__form-grid .nx-preview-field { margin: 0; }
+}
+
+@container hr (max-width: 320px) {
+  .hr-leave-policies__type { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .hr-leave-policies__chevron { display: none; }
+  .hr-leave-policies__rules .nx-preview-labeled > div {
+    display: grid;
+    gap: var(--nx-sp-1);
+  }
+  .hr-leave-policies__rules .nx-preview-labeled dd { margin: 0; text-align: start; }
+}

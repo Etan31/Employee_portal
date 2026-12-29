@@ -48,21 +48,21 @@ const LeaveApprovals = lazy(() => import("./pages/Manager/LeaveApprovals.jsx").t
 const AttendanceExceptions = lazy(() => import("./pages/Manager/AttendanceExceptions.jsx").then((m) => ({ default: m.AttendanceExceptions })));
 const TeamTasks = lazy(() => import("./pages/Manager/TeamTasks.jsx").then((m) => ({ default: m.TeamTasks })));
 const TeamReports = lazy(() => import("./pages/Manager/TeamReports.jsx").then((m) => ({ default: m.TeamReports })));
-const HrPeopleDirectory = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrPeopleDirectory })));
-const EmployeeRecords = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeRecords })));
-const HrAttendance = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrAttendance })));
-const EmployeeLifecycle = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.EmployeeLifecycle })));
-const LeavePolicies = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeavePolicies })));
-const LeaveAdjustments = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.LeaveAdjustments })));
-const HolidayCalendarHr = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HolidayCalendarHr })));
-const PolicyAdministration = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.PolicyAdministration })));
-const HrRequests = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrRequests })));
-const HrReports = lazy(() => import("./pages/HR/HRPages.jsx").then((m) => ({ default: m.HrReports })));
-const QueueInbox = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueInbox })));
-const MyAssignedTickets = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.MyAssignedTickets })));
-const SlaEscalations = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.SlaEscalations })));
-const KnowledgeBase = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.KnowledgeBase })));
-const QueueAnalytics = lazy(() => import("./pages/Support/SupportPages.jsx").then((m) => ({ default: m.QueueAnalytics })));
+const PeopleDirectory = lazy(() => import("./pages/HR/PeopleDirectory.jsx").then((m) => ({ default: m.PeopleDirectory })));
+const WorkRecords = lazy(() => import("./pages/HR/WorkRecords.jsx").then((m) => ({ default: m.WorkRecords })));
+const HRAttendance = lazy(() => import("./pages/HR/HRAttendance.jsx").then((m) => ({ default: m.HRAttendance })));
+const EmployeeLifecycle = lazy(() => import("./pages/HR/EmployeeLifecycle.jsx").then((m) => ({ default: m.EmployeeLifecycle })));
+const LeavePolicies = lazy(() => import("./pages/HR/LeavePolicies.jsx").then((m) => ({ default: m.LeavePolicies })));
+const LeaveAdjustments = lazy(() => import("./pages/HR/LeaveAdjustments.jsx").then((m) => ({ default: m.LeaveAdjustments })));
+const HolidayCalendar = lazy(() => import("./pages/HR/HolidayCalendar.jsx").then((m) => ({ default: m.HolidayCalendar })));
+const PolicyAdministration = lazy(() => import("./pages/HR/PolicyAdministration.jsx").then((m) => ({ default: m.PolicyAdministration })));
+const HRRequests = lazy(() => import("./pages/HR/HRRequests.jsx").then((m) => ({ default: m.HRRequests })));
+const HRReports = lazy(() => import("./pages/HR/HRReports.jsx").then((m) => ({ default: m.HRReports })));
+const QueueInbox = lazy(() => import("./pages/Support/QueueInbox.jsx").then((m) => ({ default: m.QueueInbox })));
+const MyAssignedTickets = lazy(() => import("./pages/Support/MyAssignedTickets.jsx").then((m) => ({ default: m.MyAssignedTickets })));
+const SlaEscalations = lazy(() => import("./pages/Support/SlaEscalations.jsx").then((m) => ({ default: m.SlaEscalations })));
+const KnowledgeBase = lazy(() => import("./pages/Support/KnowledgeBase.jsx").then((m) => ({ default: m.KnowledgeBase })));
+const QueueAnalytics = lazy(() => import("./pages/Support/QueueAnalytics.jsx").then((m) => ({ default: m.QueueAnalytics })));
 const OrganizationConfig = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.OrganizationConfig })));
 const FeatureFlags = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FeatureFlags })));
 const Integrations = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.Integrations })));
@@ -70,6 +70,7 @@ const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) 
 const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
+const PREVIEW_WORKSPACES = ['manager', 'hr', 'support'];
 
 const PAGE_COMPONENTS = {
   'my-dashboard': EmployeeDashboard,
@@ -88,16 +89,16 @@ const PAGE_COMPONENTS = {
   "manager/attendance-exceptions": AttendanceExceptions,
   "manager/tasks": TeamTasks,
   "manager/reports": TeamReports,
-  "hr/employees": HrPeopleDirectory,
-  "hr/employee-records": EmployeeRecords,
-  "hr/attendance": HrAttendance,
+  "hr/employees": PeopleDirectory,
+  "hr/employee-records": WorkRecords,
+  "hr/attendance": HRAttendance,
   "hr/lifecycle": EmployeeLifecycle,
   "hr/leave-policies": LeavePolicies,
   "hr/leave-adjustments": LeaveAdjustments,
-  "hr/holidays": HolidayCalendarHr,
+  "hr/holidays": HolidayCalendar,
   "hr/policies": PolicyAdministration,
-  "hr/requests": HrRequests,
-  "hr/reports": HrReports,
+  "hr/requests": HRRequests,
+  "hr/reports": HRReports,
   "support/queues": QueueInbox,
   "support/my-tickets": MyAssignedTickets,
   "support/escalations": SlaEscalations,
@@ -133,8 +134,8 @@ function ProtectedApplication({ active }) {
   </ProtectedRoute> : <NotFound />;
 
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = requestedItem?.workspace === 'manager' ||
-    (active === 'dashboard' && selected === 'manager') ||
+  const usesStaticPreview = PREVIEW_WORKSPACES.includes(requestedItem?.workspace) ||
+    (active === 'dashboard' && PREVIEW_WORKSPACES.includes(selected)) ||
     ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
     {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}

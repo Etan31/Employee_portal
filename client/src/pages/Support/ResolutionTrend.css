@@ -1,0 +1,31 @@
+.support-trend-plot {
+  position: relative;
+  min-width: 0;
+  height: 152px;
+  margin-block: var(--nx-sp-2);
+}
+
+.support-trend-values {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--nx-fs-xs);
+}
+
+.support-trend-values :is(th, td) { padding: var(--nx-sp-1) 0; text-align: center; }
+.support-trend-values th:first-child { width: 5rem; padding-left: var(--nx-sp-1); text-align: left; }
+.support-trend-values thead { color: var(--nx-text-soft); }
+.support-trend-values tbody tr { border-top: 1px solid var(--nx-border); }
+.support-trend-values th > span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--nx-sp-1);
+  background: var(--nx-text-soft);
+}
+
+.support-trend-values [data-series='resolved'] { border-radius: 50%; background: var(--nx-primary); }
+
+@container support (max-width: 480px) {
+  .support-trend-plot { height: 138px; }
+}

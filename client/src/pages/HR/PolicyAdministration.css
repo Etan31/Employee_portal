@@ -1,0 +1,94 @@
+.hr-policy-admin__list {
+  margin: var(--nx-sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hr-policy-admin__version, .hr-policy-admin__audience {
+  display: grid;
+  align-items: center;
+  gap: var(--nx-sp-3) var(--nx-sp-4);
+  padding-block: var(--nx-sp-3);
+  border-top: 1px solid var(--nx-border);
+}
+
+.hr-policy-admin__list > :last-child { padding-bottom: 0; }
+.hr-policy-admin__version { grid-template-columns: minmax(0, 1fr) minmax(74px, auto) auto; }
+.hr-policy-admin__audience { grid-template-columns: minmax(0, 1fr) minmax(230px, 38%); }
+
+.hr-policy-admin__record {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-3);
+}
+
+.hr-policy-admin__file {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--nx-primary-700);
+  background: var(--nx-surface-2);
+  border-radius: var(--nx-radius-sm);
+}
+
+.hr-policy-admin__list h3, .hr-policy-admin__article h3 { font-size: var(--nx-fs-base); }
+.hr-policy-admin__version-label {
+  display: inline-block;
+  font-size: var(--nx-fs-xs);
+  color: var(--nx-text-soft);
+  padding-inline: var(--nx-sp-1);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+}
+
+.hr-policy-admin__list p, .hr-policy-admin__scope,
+.hr-policy-admin__counts dt {
+  font-size: var(--nx-fs-sm);
+  color: var(--nx-text-soft);
+}
+
+.hr-policy-admin__scope { margin-top: var(--nx-sp-2); }
+.hr-policy-admin__version > .nx-preview-status { justify-self: start; }
+.hr-policy-admin .hr-policy-admin__open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-sp-2);
+  font-size: var(--nx-fs-sm);
+}
+
+.hr-policy-admin__open svg { flex: none; }
+.hr-policy-admin__counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nx-sp-2);
+  margin: 0;
+}
+
+.hr-policy-admin__counts dd {
+  margin: 0;
+  color: var(--nx-ink);
+  font-size: var(--nx-fs-base);
+  font-weight: 700;
+}
+
+.hr-policy-admin__article {
+  display: grid;
+  gap: var(--nx-sp-4);
+  margin: var(--nx-sp-5) 0;
+}
+
+.hr-policy-admin__article p { margin-top: var(--nx-sp-1); }
+
+@container hr (max-width: 560px) {
+  .hr-policy-admin__version { grid-template-columns: minmax(0, 1fr) auto; }
+  .hr-policy-admin__record { grid-column: 1 / -1; }
+  .hr-policy-admin__audience { grid-template-columns: minmax(0, 1fr); }
+  .hr-policy-admin__counts {
+    padding: var(--nx-sp-2) var(--nx-sp-3);
+    background: var(--nx-surface-2);
+    border-radius: var(--nx-radius-sm);
+  }
+}
