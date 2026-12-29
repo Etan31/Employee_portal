@@ -70,6 +70,7 @@ const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) 
 const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
+const PREVIEW_WORKSPACES = ['manager', 'hr', 'support'];
 
 const PAGE_COMPONENTS = {
   'my-dashboard': EmployeeDashboard,
@@ -133,8 +134,8 @@ function ProtectedApplication({ active }) {
   </ProtectedRoute> : <NotFound />;
 
   // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = ['manager', 'hr'].includes(requestedItem?.workspace) ||
-    (active === 'dashboard' && ['manager', 'hr'].includes(selected)) ||
+  const usesStaticPreview = PREVIEW_WORKSPACES.includes(requestedItem?.workspace) ||
+    (active === 'dashboard' && PREVIEW_WORKSPACES.includes(selected)) ||
     ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
     {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}

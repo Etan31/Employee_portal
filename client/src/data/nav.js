@@ -39,7 +39,13 @@ export const WORKSPACES = [
     modules: [['team', 'Team Overview', 'team.read'], ['calendar', 'Team Calendar', 'team.read'], ['leave-approvals', 'Leave Approvals', 'leave.approve'], ['attendance-exceptions', 'Attendance Calendar', 'attendance.review'], ['tasks', 'Team Tasks', 'task.assign_team'], ['reports', 'Team Reports', 'team.report.read']] },
   { id: 'support', label: 'Support Operations', permission: 'support.workspace', home: 4,
     description: 'Service requests and support operations for your assigned queues.',
-    modules: [['queues', 'Queue Inbox', 'ticket.triage'], ['my-tickets', 'My Assigned Tickets', 'ticket.assigned'], ['escalations', 'SLAs & Escalations', 'ticket.escalate'], ['knowledge-base', 'Knowledge Base', 'knowledge.read'], ['reports', 'Queue Analytics', 'queue.report.read']] },
+    modules: [
+      ['queues', 'Queue Inbox', 'ticket.triage', 'inbox'],
+      ['my-tickets', 'My Assigned Tickets', 'ticket.assigned', 'message-square'],
+      ['escalations', 'SLAs & Escalations', 'ticket.escalate', 'clock'],
+      ['knowledge-base', 'Knowledge Base', 'knowledge.read', 'book-open'],
+      ['reports', 'Queue Analytics', 'queue.report.read', 'chart-column'],
+    ] },
 ];
 
 const FEATURE_PATHS = {

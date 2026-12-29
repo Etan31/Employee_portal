@@ -25,7 +25,7 @@
   letter-spacing: -.045em;
   line-height: 1.18;
 }
-.nx-workspace-preview__header p, :is(.mgr-sample, .hr-sample) {
+.nx-workspace-preview__header p, :is(.mgr-sample, .hr-sample, .support-sample) {
   display: inline-flex;
   align-items: center;
   gap: var(--nx-sp-2);
@@ -34,7 +34,7 @@
 }
 .nx-workspace-preview__header p { margin-top: var(--nx-sp-2); }
 .nx-workspace-preview__header svg { flex: none; }
-:is(.mgr-sample, .hr-sample) {
+:is(.mgr-sample, .hr-sample, .support-sample) {
   justify-self: start;
   padding: 5px var(--nx-sp-3);
   border: 1px solid var(--nx-border-strong);
@@ -43,8 +43,8 @@
   font-size: var(--nx-fs-xs);
   font-weight: 600;
 }
-:is(.mgr-sample, .hr-sample)::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-:is(.mgr-panel, .hr-panel) {
+:is(.mgr-sample, .hr-sample, .support-sample)::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+:is(.mgr-panel, .hr-panel, .support-panel) {
   min-width: 0;
   padding: clamp(16px, 3cqi, 24px);
   background: var(--nx-surface);
@@ -71,14 +71,14 @@
 }
 .nx-workspace-preview .nx-preview-tabs button:hover { background: var(--nx-primary-50); }
 .nx-workspace-preview .nx-preview-options summary, .nx-workspace-preview .nx-preview-options button,
-.nx-workspace-preview .nx-preview-action button, :is(.mgr-button, .hr-button) {
+.nx-workspace-preview .nx-preview-action button, :is(.mgr-button, .hr-button, .support-button) {
   padding: var(--nx-sp-2) var(--nx-sp-4);
   border: 1px solid var(--nx-border-strong);
   border-radius: var(--nx-radius-sm);
   font-weight: 600;
 }
-.nx-workspace-preview .nx-preview-options summary, :is(.mgr-button, .hr-button) { background: var(--nx-surface); color: var(--nx-primary-700); }
-.nx-workspace-preview .nx-preview-options summary:hover, :is(.mgr-button, .hr-button):hover { background: var(--nx-primary-50); }
+.nx-workspace-preview .nx-preview-options summary, :is(.mgr-button, .hr-button, .support-button) { background: var(--nx-surface); color: var(--nx-primary-700); }
+.nx-workspace-preview .nx-preview-options summary:hover, :is(.mgr-button, .hr-button, .support-button:where(:enabled)):hover { background: var(--nx-primary-50); }
 .nx-workspace-preview .nx-preview-options ul { display: grid; gap: var(--nx-sp-1); }
 .nx-workspace-preview .nx-preview-dialog { margin: auto; }
 .nx-workspace-preview .nx-preview-dialog--drawer { margin: 0 0 0 auto; }
