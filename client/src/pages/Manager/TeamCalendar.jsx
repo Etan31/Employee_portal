@@ -6,12 +6,18 @@ import { sampleAttendanceWeek } from '../../data/sampleAttendance.js';
 import { team } from '../../data/sampleManager.js';
 import { managerCalendarWeek, shiftDate } from '../../data/sampleManagerCalendar.js';
 import { ManagerPage } from './ManagerPage.jsx';
-import '@daypicker/react/style.css';
+import ScrollableMonthGrid from '../../components/ScrollableMonthGrid.jsx';
 import './TeamCalendar.css';
 
 const people = team.map(member => member.name);
 const dateLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 const snapshotDate = new Date(sampleAttendanceWeek.businessDate);
+const pickerLabels = {
+  labelDayButton(date, modifiers, options, dateLib) {
+    const label = dateLib.format(date, 'EEEE, MMMM d, yyyy');
+    return [modifiers.today && 'Today', label, modifiers.selected && 'selected'].filter(Boolean).join(', ');
+  },
+};
 
 function DatePicker({ date, onChange }) {
   const [open, setOpen] = useState(false);
@@ -57,7 +63,8 @@ function DatePicker({ date, onChange }) {
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && <div ref={popup} className="mcal-date-popup" id={id} role="dialog" aria-label="Choose a date to view its workweek">
-        <DayPicker mode="single" required autoFocus selected={selected} defaultMonth={selected}
+        <DayPicker className="nx-month-picker" components={{ MonthGrid: ScrollableMonthGrid }} labels={pickerLabels}
+          mode="single" required autoFocus selected={selected} defaultMonth={selected}
           today={snapshotDate} timeZone="UTC" navLayout="around" weekStartsOn={1} showOutsideDays
           onSelect={day => {
             onChange(day.toISOString().slice(0, 10));
@@ -73,7 +80,7 @@ function DatePicker({ date, onChange }) {
 
 function AbsenceButton({ absence, onOpen, inAgenda = false }) {
   return <button type="button" className={inAgenda ? 'mcal-agenda-event' : 'mgr-button mcal-lane-event'}
-    aria-label={`${absence.name}, ${absence.type}, ${absence.status}, ${absence.dates}`}
+    aria-label={inAgenda ? undefined : `${absence.name}, ${absence.type}, ${absence.status}, ${absence.dates}`}
     aria-haspopup="dialog" onClick={() => onOpen(absence)}>
     <CalendarCheck size={16} aria-hidden="true" />
     {inAgenda ? <span>
