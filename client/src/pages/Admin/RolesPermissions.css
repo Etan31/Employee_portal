@@ -173,6 +173,7 @@
 .admin-roles__mobile-comparison { display: none; }
 
 .admin-roles__accounts {
+  container: role-accounts / inline-size;
   display: grid;
   margin: 0;
   padding: 0;
@@ -199,8 +200,8 @@
 .admin-roles__initials {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: max(34px, var(--nx-avatar-min-size));
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--nx-primary-50);
   color: var(--nx-primary-700);
@@ -215,6 +216,16 @@
 }
 
 .admin-roles__account-label > span { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
+
+@container role-accounts (width < 18rem) {
+  .admin-roles__account:not(.admin-roles__account--open) { grid-template-columns: auto minmax(0, 1fr); }
+  .admin-roles__account .nx-preview-status { grid-column: 2; justify-self: start; }
+}
+
+@container role-accounts (width < 10rem) {
+  .admin-roles__account { padding-inline: 0; column-gap: var(--nx-sp-1); }
+  .admin-roles__account .nx-preview-status { grid-column: 1 / -1; }
+}
 
 .admin-roles__choices {
   display: grid;

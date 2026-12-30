@@ -43,6 +43,7 @@
 }
 
 .hr-attendance__exceptions {
+  container: attendance-issues / inline-size;
   align-self: start;
   padding: var(--nx-sp-3);
   border: 1px solid var(--nx-border);
@@ -71,6 +72,16 @@
 
 .hr-attendance__exceptions button:hover { background: var(--nx-primary-50); }
 .hr-attendance__exceptions button svg { color: var(--nx-primary-700); }
+
+@container attendance-issues (width < 19rem) {
+  .hr-attendance__exceptions button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    padding-block: var(--nx-sp-2);
+  }
+  .hr-attendance__exceptions button svg { grid-area: 1 / 2 / 3 / 3; }
+}
+
 .hr-attendance__roster-header {
   display: flex;
   align-items: flex-start;
@@ -151,7 +162,7 @@
 .hr-attendance__avatar {
   display: grid;
   flex: none;
-  width: 32px;
+  width: max(32px, var(--nx-avatar-min-size));
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
@@ -211,7 +222,7 @@
   }
 }
 
-@container hr (max-width: 740px) {
+@container hr (max-width: 740px) or (max-width: 46.25rem) {
   .hr-attendance__hint { text-align: start; }
   .hr-attendance__table,
   .hr-attendance__table tbody { display: block; }
@@ -258,4 +269,13 @@
   .hr-attendance__metrics dt { font-size: var(--nx-fs-xs); }
   .hr-attendance__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .hr-attendance__options .nx-preview-options summary { padding-inline: var(--nx-sp-2); }
+}
+
+@container hr (width < 16rem) {
+  .hr-attendance__options, .hr-attendance__metrics { grid-template-columns: minmax(0, 1fr); }
+  .hr-attendance__metrics > div { flex-direction: row; justify-content: space-between; align-items: center; }
+  .hr-attendance__metrics dd { flex: none; }
+  .hr-attendance__metrics > div + div { border-inline-start: 0; border-top: 1px solid var(--nx-border); }
+  .hr-attendance__table tbody tr { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .hr-attendance__worked { grid-area: auto; }
 }

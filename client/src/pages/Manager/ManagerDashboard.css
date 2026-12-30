@@ -161,22 +161,22 @@
   grid-template-columns: auto minmax(0, 1.1fr) minmax(16px, 1fr) minmax(2ch, auto);
   align-items: center;
   gap: var(--nx-sp-2);
-  min-height: 36px;
+  min-height: max(36px, 2.75em);
   font-size: var(--nx-fs-sm);
 }
 
 .mdash-avatar {
   display: grid;
-  width: 26px;
-  height: 26px;
+  width: var(--nx-avatar-min-size);
+  aspect-ratio: 1;
   place-items: center;
-  overflow: hidden;
   white-space: nowrap;
   border-radius: 50%;
   background: var(--nx-primary-50);
   color: var(--nx-primary-700);
   font-size: var(--nx-fs-xs);
   font-weight: 700;
+  line-height: 1;
 }
 
 .mdash-workload-name { overflow-wrap: anywhere; }
@@ -240,6 +240,15 @@
   }
   .mdash-workload-track { grid-area: 2 / 2 / 3 / -1; }
   .mdash-workload-count { grid-row: 1; }
+}
+
+/* At large text sizes the count belongs beside the bar, leaving the full
+   first row for the employee's identity. */
+@container dashboard-panel (max-width: 11rem) {
+  .mdash-workload li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .mdash-workload-name { grid-column: 2 / -1; }
+  .mdash-workload-track { grid-column: 1 / -2; }
+  .mdash-workload-count { grid-row: 2; }
 }
 
 @media (max-width: 560px) {

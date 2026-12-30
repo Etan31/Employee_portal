@@ -54,8 +54,8 @@
 .admin-accounts__avatar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: max(40px, var(--nx-avatar-min-size));
+  aspect-ratio: 1;
   border-radius: var(--nx-radius);
   background: var(--nx-primary-50);
   color: var(--nx-primary-700);

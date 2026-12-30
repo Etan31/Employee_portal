@@ -1,6 +1,5 @@
 .mgr-exceptions .mgr-exceptions__panel {
   padding: 0;
-  overflow: hidden;
 }
 
 .mgr-exceptions__toolbar,
@@ -159,8 +158,10 @@
 .mgr-exceptions__calendar td { height: 4.5rem; padding: var(--nx-sp-1); }
 .mgr-exceptions__times {
   display: inline-grid;
-  grid-template-columns: auto minmax(4.25rem, auto);
+  grid-template-columns: auto max-content;
   align-items: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   text-align: left;
   gap: 2px var(--nx-sp-3);
   font-size: var(--nx-fs-sm);
@@ -193,13 +194,13 @@
 .mgr-exceptions__reason { line-height: 1.3; }
 .mgr-exceptions__issue:focus-visible { outline-offset: -2px; }
 
-@container manager (min-width: 800px) and (max-width: 920px) {
-  .mgr-exceptions__times { grid-template-columns: auto auto; gap: 2px var(--nx-sp-2); }
+@container manager (min-width: 50rem) and (max-width: 57.5rem) {
+  .mgr-exceptions__times { gap: 2px var(--nx-sp-2); }
   .mgr-exceptions__reason svg { display: none; }
 }
 
 /* Keep the full week selectable when only one day fits beside the roster. */
-@container manager (max-width: 799px) {
+@container manager (width < 50rem) {
   .mgr-exceptions__toolbar { padding: var(--nx-sp-3); }
   .mgr-exceptions__period { gap: var(--nx-sp-2); }
   .mgr-exceptions__dates {
@@ -239,13 +240,37 @@
   .mgr-exceptions__flag-dates { display: inline; }
 }
 
-@container manager (max-width: 640px) {
+@container manager (max-width: 40rem) {
   .mgr-exceptions__period, .mgr-exceptions__filter { width: 100%; justify-content: space-between; }
   .mgr-exceptions__filter button { flex: 1; padding-inline: var(--nx-sp-1); }
   .mgr-exceptions__calendar th:first-child { padding: var(--nx-sp-3); }
 }
 
-@container manager (max-width: 420px) {
+@container manager (max-width: 26.25rem) {
   .mgr-exceptions__avatar { display: none; }
   .mgr-exceptions__member { font-size: var(--nx-fs-sm); }
+}
+
+@container manager (max-width: 17rem) {
+  .mgr-exceptions__filter { flex-direction: column; align-items: stretch; }
+  .mgr-exceptions__dates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(2rem, 1fr));
+  }
+  .mgr-exceptions__calendar tr { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .mgr-exceptions__calendar th:first-child { width: auto; padding-bottom: var(--nx-sp-1); }
+  .mgr-exceptions__calendar tr > [data-active='true'] {
+    height: auto;
+    border: 0;
+    padding: var(--nx-sp-1) var(--nx-sp-3) var(--nx-sp-3);
+    text-align: left;
+  }
+  .mgr-exceptions__issue { justify-items: stretch; padding-inline: var(--nx-sp-3); }
+  .mgr-exceptions__times { display: grid; justify-content: space-between; }
+  .mgr-exceptions__reason { justify-content: space-between; text-align: left; }
+}
+
+@container manager (width < 11rem) {
+  .mgr-exceptions__period { flex-wrap: wrap; }
+  .mgr-exceptions__period h2 { order: -1; width: 100%; }
 }
