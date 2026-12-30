@@ -59,7 +59,7 @@ async function invitation() {
 try {
   await invitation();
   await checkPreview('employees', ['directory.read'], async page => {
-    const details = button(page, /^View work details for /).first();
+    const details = button(page, /^View contact for /).first();
     await details.press('Enter');
     const dialog = page.getByRole('dialog');
     assert.doesNotMatch(await dialog.innerText(), /private@example.test|Emergency|Phone|Address/);

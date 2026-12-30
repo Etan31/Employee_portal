@@ -35,6 +35,7 @@ const sessionRoutes = new Set([
 export async function openSession({ browser, origin }, initialAccess, options = {}) {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce', serviceWorkers: 'block',
+    hasTouch: options.hasTouch ?? false,
   });
   const user = {
     id: initialAccess.profile?.id ?? '00000000-0000-0000-0000-000000000001',

@@ -79,6 +79,51 @@ async function checkCards(page, example) {
     result.role !== (state === 'error' ? 'alert' : 'status')), [], example);
 }
 
+async function checkWorkspaceHeaders(page) {
+  // The empty fixtures render all four specialist dashboards and all 29 feature headers together.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await checkCards(page, 'cards/empty');
+  const main = page.getByRole('main');
+  const client = await page.context().newCDPSession(page);
+  for (const size of [16, 32]) {
+    await client.send('Page.setFontSizes', { fontSizes: { standard: size } });
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), size + 'px');
+    // Constrain only the container. At 430px the badge fits beside normal text but must move at 200%.
+    for (const width of [273, 343, 430, 1125]) {
+      await main.evaluate((node, width) => { node.style.width = width + 'px'; }, width);
+      await page.waitForFunction(width => document.querySelector('main').clientWidth === width, width);
+      const headers = await main.evaluate(node => {
+        return [...node.querySelectorAll('.nx-workspace-preview__header')].map(header => {
+          const title = header.querySelector('h1');
+          const context = header.querySelector('p');
+          const badge = header.querySelector(':scope > span');
+          const box = header.getBoundingClientRect();
+          const text = context.getBoundingClientRect();
+          const label = badge.getBoundingClientRect();
+          return {
+            title: title.innerText,
+            readable: context.innerText.trim() && badge.innerText === 'Sample data' &&
+              [title, context, badge].every(el => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+                el.scrollWidth <= el.clientWidth + 1),
+            lines: Math.round(text.height / parseFloat(getComputedStyle(context).lineHeight)),
+            stacked: text.width === box.width && label.left === box.left && label.top >= text.bottom,
+            beside: label.left >= text.right && label.right <= box.right + 1,
+          };
+        });
+      });
+      assert.equal(headers.length, 33);
+      const stack = width <= 343 || (width === 430 && size === 32);
+      assert.deepEqual(headers.filter(h => !h.readable || h.lines > 4 || !(stack ? h.stacked : h.beside)),
+        [], `Workspace headers at ${width}px with ${size}px browser text`);
+    }
+  }
+  await main.evaluate(node => node.style.removeProperty('width'));
+  await client.send('Page.setFontSizes', { fontSizes: { standard: 16 } });
+  await client.detach();
+  console.log('PASS specialist context and sample badges at normal and doubled browser text');
+}
+
 try {
   const { page, signIn, assertIsolation } = await openSession(portal, { permissions });
   await signIn();
@@ -87,6 +132,7 @@ try {
   await page.goto(portal.origin + '/#/team-tasks');
   await page.getByRole('combobox', { name: /Filter tasks/ }).fill('No matching owner');
   await page.getByText(/No matching tasks/).waitFor();
+  await checkWorkspaceHeaders(page);
 
   // F01–03 use the real authentication and access paths covered by identity and RBAC tests.
   // F04–05 are overlays. Business pages without a search field need no search-result variant.
