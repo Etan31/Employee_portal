@@ -47,6 +47,12 @@ invitation token. See [Auth invitations](https://supabase.com/docs/reference/jav
 [Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) and
 [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
 
+## Password recovery
+
+1. In Supabase Auth, set the Site URL to the production portal and [allowlist the exact portal root](https://supabase.com/docs/guides/auth/redirect-urls) for each environment. Set `PASSWORD_RESET_REDIRECT_URL` on the API host to that root without a hash route. The gateway falls back to `CLIENT_URL`, then `INVITATION_REDIRECT_URL`, then `http://localhost:5173/` in development or the Supabase Site URL otherwise. It ignores redirects supplied by browsers.
+2. Use the Supabase **Reset Password** template with the standard `{{ .ConfirmationURL }}` link. Configure SMTP for delivery to staff. The portal uses the [implicit callback](https://supabase.com/docs/guides/auth/sessions/implicit-flow). The page consumes the recovery fragment before the normal session client starts, discards the refresh token and verifies the bearer through the identity gateway. Reloading or leaving the reset form requires a fresh link.
+3. In staging, request a link for a test employee through `#/forgot-password`. Check the email destination, domain and callback. Choose a matching password of at least 12 characters. Confirm global sign-out, sign in with the new password and verify that reopening the original email link cannot change it again. Supabase controls password policy, link expiry and email rate limits. The page also waits 60 seconds before offering resend.
+
 ## Operating flow
 
 These steps describe the service contracts. Invitees can complete setup in the portal.

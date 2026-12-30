@@ -1,6 +1,6 @@
 # Nexus Employee Portal
 
-Nexus serves Employee, Manager, HR Administrator, Support Agent and System Administrator workspaces. Sign-in, session refresh, invitation acceptance, access checks and navigation use the current account. The [route registry](client/src/data/nav.js) defines 40 protected routes. [App.jsx](client/src/App.jsx) handles `#/login` and `#/accept-invitation` separately.
+Nexus serves Employee, Manager, HR Administrator, Support Agent and System Administrator workspaces. Sign-in, password recovery, session refresh, invitation acceptance, access checks and navigation use the current account. The [route registry](client/src/data/nav.js) defines 40 protected routes. [App.jsx](client/src/App.jsx) handles `#/login`, `#/forgot-password`, `#/reset-password` and `#/accept-invitation` separately.
 
 Business pages use labeled sample data. Dashboard links open the matching view or record, including Task Box and Time Management. Inspecting a form or confirmation leaves business records unchanged. See [product scope](PRODUCT.md), [design and accessibility](DESIGN.md) and the [review checklist](#frontend-review).
 
@@ -75,6 +75,7 @@ Copy `.env.example` to an ignored root `.env` and fill it in locally. Configure 
 - `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_KEY`) is for privileged server operations only. Keep both API keys on the server, out of frontend variables, cookies and browser storage.
 - For a separate frontend and API, set `CLIENT_URL` to the frontend origin on the API host and `VITE_API_URL` to the API origin when building the frontend. Use scheme, hostname and any port, without a path. If Express serves the frontend, set `VITE_API_URL` at runtime too. Leave `VITE_API_URL` blank to use the portal's origin and the Vite proxy in development.
 - Set `INVITATION_REDIRECT_URL`, `PORT` and `NODE_ENV` for each deployment. Allowlist the portal root in Supabase Auth.
+- Set `PASSWORD_RESET_REDIRECT_URL` on the API host to the portal root, including the final slash. For example, use `http://localhost:5173/` locally and your HTTPS portal origin in production. See [password recovery setup](docs/identity-foundation.md#password-recovery).
 
 The identity gateway adds the publishable key upstream and passes the user's bearer token for authenticated requests. The SDK keeps its user-specific session across reloads. The Axios client enables credentials for access checks and invitation acceptance.
 

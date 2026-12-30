@@ -34,7 +34,7 @@ People with grants for multiple workspaces can switch between them from the shar
 
 ## Capabilities and Constraints
 
-- Sign-in, session refresh, sign-out and acceptance of existing invitations use the real work account.
+- Sign-in, work email password recovery, session refresh, sign-out and acceptance of existing invitations use the real work account.
 - Business records and workflows are previews. People can explore tabs, details, forms and confirmations. Final actions that would change records, submit requests, update notifications or save preferences are unavailable. Show success only for actions that actually completed.
 - The header search shows fixed examples. Page filters that accept input narrow local sample data.
 

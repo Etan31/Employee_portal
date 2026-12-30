@@ -341,3 +341,8 @@ routine change records; create separate reports only when explicitly requested.
 - Connected dashboard links to permitted records, including Task Box and Time Management, and fixed narrow layouts, keyboard focus and recovery across the five workspaces.
 - Moved identity requests behind the server so API keys stay out of the browser while account sessions and permission checks continue to work.
 - Retired unused pages, assets and simulation code from the client. Consolidated workspace, access and review guidance in the README and separated current tests from earlier business-flow checks.
+
+## 2026-12-30 — Work email password recovery
+
+- Replaced the HR email link with a responsive request, inbox and password reset flow using the existing Supabase identity gateway.
+- Kept recovery credentials out of normal portal sessions and added browser tests for expired links, retries and fresh sign-in.
