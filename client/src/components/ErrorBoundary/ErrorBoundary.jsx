@@ -16,6 +16,7 @@ export class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback) return this.props.fallback;
       // Standalone: the crash may have originated inside the app shell itself,
       // so the fallback can't assume DashboardLayout still renders correctly.
       return <ServerError code={500} standalone />;

@@ -16,10 +16,10 @@ Successful login uses `#/dashboard` for all roles. Dashboard content is selected
    Retries reuse compatible tables/indexes and replace migration-owned functions, policies and the profile trigger. Populated role codes are preserved; only missing/blank codes are filled. Existing codes must be unique lowercase identifiers matching the intended permission seeds. A mismatched table definition stops the migration for inspection rather than deleting data. Do not rerun the legacy `rls-setup.sql` (it contains a duplicate policy and assumes additional tables).
 2. The migration recognizes `admin`/`System Administrator`, `manager`, `employee`, `hr`/`HR Admin`/`HR Administrator`, and `Support Agent`. Duplicate aliases stop the transaction; reconcile duplicate role records first. Other role names are preserved but receive no automatic permissions. Check their grants explicitly.
 3. First-time setup is recorded in the private `rbac_private.migration_state` table, not inferred from whether the RBAC tables exist. When the role-grant table is empty on the first run, standard grants are seeded once; if it already contains grants, those are treated as administrator-configured and left unchanged. Legacy `profiles.role_id` assignments are imported once, per missing user/role pair, including when `user_roles` already has some rows. Retries do not restore grants or role assignments removed later. If configured grants do not include `role.assign`, migration stops before changing access policies; provision that capability deliberately. `user_roles` becomes authoritative; changing `profiles.role_id` afterward is rejected.
-4. Disable public signup in Supabase Authentication settings. Newly created identities are inactive and unassigned even if signup remains enabled. Provision accounts through the trusted Supabase dashboard; activate approved profiles there and assign roles through an existing admin's **Roles & Permissions** page.
-5. Test one account per role plus a multi-role account. Verify the login destination, direct forbidden URLs, profile editing, role removal and inactive-account denial.
+4. Disable public signup in Supabase Authentication settings. Newly created identities start inactive and unassigned. Follow the [invitation and provisioning workflow](identity-foundation.md#operating-flow) and use the authorized role RPC for additional assignments.
+5. Test one account per role plus a multi-role account. Verify the login destination, direct forbidden URLs, profile API restrictions, role removal and inactive-account denial.
 
-For a fresh database, run `bootstrap.sql` first, then `006_rbac.sql`. To provision the first administrator after migration, run the following in the trusted SQL Editor, replacing the placeholder with the intended existing account:
+For a fresh database, run `bootstrap.sql` first, then `006_rbac.sql`. To provision the first administrator after 006 and before the staff migration in 008, run the following in the trusted SQL Editor with the intended existing account.
 
 ```sql
 begin;
@@ -37,7 +37,7 @@ The migration deliberately replaces all existing policies on `profiles`, `roles`
 
 - `#/dashboard` is the shared home. Features use URLs such as `#/accounts`, `#/roles-permissions`, `#/employee-records`, `#/leave-approvals` and `#/queues`. Role directories are no longer registered. Employee self-service is available at `#/my-dashboard` and through the dashboard workspace selector.
 - `ProtectedRoute` checks authentication and resolved database grants before mounting a page. It waits for access resolution, sends anonymous visitors to login, and renders 403 for denied access. `route` applies the central registry policy; optional `requiredRoles` checks any matching role code and `requiredPermissions` requires every listed capability. The outer application guard requires a valid session; each registered page has a separate explicit policy.
-- Admin accounts, role assignments and security audit are functional. Other workspace modules have guarded URLs and clearly marked unavailable screens; their business workflows are not implemented.
+- Accounts, role assignments and security audit are permission-gated previews. Test writes through the API and database checks. See the [route registry](../client/src/data/nav.js) for current grants.
 - The sidebar, route guard, login destination and error recovery use the same permission registry. A capability is required even for hidden routes. Custom roles may combine existing capabilities without login changes.
 - `GET /api/protected/access-context` returns the authenticated account's current access. Invalid sessions return 401; inactive/unassigned accounts and permission denials return 403; access-resolution failures return 503.
 - Profile API reads/updates are self-only. Updates accept only `first_name`, `last_name`, `avatar_url`. The account-list API returns only ID, email and active status to `account.read` holders.
@@ -49,7 +49,7 @@ New roles require a unique `roles.code`, `role_permissions` rows, and `user_role
 ## Validation
 
 - `pnpm run test:rbac`: real PostgreSQL migration/RLS tests using PGlite, plus API middleware tests.
-- `pnpm run test:rbac:browser`: Playwright with local mocked Supabase responses and Microsoft Edge; no live credentials/data. Uses port 5179 and shuts down its test server.
+- `pnpm run test:rbac:browser` uses Playwright and intercepted identity responses on a temporary local Vite port. See the [full test guide](../README.md#verification).
 - `pnpm run build`: production client build.
 
-The user has applied migrations 006 and 007. This protected-wrapper/URL refactor requires no additional SQL. Local tests do not confirm deployed provider settings. Employee demo modules remain sample-data features.
+Check the deployed migration level against the [deployment checklist](identity-foundation.md#deploy-in-order). Local tests do not confirm deployed provider settings.

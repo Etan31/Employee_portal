@@ -2,14 +2,15 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Tickets } from 'lucide-react';
 import { PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { PublicTicketThread } from '../../components/PublicTicketThread.jsx';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { SlaStatus } from './SupportPage.jsx';
 import './TicketWorkspace.css';
 
 const priorities = { normal: 'Normal', high: 'High', urgent: 'Urgent' };
 
-function TicketRow({ ticket, selected, detailId, onSelect }) {
+function TicketRow({ ticket, selected, detailId, onSelect, linkedRow }) {
   return <li>
-    <button type="button" className="support-tickets__row" aria-controls={detailId}
+    <button type="button" className="support-tickets__row" aria-controls={detailId} ref={linkedRow}
       aria-pressed={selected} onClick={event => onSelect(ticket, event.currentTarget)}>
       <span className="support-tickets__labels">
         <span className="support-tickets__id">{ticket.id}</span>
@@ -44,10 +45,11 @@ function TicketFacts({ ticket }) {
 }
 
 // On narrow screens, selecting a ticket replaces the list and Back restores the exact row.
-export function TicketWorkspace({ tickets, title, children }) {
+export function TicketWorkspace({ tickets, title, children, initialItemId }) {
   const id = useId();
-  const [selection, setSelection] = useState(null);
+  const [selection, setSelection] = useState(() => tickets.find(ticket => ticket.id === initialItemId));
   const opener = useRef(null);
+  const linkedRow = useRef(null);
   const heading = useRef(null);
   const ticket = selection ?? tickets[0];
 
@@ -61,16 +63,22 @@ export function TicketWorkspace({ tickets, title, children }) {
     setSelection(row);
   }
 
+  function backToTickets() {
+    opener.current ??= linkedRow.current;
+    dismissRecord(initialItemId);
+    setSelection(null);
+  }
+
   if (!ticket) return <PreviewFeedback title="No tickets to show." />;
   return <div className="support-tickets" data-detail={Boolean(selection)}>
     <section className="support-panel support-tickets__list" aria-labelledby={id}>
       <SectionHeading icon={Tickets} title={title} id={id} />
       <ul role="list">{tickets.map(row => <TicketRow key={row.id} ticket={row} selected={row === ticket}
-        detailId={`${id}-detail`} onSelect={selectTicket} />)}</ul>
+        detailId={`${id}-detail`} linkedRow={row.id === initialItemId ? linkedRow : undefined} onSelect={selectTicket} />)}</ul>
     </section>
     <article id={`${id}-detail`} className="support-panel support-tickets__detail" aria-labelledby={`${id}-subject`}>
       <header className="support-tickets__header">
-        <button type="button" className="support-tickets__back" onClick={() => setSelection(null)}>
+        <button type="button" className="support-tickets__back" onClick={backToTickets}>
           <ArrowLeft size={16} aria-hidden="true" /> Back to tickets
         </button>
         <div className="support-tickets__labels">

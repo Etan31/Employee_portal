@@ -1,3 +1,5 @@
+.leave-preview { container: attendance-preview / inline-size; }
+
 .leave-preview,
 .leave-preview-activity,
 .leave-preview-calendar {
@@ -237,11 +239,11 @@
 
 .leave-preview-form-actions .nx-preview-action { justify-items: start; margin: 0; }
 
-@container attendance-preview (max-width: 850px) {
+@container attendance-preview (max-width: 53.125rem) {
   .leave-preview-activity { grid-template-columns: minmax(0, 1fr); }
 }
 
-@container attendance-preview (max-width: 520px) {
+@container attendance-preview (max-width: 32.5rem) {
   .leave-preview-balance-types { grid-template-columns: minmax(0, 1fr); }
   .leave-preview-balance-types .nx-preview-metric {
     display: flex;
@@ -257,6 +259,14 @@
   .leave-preview-request-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .leave-preview-request-list .nx-preview-status { grid-row: 2; justify-self: start; }
   .leave-preview-detail { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+@container attendance-preview (max-width: 16rem) {
+  .leave-preview-balance-types .nx-preview-metric { flex-wrap: wrap; row-gap: var(--nx-sp-1); }
+  .leave-preview-request-list li,
+  .leave-preview-date-list li { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .leave-preview-detail { grid-area: auto; }
+  .leave-preview-date-range time { white-space: normal; }
 }
 
 @media (max-width: 560px) {

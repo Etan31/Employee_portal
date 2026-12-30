@@ -203,12 +203,15 @@
 
 .helpdesk-preview__form-intro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-sp-2); }
 .helpdesk-preview__form-intro p { font-weight: 700; }
-.helpdesk-preview__form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--nx-sp-3); }
-.helpdesk-preview__form-field { display: grid; gap: var(--nx-sp-2); min-width: 0; margin-block: var(--nx-sp-3); }
+.helpdesk-preview__form-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--nx-sp-3); }
+.helpdesk-preview__form-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nx-sp-2); min-width: 0; margin-block: var(--nx-sp-3); }
 .helpdesk-preview__form-pair .helpdesk-preview__form-field { margin: 0; }
 
 .helpdesk-preview__dialog label { font-size: var(--nx-fs-base); font-weight: 600; }
 .helpdesk-preview__form-field :is(textarea, select) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 44px;
   padding: var(--nx-sp-3);
   color: var(--nx-text);
   background: var(--nx-surface-2);
@@ -216,6 +219,11 @@
   border-radius: var(--nx-radius-sm);
   font-size: var(--nx-fs-base);
   font-weight: 400;
+}
+
+@media (max-width: 22rem) {
+  .helpdesk-preview__dialog { width: calc(100% - 16px); max-width: 100%; }
+  .helpdesk-preview__dialog .nx-preview-dialog__body { padding-inline: var(--nx-sp-3); }
 }
 .helpdesk-preview__form-field textarea { resize: none; }
 .helpdesk-preview__form-field select { cursor: pointer; }
@@ -271,4 +279,17 @@
   .helpdesk-preview__dialog .nx-preview-dialog__body {
     padding-block-end: max(var(--nx-sp-4), env(safe-area-inset-bottom));
   }
+}
+
+@media (max-width: 21rem) {
+  .helpdesk-preview__header { grid-template-columns: minmax(0, 1fr); }
+  .helpdesk-preview__new { grid-area: auto; justify-self: start; }
+}
+
+@media (width < 14rem) {
+  .helpdesk-preview__ticket {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'ref chevron' 'status chevron' 'subject chevron' 'meta chevron';
+  }
+  .helpdesk-preview__ticket .nx-preview-status { justify-self: start; }
 }

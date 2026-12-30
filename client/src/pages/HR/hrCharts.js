@@ -1,4 +1,5 @@
-import { departments, leaveDistribution, leaveTrend } from '../../data/sampleHR.js';
+import { leaveTrend } from '../../data/sampleHR.js';
+import { departmentValues, leaveTypeValues } from './hrValues.js';
 
 const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
 const labelAxis = {
@@ -42,13 +43,21 @@ function comparisonOptions(unit) {
   return {
     ...chartOptions,
     indexAxis: 'y',
-    scales: { x: valueAxis, y: labelAxis },
+    scales: { x: valueAxis, y: { ...labelAxis, ticks: { ...labelAxis.ticks, callback: categoryTick } } },
     plugins: tooltipOptions(unit),
   };
 }
 
-export const departmentValues = departments.map(({ name, count }) => ({ label: name, amount: count }));
-export const leaveTypeValues = leaveDistribution.map(({ label, hours }) => ({ label, amount: hours }));
+// Keep the full category in the tooltip and in the accompanying list.
+function categoryTick(value) {
+  const label = this.getLabelForValue(value);
+  const limit = this.chart.width < 300 ? 16 : 24;
+  const letters = Array.from(label);
+  if (letters.length <= limit) return label;
+  const words = label.split(' ');
+  if (words.length === 2 && words.every(word => word.length <= limit)) return words;
+  return letters.slice(0, limit - 1).join('') + '…';
+}
 
 // The dashboard and the report share a single headcount series and axis configuration.
 export const headcountData = comparisonData(departmentValues, 'Active employees');

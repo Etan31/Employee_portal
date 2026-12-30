@@ -1,10 +1,11 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ClipboardList, Paperclip, X } from 'lucide-react';
 import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewForm, PreviewStatus, PreviewTable,
   PreviewTabs, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { pastLeave, pendingLeave } from '../../data/sampleManager.js';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { ManagerPage } from './ManagerPage.jsx';
 import './LeaveApprovals.css';
 
@@ -55,17 +56,8 @@ function RequestReason({ request }) {
 
 function RejectionForm({ onClose }) {
   const id = useId();
-  const attachment = useRef(null);
-  const [fileName, setFileName] = useState('');
   const [showError, setShowError] = useState(false);
   const error = 'Enter a reason.';
-  const extension = fileName.lastIndexOf('.');
-
-  function removeFile() {
-    attachment.current.value = '';
-    setFileName('');
-    attachment.current.focus();
-  }
 
   return <PreviewForm>
     <div className="mgr-leave__rejection">
@@ -86,22 +78,12 @@ function RejectionForm({ onClose }) {
       </div>
       <div className="mgr-leave__field">
         <label htmlFor={`${id}-file`}>Attachment <span>(optional)</span></label>
-        <div className="mgr-leave__attachment">
-          <div className="mgr-leave__picker">
-            <Paperclip size={16} aria-hidden="true" />
-            <span className="mgr-leave__filename" aria-hidden="true">
-              <span>{extension > 0 ? fileName.slice(0, extension) : fileName || 'Choose file'}</span>
-              {extension > 0 && <span>{fileName.slice(extension)}</span>}
-            </span>
-            <input type="file" id={`${id}-file`} ref={attachment}
-              aria-describedby={`${id}-notice`} title={fileName || 'Choose file'}
-              onChange={event => setFileName(event.target.files[0]?.name ?? '')} />
-          </div>
-          {fileName && <button type="button" className="mgr-button" onClick={removeFile}
-            aria-label="Remove attachment">Remove</button>}
-        </div>
+        <button type="button" id={`${id}-file`} disabled className="mgr-leave__picker"
+          aria-describedby={`${id}-notice`}>
+          <Paperclip size={16} aria-hidden="true" /> Choose file
+        </button>
+        <p id={`${id}-notice`}>File selection is unavailable in this preview. Closing clears the reason.</p>
       </div>
-      <p id={`${id}-notice`}>Files stay on this device. Closing this preview clears both fields.</p>
       <div className="mgr-leave__reject-actions">
         <button type="button" className="mgr-button" onClick={onClose}>Cancel</button>
         <PreviewAction explanation="Decisions are unavailable for sample requests.">
@@ -130,9 +112,10 @@ function DecisionConfirmation({ request, decision, onClose }) {
   </PreviewDialog>;
 }
 
-export function LeaveApprovals({ state }) {
+export function LeaveApprovals({ state, initialItemId }) {
   const [section, setSection] = useState('pending');
-  const [request, setRequest] = useState(pendingLeave[0]);
+  const [request, setRequest] = useState(() =>
+    initialItemId ? pendingLeave.find(item => item.id === initialItemId) : pendingLeave[0]);
   const [decision, setDecision] = useState(null);
   const rowButton = useRef(null);
   const detailHeading = useRef(null);
@@ -140,6 +123,10 @@ export function LeaveApprovals({ state }) {
   const detailId = useId();
   const pending = section === 'pending';
   const { caption, records, empty } = sections[section];
+
+  useEffect(() => {
+    if (initialItemId) detailHeading.current?.focus();
+  }, [initialItemId]);
 
   function selectSection(next) {
     if (next === section) return;
@@ -153,6 +140,7 @@ export function LeaveApprovals({ state }) {
   }
 
   function closeRequest() {
+    dismissRecord(initialItemId);
     setRequest(null);
     rowButton.current?.focus();
   }

@@ -5,7 +5,7 @@
 }
 
 .hrdash-overview { grid-template-columns: minmax(0, 1fr); }
-.hrdash-summaries { grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); }
+.hrdash-summaries { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 
 .hrdash-panel { padding: var(--nx-sp-4) var(--nx-sp-5); }
 
@@ -59,18 +59,18 @@
 .hrdash-metric { margin: var(--nx-sp-2) 0; }
 
 .hrdash-metric strong {
-  margin-right: var(--nx-sp-1);
+  margin-inline-end: var(--nx-sp-1);
   color: var(--nx-ink);
   font-size: var(--nx-fs-2xl);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
-  letter-spacing: -.05em;
+  letter-spacing: -.04em;
 }
 
 .hrdash-chart {
   position: relative;
   min-width: 0;
-  height: 156px;
+  height: 9.75rem;
   margin-top: var(--nx-sp-3);
 }
 
@@ -153,7 +153,7 @@
   min-height: 52px;
   padding: var(--nx-sp-2);
   border-radius: var(--nx-radius-sm);
-  text-align: left;
+  text-align: start;
 }
 
 .hrdash-review button:hover { background: var(--nx-surface-2); }
@@ -179,7 +179,7 @@
 
 .hrdash footer .hrdash-link { width: fit-content; }
 
-@container hr (min-width: 720px) {
+@container hr (min-width: 45rem) {
   .hrdash-overview:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 }
 
@@ -188,4 +188,9 @@
   .hrdash-summaries { gap: var(--nx-sp-3); }
   .hrdash-panel { padding-inline: var(--nx-sp-4); }
   .hrdash-tools { display: grid; gap: 0; }
+}
+
+@media (max-width: 560px) {
+  .hrdash-review-text strong { font-size: var(--nx-fs-md); }
+  .hrdash-review-text > span, .hrdash-metric, .hrdash-note { font-size: var(--nx-fs-base); }
 }

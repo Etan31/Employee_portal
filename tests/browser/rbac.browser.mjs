@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict';
+import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
+import { canAccess } from '../../client/src/utils/access.js';
+import { exportedAuthorizationFixture } from '../helpers/exported-authorization.mjs';
+import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+
+const portal = await startPortal();
+const visited = new Set();
+const titles = {
+  'my-dashboard': 'Employee dashboard', employees: 'Employee directory', profile: 'My profile',
+  'org-view': 'Organization', 'admin/accounts': 'Invitations & Accounts', 'hr/lifecycle': 'Employee Lifecycle',
+};
+const heading = (page, name) => page.getByRole('heading', { level: 1, name, exact: true });
+const focus = page => page.evaluate(() => window.dispatchEvent(new Event('focus')));
+const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+
+async function verifyRoute(session, item, access, home) {
+  const { page, assertIsolation } = session;
+  await page.goto(portal.origin + '/' + item.route);
+  const title = item.id === 'dashboard' ? home : titles[item.id] ?? item.label;
+  if (!canAccess(item, access.permissions)) {
+    await page.locator('.nx-shell-breadcrumb').filter({ hasText: 'Page unavailable' }).waitFor();
+    await heading(page, "You don't have access to this page").waitFor();
+    assert.equal(await heading(page, title).count(), 0, 'denied child rendered on ' + item.route);
+    assert.equal(await page.getByText('Sample data', { exact: true }).count(), 0);
+  } else {
+    await heading(page, title).waitFor();
+    await page.getByRole('main').getByText('Sample data', { exact: true }).first().waitFor();
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+    for (const link of await page.locator('a[href^="#/"]').evaluateAll(links => links.map(link => link.hash))) {
+      assert.doesNotMatch(link, /^#\/(admin|manager|hr|support)(\/|$)/);
+      const [hash] = link.split('?');
+      assert.ok(canAccess(ROUTES.find(route => route.route === hash), access.permissions), item.route + ' linked to ' + link);
+    }
+    if (item.id === 'time-management' && !visited.has(item.route)) {
+      for (const name of ['Attendance', 'Corrections', 'Leave']) {
+        const tab = page.getByRole('tab', { name, exact: true });
+        await tab.press('Enter');
+        await page.getByRole('tabpanel', { name, exact: true }).waitFor();
+        assert.equal(await tab.getAttribute('aria-selected'), 'true');
+      }
+    }
+    if (!visited.has(item.route)) {
+      for (const width of [820, 390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.ok(await noOverflow(page), item.route + ' overflow at ' + width);
+      }
+    }
+    visited.add(item.route);
+  }
+  await assertIsolation();
+}
+
+async function reviewAccount(access, home) {
+  const session = await openSession(portal, access);
+  const { page, context, requests } = session;
+  await session.signIn();
+  await page.waitForURL('**/#/dashboard');
+  await heading(page, home).waitFor();
+  const links = await page.locator('.nx-sidebar a').evaluateAll(links => links.map(link => link.hash));
+  for (const route of ROUTES.filter(route => !route.hidden || route.workspace)) {
+    assert.equal(links.includes(route.route), canAccess(route, access.permissions), route.route + ' sidebar visibility');
+  }
+  for (const item of ROUTES) await verifyRoute(session, item, access, home);
+  await page.goto(portal.origin + '/#/not-a-route');
+  await heading(page, "We couldn't find that page").waitFor();
+  await page.getByRole('button', { name: 'Go to workspace', exact: true }).click();
+  await heading(page, home).waitFor();
+  await page.reload();
+  await heading(page, home).waitFor();
+  session.setAccess({ active: false, roles: [], permissions: [] });
+  await focus(page);
+  await page.locator('.nx-error__code').filter({ hasText: '403' }).waitFor();
+  assert.equal(await page.locator('.nx-sidebar').count(), 0);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('button', { name: 'Log In', exact: true }).waitFor();
+  assert.ok(requests.some(request => request.path === '/auth/v1/logout'));
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:identity')), null);
+  await session.assertIsolation();
+  await context.close();
+  console.log('PASS', home, 'all registered hashes, unknown hash, reload, focus revocation and sign-out');
+}
+
+async function verifyReturn(access, requested, expected, slow = false) {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const session = await openSession(portal, access, {
+    async respond({ path }) { if (slow && path.endsWith('/get_access_context')) await gate; },
+  });
+  await session.signIn(requested);
+  if (slow) {
+    await session.page.getByText('Signing you in…', { exact: true }).waitFor();
+    assert.equal(await session.page.locator('.nx-sidebar').count(), 0);
+    release();
+  }
+  await session.page.waitForURL('**/#/' + expected);
+  await session.page.locator('main h1').waitFor();
+  await session.assertIsolation();
+  await session.context.close();
+}
+
+async function verifyRecovery(access, failed) {
+  let unavailable = failed;
+  const session = await openSession(portal, { ...access, active: false }, {
+    respond({ path }) {
+      if (unavailable && path.endsWith('/get_access_context')) return { status: 503, json: { message: 'Unavailable' } };
+    },
+  });
+  const { page } = session;
+  await session.signIn();
+  await page.locator('.nx-error__code').filter({ hasText: failed ? '503' : '403' }).waitFor();
+  assert.equal(await page.locator('.nx-sidebar').count(), 0);
+  unavailable = false;
+  session.setAccess(access);
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await heading(page, 'Employee dashboard').waitFor();
+  await session.assertIsolation();
+  await session.context.close();
+}
+
+let fixture;
+try {
+  fixture = await exportedAuthorizationFixture();
+  const employee = await fixture.accessFor('employee');
+  const admin = await fixture.accessFor('admin');
+  await reviewAccount(employee, 'Employee dashboard');
+  for (const workspace of WORKSPACES) {
+    const code = ({ hr: 'hr_administrator', support: 'support_agent' })[workspace.id] ?? workspace.id;
+    await reviewAccount(await fixture.accessFor(code), workspace.label);
+  }
+  // The original authorization export predates the fallback grant. Exercise it separately.
+  const fallback = { ...admin, permissions: [...admin.permissions, 'leave.approve_fallback'] };
+  const session = await openSession(portal, fallback);
+  await session.signIn();
+  await heading(session.page, 'System Administration').waitFor();
+  await verifyRoute(session, ROUTES.find(route => route.id === 'admin/fallback-approvals'), fallback);
+  await session.context.close();
+  assert.equal(ROUTES.length, 40);
+  assert.equal(visited.size, 40);
+  await verifyReturn(employee, 'settings', 'settings', true);
+  await verifyReturn(employee, 'accounts', 'dashboard');
+  await verifyReturn(admin, 'accounts', 'accounts');
+  await verifyRecovery(employee, false);
+  await verifyRecovery(employee, true);
+  console.log('PASS 40 permitted destinations, fallback grant fixture, return destinations and 403/503 recovery');
+} finally {
+  await fixture?.db.close();
+  await portal.close();
+}

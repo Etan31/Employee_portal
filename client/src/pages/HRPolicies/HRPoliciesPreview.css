@@ -5,7 +5,7 @@
   width: 100%;
   max-width: 76rem;
   margin-inline: auto;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   font-size: var(--nx-fs-base);
 }
 
@@ -177,7 +177,7 @@
 
 .policy-preview__dialog {
   max-width: 100%;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   font-size: var(--nx-fs-base);
   overflow-wrap: anywhere;
   overscroll-behavior: contain;

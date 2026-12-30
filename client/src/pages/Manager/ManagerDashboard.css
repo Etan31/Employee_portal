@@ -68,10 +68,10 @@
 }
 
 .mdash-coverage-total strong {
-  margin-right: var(--nx-sp-1);
+  margin-inline-end: var(--nx-sp-1);
   color: var(--nx-primary-700);
-  font-size: 2.125rem;
-  letter-spacing: -.05em;
+  font-size: var(--nx-fs-metric-team-coverage);
+  letter-spacing: -.04em;
   line-height: 1;
 }
 
@@ -98,6 +98,7 @@
 
 .mdash-coverage-legend > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--nx-sp-2);
 }
@@ -137,7 +138,7 @@
   padding: var(--nx-sp-2);
   border-radius: var(--nx-radius-sm);
   color: var(--nx-ink);
-  text-align: left;
+  text-align: start;
 }
 
 .mdash-review-row:hover { background: var(--nx-surface-2); }
@@ -160,20 +161,22 @@
   grid-template-columns: auto minmax(0, 1.1fr) minmax(16px, 1fr) minmax(2ch, auto);
   align-items: center;
   gap: var(--nx-sp-2);
-  min-height: 36px;
+  min-height: max(36px, 2.75em);
   font-size: var(--nx-fs-sm);
 }
 
 .mdash-avatar {
   display: grid;
-  width: 26px;
-  height: 26px;
+  width: var(--nx-avatar-min-size);
+  aspect-ratio: 1;
   place-items: center;
+  white-space: nowrap;
   border-radius: 50%;
   background: var(--nx-primary-50);
   color: var(--nx-primary-700);
   font-size: var(--nx-fs-xs);
   font-weight: 700;
+  line-height: 1;
 }
 
 .mdash-workload-name { overflow-wrap: anywhere; }
@@ -192,12 +195,12 @@
   background: var(--nx-primary);
 }
 
-.mdash-workload-count { font-weight: 700; text-align: right; }
+.mdash-workload-count { grid-column: -2; font-weight: 700; text-align: end; }
 
 .mdash-chart {
   position: relative;
   min-width: 0;
-  height: 172px;
+  height: 10.75rem;
   margin-top: var(--nx-sp-3);
 }
 
@@ -215,13 +218,41 @@
 
 .mdash-trend-values dt { color: var(--nx-text-soft); }
 
-@container manager (max-width: 820px) {
+@container manager (max-width: 51.25rem) {
   .mdash-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @container manager (max-width: 480px) {
   .mdash-grid { gap: var(--nx-sp-3); }
-  .mdash-panel { padding: var(--nx-sp-4) var(--nx-sp-5); }
+  .mdash-panel { padding: var(--nx-sp-4); }
   .mdash-panel-heading { margin-bottom: var(--nx-sp-2); }
-  .mdash-chart { height: 148px; }
+  .mdash-chart { height: 9.25rem; }
+}
+
+@container dashboard-panel (max-width: 20rem) {
+  .mdash-trend-values { gap: var(--nx-sp-1); }
+  .mdash-trend-values > div { min-width: 0; padding-inline: var(--nx-sp-1); flex: 1 0 auto; }
+  .mdash-workload li {
+    grid-template-columns: auto minmax(0, 1fr) minmax(2ch, auto);
+    row-gap: var(--nx-sp-1);
+    padding-block: var(--nx-sp-2);
+    font-size: var(--nx-fs-base);
+  }
+  .mdash-workload-track { grid-area: 2 / 2 / 3 / -1; }
+  .mdash-workload-count { grid-row: 1; }
+}
+
+/* At large text sizes the count belongs beside the bar, leaving the full
+   first row for the employee's identity. */
+@container dashboard-panel (max-width: 11rem) {
+  .mdash-workload li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .mdash-workload-name { grid-column: 2 / -1; }
+  .mdash-workload-track { grid-column: 1 / -2; }
+  .mdash-workload-count { grid-row: 2; }
+}
+
+@media (max-width: 560px) {
+  .mdash-review-copy strong { font-size: var(--nx-fs-md); }
+  .mdash-review-copy > span, .mdash-panel-note, .mdash-coverage-total,
+  .mdash-coverage-legend, .mdash-trend-values { font-size: var(--nx-fs-base); }
 }

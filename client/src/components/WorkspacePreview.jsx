@@ -1,20 +1,32 @@
-import { Component } from 'react';
+import { Component, Suspense } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { ChartFrame, PreviewFeedback } from './PreviewUI.jsx';
 import './WorkspacePreview.css';
 
+// Chart.js can leave a blank canvas without throwing when 2D drawing is disabled.
+function canDrawChart() {
+  try { return Boolean(document.createElement('canvas').getContext('2d')); }
+  catch { return false; }
+}
+
 // Keep the accompanying values readable even if the canvas fails to mount.
 export class WorkspaceChart extends Component {
-  state = { unavailable: false };
+  state = { unavailable: !canDrawChart() };
 
   static getDerivedStateFromError() {
     return { unavailable: true };
   }
 
   render() {
-    return this.state.unavailable
-      ? <PreviewFeedback kind="unavailable" title="Chart unavailable">The values are listed on this page.</PreviewFeedback>
-      : <ChartFrame className={this.props.className}>{this.props.children}</ChartFrame>;
+    if (this.state.unavailable) {
+      return <PreviewFeedback kind="unavailable" title="Chart unavailable">The values are listed on this page.</PreviewFeedback>;
+    }
+    // Reserve the plot's normal dimensions while its module loads.
+    return <ChartFrame className={this.props.className}>
+      <Suspense fallback={<span className="nx-workspace-chart-loading" role="status">Loading chart…</span>}>
+        {this.props.children}
+      </Suspense>
+    </ChartFrame>;
   }
 }
 

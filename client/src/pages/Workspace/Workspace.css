@@ -1,36 +1,85 @@
-.nx-workspace { grid-column: 1 / -1; min-width: 0; display: grid; gap: 24px; color: var(--nx-text); }
-.nx-workspace-switcher { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: var(--nx-sp-3); font-weight: 600; }
-.nx-workspace-switcher select { max-width: 100%; padding: var(--nx-sp-2) var(--nx-sp-3); color: var(--nx-text); background: var(--nx-surface); border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-sm); font: inherit; }
-.nx-workspace-switcher select:focus-visible { outline: 2px solid var(--nx-primary); outline-offset: 3px; }
-.nx-workspace header { display: grid; gap: 8px; }
-.nx-workspace p { color: var(--nx-text-soft); max-width: 70ch; overflow-wrap: anywhere; }
-.nx-workspace a { color: var(--nx-primary-700); }
-.nx-workspace__panel { padding: 24px; min-width: 0; }
-.nx-workspace__modules { list-style: none; padding: 0; margin: 16px 0 0; }
-.nx-workspace__modules li + li { border-top: 1px solid var(--nx-border); }
-.nx-workspace__modules li > a, .nx-workspace__modules li > div { display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 16px 0; }
-.nx-workspace__status { font-size: var(--nx-fs-sm); color: var(--nx-text-soft); }
-.nx-workspace__table-wrap { overflow-x: auto; }
-.nx-workspace table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
-.nx-workspace caption { text-align: left; font-weight: 600; margin-bottom: 16px; }
-.nx-workspace th, .nx-workspace td { padding: 12px; border-bottom: 1px solid var(--nx-border); vertical-align: top; }
-.nx-workspace td { overflow-wrap: anywhere; }
-.nx-workspace__button { font: inherit; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--nx-border-strong); background: var(--nx-surface); color: var(--nx-text); white-space: nowrap; }
-.nx-workspace__button:hover { background: var(--nx-surface-2); }
-.nx-workspace__button--primary { background: var(--nx-primary-600); color: var(--nx-surface); border-color: var(--nx-primary-600); }
-.nx-workspace__button--primary:hover { background: var(--nx-primary-700); }
-.nx-workspace__button:disabled { opacity: .6; cursor: not-allowed; }
-.nx-workspace :focus-visible { outline: 2px solid var(--nx-primary); outline-offset: 3px; }
-.nx-workspace__form { margin-top: 24px; display: grid; gap: 16px; max-width: 640px; }
-.nx-workspace fieldset { border: 1px solid var(--nx-border); padding: 16px; border-radius: 8px; }
-.nx-workspace__check { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
-.nx-workspace textarea { display: block; width: 100%; min-height: 88px; margin-top: 8px; font: inherit; padding: 12px; border: 1px solid var(--nx-border-strong); border-radius: 8px; }
-.nx-workspace__form label { display: block; margin-bottom: var(--nx-sp-3); }
-.nx-workspace__form input:not([type="checkbox"]), .nx-workspace__form select { display: block; width: 100%; margin-top: var(--nx-sp-2); padding: var(--nx-sp-3); font: inherit; color: var(--nx-text); background: var(--nx-surface); border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-sm); }
-.nx-onboarding { max-width: 720px; margin: var(--nx-sp-7) auto; padding: var(--nx-sp-5); }
-.nx-workspace__actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.nx-workspace summary { cursor: pointer; font-weight: 600; }
-.nx-workspace details h2 { margin: 16px 0 8px; }
-.nx-workspace__audit { padding-left: 24px; }
-.nx-workspace__audit li { padding: 16px 0; border-bottom: 1px solid var(--nx-border); overflow-wrap: anywhere; }
-@media (max-width: 560px) { .nx-workspace__panel { padding: 16px; } .nx-workspace__modules li > div { align-items: flex-start; flex-direction: column; gap: 4px; } }
+/* Dashboard workspace choice. The native select remains usable with touch and keyboard. */
+.nx-workspace-switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+  font-size: var(--nx-fs-sm);
+  font-weight: 600;
+  color: var(--nx-text-soft);
+}
+.nx-workspace-switcher select {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  color: var(--nx-text);
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+@media (max-width: 560px) {
+  .nx-workspace-switcher select { flex: 1 1 200px; padding-inline: var(--nx-sp-2); font-size: var(--nx-fs-md); }
+}
+
+/* Keep workspace and feature names intact when text is enlarged on a narrow screen. */
+@container (width < 13rem) {
+  :is(.edash, .nx-workspace-preview) > header h1 {
+    font-size: clamp(var(--nx-fs-lg), 13.5cqi, var(--nx-fs-2xl));
+  }
+}
+
+.nx-workspace-load {
+  display: grid;
+  gap: var(--nx-sp-4);
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.nx-workspace-load h1 {
+  color: var(--nx-ink);
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+.nx-workspace-load .nx-preview-feedback { justify-self: start; max-width: 70ch; }
+.nx-workspace-load button { justify-self: start; }
+
+/* Invitation acceptance */
+.nx-onboarding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nx-sp-4);
+  width: calc(100% - var(--nx-sp-6));
+  max-width: 720px;
+  margin: clamp(var(--nx-sp-3), 6vh, var(--nx-sp-7)) auto;
+  padding: clamp(var(--nx-sp-4), 4vw, var(--nx-sp-6));
+  overflow-wrap: anywhere;
+}
+.nx-onboarding p:not([role="alert"]) { color: var(--nx-text-soft); max-width: 70ch; }
+.nx-onboarding a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--nx-primary-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nx-onboarding a:hover { text-decoration-thickness: 2px; }
+.nx-workspace__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nx-sp-4); }
+.nx-workspace__form label:not(.nx-workspace__check) { font-weight: 700; color: var(--nx-ink); }
+.nx-workspace__check { display: flex; gap: var(--nx-sp-3); align-items: center; min-height: 44px; cursor: pointer; }
+.nx-workspace__check input { width: 20px; height: 20px; flex: none; accent-color: var(--nx-primary); }
+.nx-workspace__form .nx-account-field {
+  display: block;
+  width: 100%;
+  padding: var(--nx-sp-3);
+  font: inherit;
+  font-weight: 400;
+  color: var(--nx-ink);
+}

@@ -29,7 +29,7 @@ export function DashboardHome({ employeeDashboard }) {
       </select>
     </label>}
     {workspace ? <ProtectedRoute requiredPermissions={[workspace.permission]}>
-      <Workspace key={workspace.id} workspaceId={workspace.id} />
+      <Workspace key={workspace.id} workspace={workspace} />
     </ProtectedRoute> : <ProtectedRoute requiredPermissions={['dashboard.read']}>{employeeDashboard}</ProtectedRoute>}
   </>;
 }

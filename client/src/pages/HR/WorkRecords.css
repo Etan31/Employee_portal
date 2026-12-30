@@ -48,8 +48,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: max(36px, var(--nx-avatar-min-size));
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--nx-primary-100);
   color: var(--nx-primary-700);
@@ -58,8 +58,7 @@
 }
 
 .hr-work-records__avatar--large {
-  width: 48px;
-  height: 48px;
+  width: max(48px, var(--nx-avatar-min-size));
   font-size: var(--nx-fs-md);
 }
 
@@ -137,6 +136,13 @@
 .hr-work-records__section .nx-preview-labeled > div { padding-block: var(--nx-sp-2); }
 .hr-work-records__section .nx-preview-labeled > div:last-child { border-bottom: 0; }
 .hr-work-records__section .nx-preview-labeled dd { font-weight: 600; }
+
+@container hr (width < 12rem) {
+  .hr-work-records__person { row-gap: var(--nx-sp-1); }
+  .hr-work-records__person-label { display: contents; }
+  .hr-work-records__person-label span { grid-area: 2 / 1 / 3 / 3; }
+  .hr-work-records__person > svg { grid-area: 1 / 3 / 3 / 4; }
+}
 
 @container hr (min-width: 720px) {
   .hr-work-records__layout { grid-template-columns: minmax(16rem, .86fr) minmax(0, 1.14fr); }

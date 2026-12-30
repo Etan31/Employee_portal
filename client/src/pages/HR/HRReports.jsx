@@ -11,8 +11,9 @@ import {
 import { HRChart, HRPage } from './HRPage.jsx';
 import {
   dailyLeaveValues, trendData, trendOptions,
-  departmentValues, headcountData, headcountOptions, leaveTypeValues, distributionData, distributionOptions,
+  headcountData, headcountOptions, distributionData, distributionOptions,
 } from './hrCharts.js';
+import { departmentValues, leaveTypeValues } from './hrValues.js';
 import './HRReports.css';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, LineElement, PointElement, Tooltip);

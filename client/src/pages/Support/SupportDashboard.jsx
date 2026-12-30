@@ -3,6 +3,9 @@ import { PreviewFeedback, PreviewStatus, SectionHeading } from '../../components
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { agentName, assignedTickets, flaggedTickets, queues, reportPeriod, summary } from '../../data/sampleSupport.js';
 import { canAccess } from '../../utils/access.js';
+import { DashboardList } from '../Workspace/DashboardList.jsx';
+import { formatAmount, hasBreakdown, isAmount, textOr } from '../Workspace/dashboardValues.js';
+import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { ResolutionTrend } from './ResolutionTrend.jsx';
 import { SlaStatus, SupportPage } from './SupportPage.jsx';
 import './SupportDashboard.css';
@@ -37,31 +40,34 @@ function DashboardPanel({ id, title, icon, route, children }) {
 }
 
 function Metrics({ items, label }) {
-  return <dl className="sdash-metrics" aria-label={label}>
+  const wide = items.some(({ key }) => !isAmount(summary?.[key]) || formatAmount(summary[key]).length > 4);
+  return <dl className={wide ? 'sdash-metrics sdash-metrics--wide' : 'sdash-metrics'} aria-label={label}>
     {items.map(({ key, label, tone }) => <div key={key} data-tone={tone}>
       <dt>{label}</dt>
-      <dd>{summary[key] ?? 'Unavailable'}</dd>
+      <dd>{formatAmount(summary?.[key])}</dd>
     </div>)}
   </dl>;
 }
 
 function TicketList({ tickets, showSla = false, empty }) {
-  return tickets.length ? <ul className="sdash-tickets">
-    {tickets.map(ticket => <li key={ticket.id}>
-      <div className="sdash-ticket-copy">
-        <strong>{ticket.subject}</strong>
-        <span>{ticket.id} · {ticket.queue ?? 'Queue unavailable'}</span>
-        {showSla && <span>{ticket.deadline ? `Due ${ticket.deadline}` : 'Deadline unavailable'}</span>}
-      </div>
-      {showSla ? <SlaStatus ticket={ticket} /> : <PreviewStatus>{ticket.status ?? 'Status unavailable'}</PreviewStatus>}
-    </li>)}
-  </ul> : <PreviewFeedback title={empty} />;
+  return <DashboardList items={tickets} empty={empty} className="sdash-tickets">
+    {(ticket, index) => <li key={ticket.id || index}>
+      <RecordLink className="sdash-ticket-copy" route={showSla ? routes.sla : routes.assigned} itemId={ticket.id}>
+        <strong dir="auto">{textOr(ticket.subject, 'Subject unavailable')}</strong>
+        <span><bdi>{textOr(ticket.id, 'Ticket ID unavailable')}</bdi> · <bdi>{textOr(ticket.queue, 'Queue unavailable')}</bdi></span>
+        {showSla && <span>{textOr(ticket.deadline, '') ? `Due ${ticket.deadline}` : 'Deadline unavailable'}</span>}
+      </RecordLink>
+      {showSla ? <SlaStatus ticket={ticket} /> : <PreviewStatus>{textOr(ticket.status, 'Status unavailable')}</PreviewStatus>}
+    </li>}
+  </DashboardList>;
 }
 
 function SlaPanel() {
   return <DashboardPanel id="sdash-sla" title="SLA risk" icon={Timer} route={routes.sla}>
     <Metrics items={slaVolume} label="SLA classifications across queues" />
-    <p className="sdash-note sdash-list-note"><strong>{summary.flagged ?? 'Unavailable'}</strong> flagged tickets</p>
+    <p className="sdash-note sdash-list-note">{isAmount(summary?.flagged)
+      ? <><strong>{formatAmount(summary.flagged)}</strong> flagged {summary.flagged === 1 ? 'ticket' : 'tickets'}</>
+      : 'Flagged ticket count unavailable'}</p>
     <TicketList tickets={flaggedTickets} showSla empty="No flagged tickets in this snapshot." />
   </DashboardPanel>;
 }
@@ -69,28 +75,28 @@ function SlaPanel() {
 function QueuePanel() {
   return <DashboardPanel id="sdash-queues" title="Queue volume" icon={Inbox} route={routes.queues}>
     <Metrics items={ticketVolume} label="Ticket volume across queues" />
-    {queues.length ? <>
-      <h3 className="sdash-list-note">Assignments by queue</h3>
-      <dl className="sdash-queues">
-        {queues.map(({ name, open, assigned, unassigned }) => <div key={name}>
-          <dt>{name}</dt>
-          <dd>{open == null ? 'Unavailable' : <><strong>{open}</strong> open</>}</dd>
-          <dd className="sdash-split">
-            {assigned != null && unassigned != null && <span className="sdash-bar" aria-hidden="true">
-              <span style={{ flexGrow: assigned }} /><span style={{ flexGrow: unassigned }} />
-            </span>}
-            <span className="sdash-key">{assigned ?? 'Unavailable'} assigned</span>
-            <span className="sdash-key">{unassigned ?? 'Unavailable'} unassigned</span>
-          </dd>
-        </div>)}
-      </dl>
-    </> : <PreviewFeedback title="No queue counts in this snapshot." />}
+    {queues?.length > 0 && <h3 className="sdash-list-note">Assignments by queue</h3>}
+    <DashboardList as="dl" items={queues} className="sdash-queues" empty="No queue counts in this snapshot.">
+      {({ name, open, assigned, unassigned }, index) => <div key={index}>
+        <dt dir="auto">{textOr(name, 'Queue unavailable')}</dt>
+        <dd>{isAmount(open) ? <><strong>{formatAmount(open)}</strong> open</> : 'Open count unavailable'}</dd>
+        <dd className="sdash-split">
+          {hasBreakdown(open, [assigned, unassigned]) && <span className="sdash-bar" aria-hidden="true">
+            <span style={{ flexGrow: assigned }} /><span style={{ flexGrow: unassigned }} />
+          </span>}
+          <span className="sdash-key">{isAmount(assigned) ? `${formatAmount(assigned)} assigned` : 'Assigned count unavailable'}</span>
+          <span className="sdash-key">{isAmount(unassigned) ? `${formatAmount(unassigned)} unassigned` : 'Unassigned count unavailable'}</span>
+        </dd>
+      </div>}
+    </DashboardList>
   </DashboardPanel>;
 }
 
 function AssignedPanel() {
   return <DashboardPanel id="sdash-assigned" title="Assigned work" icon={ClipboardList} route={routes.assigned}>
-    <p className="sdash-note sdash-list-note"><strong>{summary.assigned ?? 'Unavailable'}</strong> tickets assigned to {agentName}</p>
+    <p className="sdash-note sdash-list-note">{isAmount(summary?.assigned)
+      ? <><strong>{formatAmount(summary.assigned)}</strong> {summary.assigned === 1 ? 'ticket' : 'tickets'} assigned to <bdi>{textOr(agentName, 'unknown agent')}</bdi></>
+      : 'Assigned ticket count unavailable'}</p>
     <TicketList tickets={assignedTickets} empty="No assigned tickets in this snapshot." />
   </DashboardPanel>;
 }
@@ -98,7 +104,7 @@ function AssignedPanel() {
 function TrendPanel() {
   return <DashboardPanel id="sdash-analytics" title="Resolution trend" icon={Activity} route={routes.analytics}>
     <p className="sdash-note">{reportPeriod}</p>
-    <ResolutionTrend />
+    <ResolutionTrend dashboard />
   </DashboardPanel>;
 }
 
@@ -121,7 +127,9 @@ export function SupportDashboard({ permissions, state = 'ready' }) {
       {showAnalytics && <TrendPanel />}
     </div>}
     {showKnowledge && <DashboardPanel id="sdash-knowledge" title="Support resources" icon={BookOpen} route={routes.knowledge} />}
-    {!hasWidgets && !showKnowledge && <PreviewFeedback title="No support tools have been assigned to your account." />}
+    {!hasWidgets && !showKnowledge && <PreviewFeedback title="No support tools have been assigned to your account.">
+      Contact your administrator if you need access.
+    </PreviewFeedback>}
     {canAccess(routes.employee, permissions) && <footer>
       <a className="nx-preview-link" href={routes.employee.route}>
         My employee dashboard<ArrowRight size={15} aria-hidden="true" />

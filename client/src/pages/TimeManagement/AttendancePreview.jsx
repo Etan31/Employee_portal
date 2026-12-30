@@ -2,7 +2,8 @@ import { useId, useState } from 'react';
 import { TZDate } from '@daypicker/react';
 import { ArrowRightToLine, ArrowLeftFromLine, CalendarDays, ChevronRight, Clock3, FileClock, History, List, Umbrella } from 'lucide-react';
 import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, PreviewTabs, SectionHeading } from '../../components/PreviewUI.jsx';
-import { sampleAttendanceHistoryByMonth, sampleAttendanceMonth, sampleAttendanceWeek } from '../../data/sampleAttendance.js';
+import { sampleAttendanceCorrectionHistory, sampleAttendanceHistoryByMonth, sampleAttendanceMonth, sampleAttendanceWeek } from '../../data/sampleAttendance.js';
+import { sampleLeaveRequests } from '../../data/sampleLeave.js';
 import AttendanceHoursChart from './AttendanceHoursChart.jsx';
 import AttendanceCorrections from './AttendanceCorrections.jsx';
 import AttendanceHistoryCalendar from './AttendanceHistoryCalendar.jsx';
@@ -79,14 +80,16 @@ function HoursTrend({ selected, onSelect }) {
     {sample.note && <p className="attendance-preview-meta attendance-preview-period-note">{sample.note}</p>}
     <details className="attendance-preview-chart-values">
       <summary>View chart values <ChevronRight size={16} aria-hidden="true" /></summary>
-      <table>
-        <caption className="nx-sr-only">Recorded and scheduled hours, {sample.period}</caption>
-        <thead><tr><th scope="col">Period</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
-        <tbody>{values.map(value => <tr key={value.dateLabel}>
-          <th scope="row">{value.date ? <time dateTime={value.date}>{value.dateLabel}</time> : value.dateLabel}</th>
-          <td>{hours(value.recorded)}</td><td>{hours(value.scheduled)}</td>
-        </tr>)}</tbody>
-      </table>
+      <div className="nx-preview-table-wrap" role="region" aria-label="Hours trend values" tabIndex={0}>
+        <table>
+          <caption className="nx-sr-only">Recorded and scheduled hours, {sample.period}</caption>
+          <thead><tr><th scope="col">Period</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
+          <tbody>{values.map(value => <tr key={value.dateLabel}>
+            <th scope="row">{value.date ? <time dateTime={value.date}>{value.dateLabel}</time> : value.dateLabel}</th>
+            <td>{hours(value.recorded)}</td><td>{hours(value.scheduled)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
     </details>
   </section>;
 }
@@ -179,9 +182,15 @@ function AttendanceFeedback({ state }) {
 }
 
 // The route uses the default state. Exceptional examples can be rendered in isolation.
-export default function AttendancePreview({ state = 'populated' }) {
+export default function AttendancePreview({ state = 'populated', initialItemId, initialSection }) {
   const sectionsId = useId();
-  const [section, setSection] = useState('attendance');
+  const [{ section, record }, setSelection] = useState(() => {
+    const leave = sampleLeaveRequests.find(row => row.id === initialItemId);
+    if (leave) return { section: 'leave', record: leave };
+    const correction = sampleAttendanceCorrectionHistory.find(row => row.id === initialItemId);
+    if (correction) return { section: 'corrections', record: correction };
+    return { section: attendanceSections.find(tab => tab.id === initialSection)?.id ?? 'attendance' };
+  });
   const [period, setPeriod] = useState('week');
   const [historyView, setHistoryView] = useState('calendar');
   const [historyMonth, setHistoryMonth] = useState(historyDate);
@@ -195,7 +204,7 @@ export default function AttendancePreview({ state = 'populated' }) {
       <span className="attendance-preview-sample">Sample data</span>
     </header>
     <TimeManagementTabs id={sectionsId} label="Time management sections" tabs={attendanceSections}
-      selected={section} onSelect={setSection} className="attendance-preview-section-tab" />
+      selected={section} onSelect={next => setSelection({ section: next })} className="attendance-preview-section-tab" />
     <div className="attendance-preview-content" id={`${sectionsId}-panel-attendance`} role="tabpanel"
       aria-labelledby={`${sectionsId}-tab-attendance`} tabIndex={0} hidden={!showAttendance}>
       {showAttendance && (populated ? <>
@@ -208,11 +217,11 @@ export default function AttendancePreview({ state = 'populated' }) {
     </div>
     <div id={`${sectionsId}-panel-corrections`} role="tabpanel"
       aria-labelledby={`${sectionsId}-tab-corrections`} tabIndex={0} hidden={section !== 'corrections'}>
-      {section === 'corrections' && <AttendanceCorrections />}
+      {section === 'corrections' && <AttendanceCorrections state={state} initialRecord={record} />}
     </div>
     <div id={`${sectionsId}-panel-leave`} role="tabpanel"
       aria-labelledby={`${sectionsId}-tab-leave`} tabIndex={0} hidden={section !== 'leave'}>
-      {section === 'leave' && <LeavePreview />}
+      {section === 'leave' && <LeavePreview state={state} initialRecord={record} />}
     </div>
   </div>;
 }

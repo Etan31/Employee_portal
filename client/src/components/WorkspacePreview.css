@@ -1,5 +1,6 @@
 .nx-workspace-preview {
   container-type: inline-size;
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--nx-sp-5);
@@ -7,9 +8,18 @@
   max-width: 1360px;
   margin-inline: auto;
   color: var(--nx-ink);
-  font: var(--nx-fs-base)/1.5 'Plus Jakarta Sans', system-ui, sans-serif;
+  font: var(--nx-fs-base)/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.nx-workspace-chart-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--nx-surface-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
 }
 
 .nx-workspace-preview__header {
@@ -22,10 +32,10 @@
 }
 .nx-workspace-preview__header h1 {
   font-size: clamp(1.75rem, 4.5cqi, 2.375rem);
-  letter-spacing: -.045em;
+  letter-spacing: -.035em;
   line-height: 1.18;
 }
-.nx-workspace-preview__header p, :is(.mgr-sample, .hr-sample, .support-sample) {
+.nx-workspace-preview__header p, :is(.mgr-sample, .hr-sample, .support-sample, .admin-sample) {
   display: inline-flex;
   align-items: center;
   gap: var(--nx-sp-2);
@@ -34,7 +44,7 @@
 }
 .nx-workspace-preview__header p { margin-top: var(--nx-sp-2); }
 .nx-workspace-preview__header svg { flex: none; }
-:is(.mgr-sample, .hr-sample, .support-sample) {
+:is(.mgr-sample, .hr-sample, .support-sample, .admin-sample) {
   justify-self: start;
   padding: 5px var(--nx-sp-3);
   border: 1px solid var(--nx-border-strong);
@@ -43,8 +53,8 @@
   font-size: var(--nx-fs-xs);
   font-weight: 600;
 }
-:is(.mgr-sample, .hr-sample, .support-sample)::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-:is(.mgr-panel, .hr-panel, .support-panel) {
+:is(.mgr-sample, .hr-sample, .support-sample, .admin-sample)::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+:is(.mgr-panel, .hr-panel, .support-panel, .admin-panel) {
   min-width: 0;
   padding: clamp(16px, 3cqi, 24px);
   background: var(--nx-surface);
@@ -71,31 +81,125 @@
 }
 .nx-workspace-preview .nx-preview-tabs button:hover { background: var(--nx-primary-50); }
 .nx-workspace-preview .nx-preview-options summary, .nx-workspace-preview .nx-preview-options button,
-.nx-workspace-preview .nx-preview-action button, :is(.mgr-button, .hr-button, .support-button) {
+.nx-workspace-preview .nx-preview-action button, :is(.mgr-button, .hr-button, .support-button, .admin-button) {
   padding: var(--nx-sp-2) var(--nx-sp-4);
   border: 1px solid var(--nx-border-strong);
   border-radius: var(--nx-radius-sm);
   font-weight: 600;
 }
-.nx-workspace-preview .nx-preview-options summary, :is(.mgr-button, .hr-button, .support-button) { background: var(--nx-surface); color: var(--nx-primary-700); }
-.nx-workspace-preview .nx-preview-options summary:hover, :is(.mgr-button, .hr-button, .support-button:where(:enabled)):hover { background: var(--nx-primary-50); }
+.nx-workspace-preview .nx-preview-options summary, :is(.mgr-button, .hr-button, .support-button, .admin-button) { background: var(--nx-surface); color: var(--nx-primary-700); }
+.nx-workspace-preview .nx-preview-options summary:hover,
+:is(.mgr-button, .hr-button, .support-button, .admin-button):where(:not(:disabled)):hover { background: var(--nx-primary-50); }
 .nx-workspace-preview .nx-preview-options ul { display: grid; gap: var(--nx-sp-1); }
-.nx-workspace-preview .nx-preview-dialog { margin: auto; }
-.nx-workspace-preview .nx-preview-dialog--drawer { margin: 0 0 0 auto; }
-.nx-workspace-preview .nx-preview-dialog__header { position: sticky; top: 0; z-index: 1; background: var(--nx-surface); }
-.nx-workspace-preview .nx-preview-dialog__header button { display: grid; place-items: center; flex: none; width: 44px; }
 .nx-workspace-preview .nx-preview-dialog__body { padding: var(--nx-sp-5); }
 .nx-workspace-preview .nx-preview-labeled > div { flex-wrap: wrap; }
-.nx-workspace-preview .nx-preview-labeled dd { margin-left: auto; }
+.nx-workspace-preview .nx-preview-labeled dd { margin-inline-start: auto; text-align: end; }
 .nx-workspace-preview .nx-preview-action small, .nx-workspace-preview .nx-preview-field small { font-size: var(--nx-fs-sm); }
-.nx-workspace-preview .nx-preview-feedback--skeleton::after {
-  content: '';
-  display: block;
-  margin-top: var(--nx-sp-4);
-  background: repeating-linear-gradient(var(--nx-border) 0 12px, transparent 12px 32px);
-  height: 76px;
+
+.mgr-page { container-name: manager; }
+.hr-page { container-name: hr; }
+.support-page { container-name: support; }
+.admin-page { container-name: admin; }
+.nx-workspace-preview .nx-preview-heading h2 { line-height: 1.3; }
+.nx-workspace-preview .nx-preview-heading__icon {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-primary-50);
+  color: var(--nx-primary-700);
+}
+:is(.support-button, .admin-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-sp-2);
+}
+.nx-workspace-preview .nx-preview-link {
+  min-height: 44px;
+  font-weight: 700;
+  font-size: var(--nx-fs-sm);
+}
+.nx-workspace-preview .nx-preview-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nx-workspace-preview .nx-preview-dialog__body > :is(.mgr-sample, .hr-sample, .support-sample, .admin-sample) { margin-bottom: var(--nx-sp-3); }
+.nx-workspace-preview .nx-preview-options summary { align-content: center; }
+.nx-workspace-preview .nx-preview-options button { overflow-wrap: anywhere; }
+/* Give section titles the same compact step as narrow dashboard cards. */
+@container (width < 13rem) {
+  .nx-workspace-preview .nx-preview-heading h2 { font-size: var(--nx-fs-md); }
+}
+:is(.support-page, .admin-page) .nx-preview-options[open] summary svg:last-child { transform: rotate(180deg); }
+.nx-workspace-preview .nx-preview-field > span { font-weight: 600; }
+.nx-workspace-preview .nx-preview-action button { min-height: 44px; }
+@container (max-width: 480px) {
+  .nx-workspace-preview .nx-workspace-preview__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--nx-sp-2);
+  }
+  .nx-workspace-preview .nx-workspace-preview__header > div { display: contents; }
+  .nx-workspace-preview .nx-workspace-preview__header h1 { grid-column: 1 / -1; }
+  .nx-workspace-preview .nx-workspace-preview__header p { margin-top: 0; }
+}
+/* Let the badge follow the context when the two columns run out of room at the user's text size. */
+@container (max-width: 22rem) {
+  .nx-workspace-preview .nx-workspace-preview__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 560px) {
   .nx-workspace-preview { gap: var(--nx-sp-4); }
   .nx-workspace-preview .nx-preview-dialog__body { padding: var(--nx-sp-4); }
+  .nx-workspace-preview .nx-preview-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+/* Dashboard cards can be narrow even when the surrounding page is wide. */
+:is(.mdash-panel, .hrdash-panel, .sdash-panel, .adash-panel) {
+  container: dashboard-panel / inline-size;
+}
+.nx-dashboard-list-note {
+  margin-block-start: var(--nx-sp-2);
+  font-size: var(--nx-fs-base);
+  color: var(--nx-text-soft);
+}
+:is(.hrdash, .adash) .nx-preview-metric {
+  flex-wrap: wrap;
+  row-gap: var(--nx-sp-1);
+}
+:is(.hrdash, .adash) .nx-preview-metric dd {
+  margin-inline-start: auto;
+  text-align: end;
+}
+:is(.mdash, .hrdash, .sdash, .adash) :is(a, summary) svg { flex: none; }
+:is(.mdash, .hrdash, .sdash, .adash):dir(rtl) :is(.lucide-arrow-right, .lucide-chevron-right) {
+  scale: -1 1;
+}
+
+@container dashboard-panel (max-width: 20rem) {
+  :is(.mdash-review-row, .hrdash-review button):has(.nx-preview-status) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+  }
+  :is(.mdash-review-row, .hrdash-review button):has(.nx-preview-status) svg {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  :is(.mdash-review-row, .hrdash-review button):has(.nx-preview-status) > .nx-preview-status {
+    grid-column: 1;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  :is(.mdash, .hrdash, .sdash, .adash).nx-workspace-preview { font-size: var(--nx-fs-md); }
+  :is(.mdash, .hrdash, .sdash, .adash).nx-workspace-preview
+    :is(.nx-workspace-preview__header p, .nx-preview-status, a, summary, .nx-preview-metric) { font-size: var(--nx-fs-base); }
 }

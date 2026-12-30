@@ -11,11 +11,9 @@ services:
         value: production
       - key: NODE_VERSION
         value: 22.20.0
-      - key: VITE_SUPABASE_URL
-        value: https://vqdnrzsjkakubsiyqmfq.supabase.co
-      - key: VITE_SUPABASE_PUBLISHABLE_KEY
-        value: sb_publishable_4dYk6CbHLHRtLvJsYb6Z_A_blTbs7-_
       - key: SUPABASE_URL
-        value: https://vqdnrzsjkakubsiyqmfq.supabase.co
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
       - key: SUPABASE_SECRET_KEY
         sync: false

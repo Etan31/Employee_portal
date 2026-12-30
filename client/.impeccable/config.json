@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-12-30T00:57:30.722Z",
+        "reason": "Agent: Nexus DESIGN.md line 198 specifies locally bundled Plus Jakarta Sans Variable for portal typography. The body declaration uses that family."
+      }
+    ]
+  }
+}

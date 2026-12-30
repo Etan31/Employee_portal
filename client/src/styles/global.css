@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
+@import '@fontsource-variable/plus-jakarta-sans';
 @import './theme.css';
 
 * {
@@ -9,7 +8,7 @@
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
   background-color: var(--nx-bg);
   color: var(--nx-text);
   line-height: 1.5;
@@ -38,38 +37,103 @@ textarea {
 .nx-loading-screen {
   position: fixed;
   inset: 0;
-  background: linear-gradient(160deg, #0f172a 0%, #1e3a5f 55%, #1e40af 100%);
+  background: var(--nx-auth-backdrop);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
+  justify-content: safe center;
+  overflow: auto;
+  padding: var(--nx-sp-4);
+  gap: var(--nx-sp-5);
+  text-align: center;
+  overflow-wrap: anywhere;
   animation: nx-scale-in var(--nx-dur) var(--nx-ease);
 }
 
 .nx-loading-brand {
-  font-size: 2.4rem;
+  font-size: var(--nx-fs-2xl);
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--nx-surface-2);
   letter-spacing: 0.08em;
-  text-shadow: 0 2px 24px rgba(37, 99, 235, 0.45);
 }
 
 .nx-loading-spinner {
+  flex: none;
   width: 44px;
   height: 44px;
-  border: 3px solid rgba(255, 255, 255, 0.15);
-  border-top-color: #60a5fa;
+  border: 3px solid color-mix(in srgb, var(--nx-surface) 15%, transparent);
+  border-top-color: var(--nx-accent);
   border-radius: 50%;
   animation: nx-spin 0.75s linear infinite;
 }
 
 .nx-loading-text {
   font-size: var(--nx-fs-base);
-  color: rgba(248, 250, 252, 0.5);
+  color: var(--nx-primary-100);
   font-weight: 500;
   letter-spacing: 0.07em;
   text-transform: uppercase;
+}
+
+/* Shared by sign-in, invitation setup and recovery, including in-shell reload. */
+.nx-workspace__button {
+  min-height: 44px;
+  padding: var(--nx-sp-2) var(--nx-sp-4);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+  color: var(--nx-primary-700);
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition: background-color var(--nx-dur-fast) var(--nx-ease);
+}
+
+.nx-workspace__button:enabled:hover { background: var(--nx-primary-50); }
+.nx-workspace__button--primary {
+  padding-block: var(--nx-sp-3);
+  background: var(--nx-primary-600);
+  border-color: transparent;
+  color: var(--nx-surface);
+}
+.nx-workspace__button--primary:enabled:hover { background: var(--nx-primary-700); }
+.nx-workspace__button:enabled:active { border-color: var(--nx-primary-700); }
+@media (prefers-reduced-motion: no-preference) {
+  .nx-workspace__button:enabled:active { transform: translateY(1px); }
+}
+.nx-workspace__button:disabled {
+  background: var(--nx-surface-2);
+  border-color: var(--nx-border-strong);
+  color: var(--nx-text-soft);
+  cursor: not-allowed;
+}
+.nx-workspace__button[aria-busy="true"] { cursor: wait; }
+
+.nx-account-field {
+  min-width: 0;
+  margin-top: var(--nx-sp-2);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+  caret-color: var(--nx-primary-700);
+  transition: border-color var(--nx-dur-fast) var(--nx-ease);
+}
+.nx-account-field:hover { border-color: var(--nx-text-muted); }
+.nx-account-field:focus-within { border-color: var(--nx-focus-ring); }
+/* A composite field uses the same outline as a single input. The eye button
+   keeps its own ring when the user tabs to it. */
+.nx-account-field:has(input:focus-visible) {
+  outline: 2px solid var(--nx-focus-ring);
+  outline-offset: 2px;
+}
+.nx-account-field:has(input:focus-visible) input { outline: none; }
+
+.nx-account-alert {
+  padding: var(--nx-sp-3) var(--nx-sp-4);
+  color: var(--nx-danger-strong);
+  background: var(--nx-danger-soft);
+  border-radius: var(--nx-radius-sm);
+  overflow-wrap: anywhere;
 }
 
 /* ── Lazy-route fallback (in-shell, subtle) ── */
@@ -178,12 +242,12 @@ textarea {
   }
 }
 
-:where(button, [href], input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--nx-focus-ring, #2563eb);
+:where(button, [href], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--nx-focus-ring);
   outline-offset: 2px;
 }
 
-:where(button, .nx-btn, .nx-workspace__button) {
+:where(button, .nx-btn) {
   min-height: 44px;
 }
 

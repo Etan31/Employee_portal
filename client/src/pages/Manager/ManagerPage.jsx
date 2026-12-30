@@ -1,6 +1,5 @@
 import { WorkspacePreview } from '../../components/WorkspacePreview.jsx';
 import { snapshot } from '../../data/sampleManager.js';
-import './ManagerPage.css';
 
 export { WorkspaceChart as ManagerChart } from '../../components/WorkspacePreview.jsx';
 

@@ -116,7 +116,7 @@ export function TeamOverview({ state }) {
             <span>Search direct reports</span>
             <span className="mgr-team-overview__search-field">
               <Search size={16} aria-hidden="true" />
-              <input type="search" readOnly placeholder="Search by name" aria-describedby={searchHint} />
+              <input type="search" readOnly value={noResults ? 'Taylor Green' : ''} placeholder="Search by name" aria-describedby={searchHint} />
             </span>
           </label>
           <PreviewOptions label="Attendance options" options={['All statuses', 'On shift', 'On leave', 'Away']} />

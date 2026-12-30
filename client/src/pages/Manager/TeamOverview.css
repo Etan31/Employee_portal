@@ -32,10 +32,16 @@
 .mgr-team-overview__issue .nx-preview-status { grid-area: status; justify-self: start; }
 .mgr-team-overview__issue > svg { grid-area: arrow; color: var(--nx-primary-700); }
 
-@container issues (max-width: 300px) {
+@container issues (max-width: 20rem) {
   .mgr-team-overview__issue {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'avatar identity arrow' '. status arrow';
+  }
+}
+
+@container issues (max-width: 10rem) {
+  .mgr-team-overview__issue {
+    grid-template-areas: 'avatar identity arrow' 'status status arrow';
   }
 }
 
@@ -167,8 +173,8 @@
   grid-area: avatar;
   display: grid;
   place-content: center;
-  width: 36px;
-  height: 36px;
+  width: max(36px, var(--nx-avatar-min-size));
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--nx-primary-100);
   color: var(--nx-primary-700);
@@ -198,13 +204,24 @@
 .mgr-team-overview__detail .nx-preview-labeled, .mgr-team-overview__sheet .nx-preview-labeled { margin-top: var(--nx-sp-3); }
 .mgr-team-overview__sheet .mgr-sample { margin-bottom: var(--nx-sp-3); }
 
+@container manager (width < 12rem) {
+  .mgr-team-overview__member {
+    grid-template-areas: 'avatar identity arrow' 'role role arrow' 'status status arrow';
+    padding-inline: var(--nx-sp-1);
+    column-gap: var(--nx-sp-1);
+  }
+  .mgr-team-overview__member .mgr-team-overview__identity { display: contents; }
+  .mgr-team-overview__member strong { grid-area: identity; }
+  .mgr-team-overview__role { grid-area: role; }
+}
+
 @container manager (min-width: 480px) {
   .mgr-team-overview__totals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mgr-team-overview__total:nth-child(n+3) { border-block-start: 0; }
   .mgr-team-overview__total + .mgr-team-overview__total { border-inline-start: 1px solid var(--nx-border); }
 }
 
-@container manager (min-width: 560px) {
+@container manager (min-width: 560px) and (min-width: 25rem) {
   .mgr-team-overview__member {
     grid-template-columns: auto minmax(0, 1fr) minmax(70px, auto) auto;
     grid-template-areas: 'avatar identity status arrow';

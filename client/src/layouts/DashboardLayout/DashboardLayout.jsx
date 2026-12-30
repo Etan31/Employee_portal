@@ -1,14 +1,14 @@
-import { useState, useRef, useEffect, useSyncExternalStore } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { useWorkspace } from '../../hooks/workspace.hooks.js';
 import { useModalDialog } from '../../hooks/useModalDialog.js';
 import { WORKSPACES, ROUTES } from '../../data/nav.js';
 import { canAccess, permittedItems } from '../../utils/access.js';
-import { Icon } from '../../components/Icon/Icon.jsx';
 import {
   LayoutDashboard, ListChecks, UserRound, Clock3, UsersRound, CalendarDays, FileText,
   MessageSquare, Network, PanelLeftClose, PanelLeftOpen, X, Menu, ChevronDown,
   ContactRound, GitBranch, BookOpen, Scale, Inbox, ChartColumn,
+  KeyRound, Flag, Plug, ShieldCheck, Activity, CalendarCheck, Layers, Settings, LogOut,
 } from 'lucide-react';
 import { SearchPreview } from './SearchPreview.jsx';
 import { NotificationPreview } from './NotificationPreview.jsx';
@@ -21,6 +21,8 @@ const NAV_ICONS = {
   users: UsersRound, calendar: CalendarDays, 'file-text': FileText, 'message-square': MessageSquare,
   network: Network, contact: ContactRound, 'git-branch': GitBranch, 'book-open': BookOpen,
   scale: Scale, inbox: Inbox, 'chart-column': ChartColumn,
+  'key-round': KeyRound, flag: Flag, plug: Plug, 'shield-check': ShieldCheck,
+  activity: Activity, 'calendar-check': CalendarCheck,
 };
 const NAV_GROUPS = [
   { label: 'Overview', ids: ['dashboard'] },
@@ -64,21 +66,46 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const dropdownRef = useRef(null);
 
   const mainRef = useRef(null);
+  const dashboardWorkspace = activeRoute === 'dashboard' ? selected : null;
+  const previousDashboardWorkspace = useRef(dashboardWorkspace);
+  const focusAfterDrawer = useRef(false);
   const showLabels = expanded || mobile;
   const availableWorkspaces = WORKSPACES.filter(item => permissions.includes(item.permission));
   const canViewEmployee = permissions.includes('dashboard.read');
   const allowedRoutes = permittedItems(ROUTES, permissions);
   const sidebarItems = permittedItems(navItems || [], permissions);
   const workspaceItems = allowedRoutes.filter(item => item.workspace === selected);
-  const currentRoute = ROUTES.find(item => item.route === `#/${activeRoute}`);
+  const dashboard = allowedRoutes.find(item => item.id === 'dashboard');
+  const currentRoute = allowedRoutes.find(item => item.route === `#/${activeRoute}`);
+  const currentNavItem = currentRoute?.id === 'my-dashboard' ? dashboard : currentRoute;
   const currentWorkspace = WORKSPACES.find(item => item.id === currentRoute?.workspace);
+
+  useLayoutEffect(() => {
+    const previous = previousDashboardWorkspace.current;
+    previousDashboardWorkspace.current = dashboardWorkspace;
+    if (previous && dashboardWorkspace && previous !== dashboardWorkspace) {
+      mainRef.current?.scrollTo(0, 0);
+    }
+  }, [dashboardWorkspace]);
+
+  // Direct links and dashboard shortcuts can land below the visible tool list.
+  useEffect(() => {
+    // Escape restores the menu trigger. Following a link should land on the page instead.
+    if (!mobileNavOpen && focusAfterDrawer.current) {
+      focusAfterDrawer.current = false;
+      mainRef.current?.focus();
+    }
+    if (mobile && !mobileNavOpen) return;
+    sidebarRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [activeRoute, mobile, mobileNavOpen, showLabels, sidebarRef]);
 
   useEffect(() => {
     const viewport = window.matchMedia('(max-width: 900px)');
     const resize = () => setDrawerOpen(false);
     const navigate = () => {
       setDrawerOpen(false); setProfileOpen(false); setNotifyOpen(false); setSearchOpen(false);
-      mainRef.current?.focus();
+      mainRef.current?.scrollTo(0, 0);
+      if (!mainRef.current?.contains(document.activeElement)) mainRef.current?.focus();
     };
     viewport.addEventListener('change', resize);
     window.addEventListener('hashchange', navigate);
@@ -111,16 +138,21 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const navigateTo = route => {
     const target = ROUTES.find(item => item.route === route);
     if (!canAccess(target, permissions)) return;
+    focusAfterDrawer.current = mobileNavOpen;
     closePopovers(); setDrawerOpen(false);
-    if (target.workspace) selectWorkspace(target.workspace);
     window.location.assign(route);
-    mainRef.current?.focus();
+    mainRef.current?.scrollTo(0, 0);
+    if (!mobileNavOpen) mainRef.current?.focus();
   };
   const switchWorkspace = id => {
     try {
       selectWorkspace(id);
       setActionError('');
       if (activeRoute !== 'dashboard') navigateTo('#/dashboard');
+      else if (mobileNavOpen) {
+        focusAfterDrawer.current = true;
+        setDrawerOpen(false);
+      }
     } catch { setActionError('Workspace selection is not available yet. Please try again later.'); }
   };
   const handleLogout = async () => {
@@ -134,16 +166,22 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const Sidebar = mobile ? 'dialog' : 'aside';
   const navLink = item => {
     const NavIcon = NAV_ICONS[item.icon] || LayoutDashboard;
-    return <li key={item.id} className="nx-sidebar__list-item"><a href={item.route}
-    className={`nx-sidebar__item ${currentRoute?.id === item.id ? 'nx-sidebar__item--active' : ''}`}
-    aria-current={currentRoute?.id === item.id ? 'page' : undefined} aria-label={!showLabels ? item.label : undefined}
-    title={!showLabels ? item.label : undefined} onClick={event => { event.preventDefault(); navigateTo(item.route); }}>
+    const isCurrent = currentNavItem?.id === item.id;
+    const destination = isCurrent ? currentRoute.route : item.route;
+    return <li key={item.id} className="nx-sidebar__list-item"><a href={destination}
+    className={`nx-sidebar__item ${isCurrent ? 'nx-sidebar__item--active' : ''}`}
+    aria-current={isCurrent ? 'page' : undefined} aria-label={!showLabels ? item.label : undefined}
+    title={!showLabels ? item.label : undefined} onClick={event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigateTo(destination);
+    }}>
     <NavIcon size={18} strokeWidth={1.8} aria-hidden="true" className="nx-sidebar__icon" />{showLabels && <span className="nx-sidebar__label">{item.label}</span>}
   </a></li>;
   };
   const navGroup = (label, items) => items.length > 0 && (showLabels
     ? <details key={`${label}-${activeRoute}`} className="nx-sidebar__group" open>
-        <summary className={`nx-sidebar__group-heading ${items.some(item => item.id === currentRoute?.id) ? 'nx-sidebar__group-heading--active' : ''}`}>{label}<ChevronDown size={15} aria-hidden="true" /></summary>
+        <summary className={`nx-sidebar__group-heading ${items.some(item => item.id === currentNavItem?.id) ? 'nx-sidebar__group-heading--active' : ''}`}>{label}<ChevronDown size={15} aria-hidden="true" /></summary>
         <ul className="nx-sidebar__list">{items.map(navLink)}</ul>
       </details>
     : <ul key={label} className="nx-sidebar__list" aria-label={label}>{items.map(navLink)}</ul>);
@@ -152,9 +190,9 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
     <a className="nx-skip-link" href="#nx-main-content" onClick={event => { event.preventDefault(); mainRef.current?.focus(); }}>Skip to main content</a>
     <Sidebar ref={sidebarRef} id="nx-sidebar" className="nx-sidebar" aria-label={mobile ? 'Navigation menu' : 'Application sidebar'} onCancel={mobile ? event => { event.preventDefault(); setDrawerOpen(false); } : undefined}>
       <header className="nx-sidebar__top">
-        <button className="nx-sidebar__apps-btn" type="button" onClick={() => mobile ? navigateTo('#/dashboard') : setExpanded(value => !value)} aria-label={mobile ? 'Open dashboard' : expanded ? 'Collapse menu' : 'Expand menu'} aria-expanded={mobile ? undefined : expanded}>
+        {(!mobile || dashboard) && <button className="nx-sidebar__apps-btn" type="button" onClick={() => mobile ? navigateTo(dashboard.route) : setExpanded(value => !value)} aria-label={mobile ? 'Open dashboard' : expanded ? 'Collapse sidebar' : 'Expand sidebar'} aria-expanded={mobile ? undefined : expanded}>
           {mobile ? <LayoutDashboard size={20} aria-hidden="true" /> : expanded ? <PanelLeftClose size={20} aria-hidden="true" /> : <PanelLeftOpen size={20} aria-hidden="true" />}{showLabels && <span className="nx-sidebar__apps-label">{mobile ? 'Dashboard' : 'Collapse sidebar'}</span>}
-        </button>
+        </button>}
         {mobile && <button type="button" className="nx-sidebar__drawer-close" onClick={() => setDrawerOpen(false)} aria-label="Close menu"><X size={20} aria-hidden="true" /></button>}
       </header>
       <nav className="nx-sidebar__nav" aria-label="Primary navigation">
@@ -163,12 +201,19 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
         {navGroup(workspace?.label || 'Workspace tools', workspaceItems)}
       </nav>
       {availableWorkspaces.length + Number(canViewEmployee) > 1 && <div className="nx-sidebar__section">
-        {showLabels && <label htmlFor="nx-sidebar-workspace" className="nx-sidebar__section-label">Workspace</label>}
-        <select id="nx-sidebar-workspace" className="nx-sidebar__select" value={selected} onChange={event => switchWorkspace(event.target.value)} aria-label="Sidebar workspace">
+        {showLabels ? <label htmlFor="nx-sidebar-workspace" className="nx-sidebar__section-label">Workspace</label> : <Layers size={20} aria-hidden="true" />}
+        <select id="nx-sidebar-workspace" className="nx-sidebar__select" value={selected} onChange={event => switchWorkspace(event.target.value)} aria-label="Sidebar workspace"
+          title={showLabels ? undefined : `Switch workspace (${workspace?.label ?? 'Employee dashboard'})`}>
           {availableWorkspaces.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}{canViewEmployee && <option value="employee">Employee dashboard</option>}
         </select>
       </div>}
-      <footer className="nx-sidebar__footer"><NexusLogo expanded={showLabels} /></footer>
+      <footer className="nx-sidebar__footer">
+        {dashboard ? <a href={dashboard.route} aria-label="Nexus dashboard" onClick={event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          navigateTo(dashboard.route);
+        }}><NexusLogo expanded={showLabels} /></a> : <NexusLogo expanded={showLabels} />}
+      </footer>
     </Sidebar>
     <div className="nx-main-area">
       <header className="nx-header">
@@ -179,15 +224,18 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
           <div className="nx-header__profile-container" ref={dropdownRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false); }}>
             <button type="button" ref={accountButtonRef} className="nx-header__avatar-btn" onClick={() => { setProfileOpen(value => !value); setNotifyOpen(false); setSearchOpen(false); }} aria-label="Account menu" aria-haspopup="menu" aria-expanded={profileOpen} aria-controls={profileOpen ? 'nx-account-menu' : undefined}><span className="nx-header__avatar">{userInitials}</span></button>
             {profileOpen && <div className="nx-profile-dropdown"><div className="nx-profile-dropdown__header"><strong>{displayName}</strong><span>{profile?.email || user?.email}</span><span>Live account</span></div><div id="nx-account-menu" role="menu" aria-label="Account actions" onKeyDown={menuKeys}>
-              {permissions.includes('profile.self') && <button type="button" role="menuitem" className="nx-profile-dropdown__item" onClick={() => navigateTo('#/profile')}><Icon name="user" size={16} />My Profile</button>}
-              {permissions.includes('preferences.self') && <button type="button" role="menuitem" className="nx-profile-dropdown__item" onClick={() => navigateTo('#/settings')}><Icon name="settings" size={16} />Settings</button>}
-              <button type="button" role="menuitem" className="nx-profile-dropdown__logout" disabled={signingOut} onClick={handleLogout}><Icon name="logout" size={16} />{signingOut ? 'Signing out…' : 'Logout'}</button>
+              {permissions.includes('profile.self') && <button type="button" role="menuitem" tabIndex={-1} className="nx-profile-dropdown__item" onClick={() => navigateTo('#/profile')}><UserRound size={16} aria-hidden="true" />My Profile</button>}
+              {permissions.includes('preferences.self') && <button type="button" role="menuitem" tabIndex={-1} className="nx-profile-dropdown__item" onClick={() => navigateTo('#/settings')}><Settings size={16} aria-hidden="true" />Settings</button>}
+              <button type="button" role="menuitem" tabIndex={-1} className="nx-profile-dropdown__logout" disabled={signingOut} onClick={handleLogout}><LogOut size={16} aria-hidden="true" />{signingOut ? 'Signing out…' : 'Logout'}</button>
             </div></div>}
           </div>
         </div>
       </header>
       <main ref={mainRef} id="nx-main-content" className="nx-content" tabIndex={-1} aria-label="Main content">
-        <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (activeRoute === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentRoute?.label || 'Page unavailable'}</p>
+        <span className="nx-sr-only" aria-live="polite" aria-atomic="true">
+          {dashboardWorkspace && (workspace?.label || 'Employee dashboard')}
+        </span>
+        <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (currentNavItem?.id === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentNavItem?.label || 'Page unavailable'}</p>
         {actionError && <p className="nx-shell-feedback nx-shell-feedback--error" role="alert">{actionError}</p>}
         <div className="nx-dashboard-grid">{children}</div>
       </main>

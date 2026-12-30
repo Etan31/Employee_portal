@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { CalendarDays, ChevronRight, FileClock, FilePlus2 } from 'lucide-react';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import {
   PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
@@ -29,7 +30,7 @@ function PunchComparison({ record }) {
   </dl>;
 }
 
-function CorrectionHistory({ state, onOpen }) {
+function CorrectionHistory({ state, onOpen, initialRecord }) {
   const heading = useId();
   const [title, description] = feedback[state] ?? feedback.unavailable;
 
@@ -37,7 +38,7 @@ function CorrectionHistory({ state, onOpen }) {
     <SectionHeading icon={FileClock} title="Correction history" id={heading} />
     {state === 'populated' ? <ul className="attendance-corrections-list">
       {sampleAttendanceCorrectionHistory.map(record => <li key={record.id}>
-        <button type="button" aria-haspopup="dialog" onClick={() => onOpen(record)}>
+        <button type="button" aria-haspopup="dialog" autoFocus={record === initialRecord} onClick={() => onOpen(record)}>
           <span className="attendance-corrections-list-copy">
             <strong>{record.punchLabel} correction</strong>
             <span className="attendance-corrections-list-meta">
@@ -131,14 +132,17 @@ function CorrectionRequestForm({ onClose }) {
 
 // The Time management route gates this panel and all of its openers with time.self.
 // The nondefault states are for isolated examples.
-export default function AttendanceCorrections({ state = 'populated' }) {
-  const [dialog, setDialog] = useState(null);
-  const close = () => setDialog(null);
+export default function AttendanceCorrections({ state = 'populated', initialRecord }) {
+  const [dialog, setDialog] = useState(initialRecord ? { kind: 'detail', record: initialRecord } : null);
+  function close() {
+    dismissRecord(dialog?.record?.id, 'corrections');
+    setDialog(null);
+  }
   const populated = state === 'populated';
   const canShowRequest = populated || state === 'empty';
 
   return <div className={`attendance-corrections${canShowRequest ? ' attendance-corrections--split' : ''}`}>
-    <CorrectionHistory state={state} onOpen={record => setDialog({ kind: 'detail', record })} />
+    <CorrectionHistory state={state} initialRecord={initialRecord} onOpen={record => setDialog({ kind: 'detail', record })} />
     {canShowRequest && <div className="attendance-corrections-context">
       {populated && <AffectedDay record={featuredCorrection} />}
       <CorrectionRequestPanel onOpen={() => setDialog({ kind: 'request' })} />

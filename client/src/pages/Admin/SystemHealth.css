@@ -1,0 +1,182 @@
+.admin-health__services,
+.admin-health__jobs,
+.admin-health__incidents {
+  margin: var(--nx-sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-health__services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nx-sp-3);
+}
+
+.admin-health__services li {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--nx-sp-2);
+  padding: var(--nx-sp-3) var(--nx-sp-4);
+  background: var(--nx-surface-2);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+}
+
+.admin-health__services h3,
+.admin-health__job-name h3,
+.admin-health__incident-detail h3 {
+  font-size: var(--nx-fs-sm);
+  font-weight: 700;
+}
+
+.admin-health__services p,
+.admin-health__job-name p,
+.admin-health__incident-copy time,
+.admin-health__period {
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.admin-health__period {
+  margin: var(--nx-sp-2) 0 var(--nx-sp-3);
+}
+
+.admin-health .nx-preview-tabs {
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.admin-health__figure {
+  min-width: 0;
+  margin: var(--nx-sp-3) 0 0;
+}
+
+.admin-health__figure figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-1) var(--nx-sp-3);
+  margin-bottom: var(--nx-sp-3);
+  font-size: var(--nx-fs-sm);
+}
+
+.admin-health__figure figcaption span { color: var(--nx-text-soft); }
+.admin-health__figure figcaption span strong {
+  margin-inline-start: var(--nx-sp-1);
+  color: var(--nx-ink);
+}
+
+.admin-health__trend,
+.admin-health__operations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nx-sp-4);
+}
+
+.admin-health__plot {
+  position: relative;
+  min-width: 0;
+  height: 10rem;
+}
+
+.admin-health__values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--nx-fs-sm);
+  text-align: left;
+}
+
+.admin-health__values th,
+.admin-health__values td {
+  padding: var(--nx-sp-1) var(--nx-sp-2);
+  border-bottom: 1px solid var(--nx-border);
+}
+
+.admin-health__values thead { background: var(--nx-surface-2); }
+.admin-health__values tbody th { color: var(--nx-text-soft); font-weight: 500; }
+.admin-health__values tr > :last-child { text-align: right; }
+.admin-health__values tbody tr:last-child > * { border-bottom: none; }
+
+.admin-health__jobs li {
+  display: grid;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+  padding: var(--nx-sp-3) 0;
+  border-top: 1px solid var(--nx-border);
+}
+
+.admin-health__jobs li:last-child { padding-bottom: 0; }
+.admin-health__job-name p { margin-top: var(--nx-sp-1); }
+.admin-health__job-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: var(--nx-sp-2);
+  font-size: var(--nx-fs-sm);
+}
+
+.admin-health__job-meta dt {
+  margin-bottom: var(--nx-sp-1);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+}
+
+.admin-health__incidents li {
+  position: relative;
+  padding-left: var(--nx-sp-4);
+  border-left: 1px solid var(--nx-border-strong);
+}
+
+.admin-health__incidents li::before {
+  position: absolute;
+  top: 1.15rem;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nx-primary);
+  content: '';
+}
+
+.admin-health__incidents button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  width: 100%;
+  padding: var(--nx-sp-2);
+  border-radius: var(--nx-radius-sm);
+  font-size: var(--nx-fs-sm);
+  text-align: left;
+}
+
+.admin-health__incidents button:hover { background: var(--nx-surface-2); }
+.admin-health__incidents button svg { color: var(--nx-text-soft); }
+.admin-health__incident-copy { display: grid; gap: var(--nx-sp-1); }
+.admin-health__incident-copy time { font-size: var(--nx-fs-xs); }
+.admin-health__incident-detail h3 { margin-block: var(--nx-sp-4) var(--nx-sp-1); }
+.admin-health__incident-detail p { color: var(--nx-text-soft); }
+
+@container admin (min-width: 620px) {
+  .admin-health__trend { grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.37fr); }
+  .admin-health__plot { height: 12.5rem; }
+  .admin-health__jobs li { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); }
+}
+
+@container admin (min-width: 760px) {
+  .admin-health__services { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@container admin (min-width: 1000px) {
+  .admin-health__operations { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+}
+
+@container admin (max-width: 420px) {
+  .admin-health__services { grid-template-columns: minmax(0, 1fr); }
+  .admin-health__services li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--nx-sp-1) var(--nx-sp-2);
+    padding-inline: var(--nx-sp-3);
+  }
+  .admin-health__services p { grid-column: 1 / -1; }
+}

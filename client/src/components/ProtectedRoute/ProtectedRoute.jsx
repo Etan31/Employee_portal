@@ -8,20 +8,23 @@ import { AuthError, ErrorPage } from '../../pages/ErrorPage/ErrorPage.jsx';
 /** Guard authentication and optional role/capability policies before mounting children. */
 export function ProtectedRoute({ children, route, requiredRoles = [], requiredPermissions = [], publicOnly = false }) {
   const { user, roles, permissions, loading, accessError, signOut, refreshProfile } = useAuth();
-  const { active } = useNavigation();
+  const { active, selection } = useNavigation();
   const home = homeRoute(ROUTES, permissions);
 
   useEffect(() => {
     if (loading || accessError) return;
-    if (!user && !publicOnly) {
-      if (ROUTES.some(item => item.route === `#/${active}`)) sessionStorage.setItem('nx:returnTo', active);
+    // A redirect changes the hash before the next hashchange event. Don't let
+    // a replayed effect consume the saved destination twice.
+    if ((window.location.hash || '#/login').replace(/^#\//, '').split('?')[0] !== active) return;
+    if (!user && !publicOnly && active !== 'login') {
+      if (ROUTES.some(item => item.route === `#/${active}`)) sessionStorage.setItem('nx:returnTo', active + selection);
       window.location.replace('#/login');
-    } else if (user && publicOnly && home) {
+    } else if (user && publicOnly && active === 'login' && home) {
       const destination = loginDestination(ROUTES, permissions, sessionStorage.getItem('nx:returnTo'));
       sessionStorage.removeItem('nx:returnTo');
       window.location.replace(destination);
     }
-  }, [active, user, publicOnly, loading, accessError, home, permissions]);
+  }, [active, selection, user, publicOnly, loading, accessError, home, permissions]);
 
   if (loading) return <div className="nx-loading-screen" role="status">
     <span className="nx-loading-brand">Nexus</span><div className="nx-loading-spinner" />

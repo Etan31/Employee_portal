@@ -46,6 +46,14 @@ export const samplePeople = [
 
 export const sampleMyProfile = samplePeople[0];
 
+// Shared work identities outside the six-person directory example.
+export const sampleSupportAgent = {
+  name: 'Sam Lee', initials: 'SL', employeeNumber: 'NX-1051', email: 'sam.lee@example.com',
+};
+export const samplePendingHire = {
+  name: 'Mateo Reyes', initials: 'MR', employeeNumber: 'NX-1109', email: 'mateo.reyes@example.com',
+};
+
 // Display-ready roster context and choices; inspecting a choice never filters people.
 export const sampleDirectory = {
   summary: '6 people across 3 departments',

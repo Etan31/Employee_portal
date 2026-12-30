@@ -1,0 +1,133 @@
+.adash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nx-sp-4);
+}
+
+.adash .adash-panel { padding: var(--nx-sp-4) var(--nx-sp-5); }
+
+.adash-panel .nx-preview-heading {
+  gap: 0 var(--nx-sp-3);
+  min-height: 44px;
+  margin-bottom: var(--nx-sp-2);
+}
+
+.adash-account-total {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: var(--nx-sp-1);
+  margin-bottom: var(--nx-sp-2);
+  padding: var(--nx-sp-3) var(--nx-sp-4);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-primary-50);
+  color: var(--nx-primary-700);
+}
+
+.adash-account-total dt { font-size: var(--nx-fs-sm); font-weight: 600; }
+.adash-account-total dd {
+  max-width: 100%;
+  font-size: var(--nx-fs-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.adash-panel .nx-preview-metric {
+  align-items: center;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+  min-height: 40px;
+  font-size: var(--nx-fs-sm);
+}
+
+.adash-panel .nx-preview-metric:last-child { border-bottom: 0; }
+.adash-panel .nx-preview-metric dd { font-weight: 700; text-align: end; }
+.adash-account-states dt { color: var(--nx-text-soft); }
+
+.adash-role-chart {
+  position: relative;
+  min-width: 0;
+  height: 11rem;
+}
+
+.adash-role-unit {
+  margin-block-end: var(--nx-sp-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-xs);
+  text-align: end;
+}
+
+@container dashboard-panel (max-width: 20rem) {
+  .adash-role-chart { height: 12.25rem; }
+}
+
+.adash .adash-role-values summary {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-1);
+  width: fit-content;
+  color: var(--nx-primary-700);
+  font-size: var(--nx-fs-sm);
+  font-weight: 700;
+}
+
+.adash-role-values summary::-webkit-details-marker { display: none; }
+.adash-role-values summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.adash-role-values[open] summary svg { transform: rotate(90deg); }
+
+.adash-note {
+  margin-bottom: var(--nx-sp-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
+.adash-audit-list,
+.adash-tools {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adash-audit-list li + li { border-top: 1px solid var(--nx-border); }
+
+.adash-audit-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-sp-3);
+  width: 100%;
+  padding: var(--nx-sp-2);
+  border-radius: var(--nx-radius-sm);
+  text-align: start;
+}
+
+.adash-audit-list button:hover { background: var(--nx-surface-2); }
+.adash-audit-list button svg { flex: none; color: var(--nx-text-soft); }
+.adash-audit-copy { display: grid; min-width: 0; }
+.adash-audit-copy strong { font-size: var(--nx-fs-sm); }
+.adash-audit-copy :is(span, time) { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
+
+.adash .adash-services .nx-preview-metric { padding-block: var(--nx-sp-3); }
+.adash-services .nx-preview-status { text-align: start; }
+
+.adash-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--nx-sp-5);
+}
+
+@container admin (min-width: 43.75rem) {
+  .adash-grid:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adash-grid--access:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+
+@container admin (max-width: 480px) {
+  .adash-grid { gap: var(--nx-sp-3); }
+  .adash .adash-panel { padding-inline: var(--nx-sp-4); }
+  .adash-tools { display: grid; }
+}
+
+@media (max-width: 560px) {
+  .adash-audit-copy strong { font-size: var(--nx-fs-md); }
+  .adash-audit-copy :is(span, time), .adash-account-total dt, .adash-note { font-size: var(--nx-fs-base); }
+}

@@ -5,6 +5,7 @@ import {
 } from '../../components/PreviewUI.jsx';
 import { requestStatusTones, requestSummary } from '../../data/sampleHR.js';
 import { hrRequestCases, requestCategoryOptions, requestStatusOptions } from '../../data/sampleHRRequests.js';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { HRPage } from './HRPage.jsx';
 import './HRRequests.css';
 
@@ -16,7 +17,7 @@ function CaseDate({ update }) {
   return <time dateTime={update.date}>{update.dateLabel}</time>;
 }
 
-function RequestQueue({ selected, onOpen }) {
+function RequestQueue({ selected, onOpen, initialCase }) {
   const headingId = useId();
   return <section className="hr-panel hr-requests__queue" aria-labelledby={headingId}>
     <SectionHeading id={headingId} icon={Inbox} title="Request queue" />
@@ -32,7 +33,7 @@ function RequestQueue({ selected, onOpen }) {
     <ul className="hr-requests__cases" role="list">
       {hrRequestCases.map(request => <li key={request.id}>
         <button type="button" className="hr-button hr-requests__case" aria-current={request === selected || undefined}
-          aria-label={`View case ${request.id}, ${request.subject}`}
+          autoFocus={request === initialCase} aria-label={`View case ${request.id}, ${request.subject}`}
           aria-describedby={`${headingId}-${request.id}-status ${headingId}-${request.id}-requester`}
           onClick={() => onOpen(request)}>
           <span className="hr-requests__case-body">
@@ -87,11 +88,12 @@ function CaseDetails({ request, showSubject = true }) {
   </div>;
 }
 
-export function HRRequests({ state = 'ready' }) {
+export function HRRequests({ state = 'ready', initialItemId }) {
   const detailId = useId();
   const inlineDetail = useRef(null);
-  const [selected, setSelected] = useState(hrRequestCases[0]);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const initialCase = hrRequestCases.find(request => request.id === initialItemId);
+  const [selected, setSelected] = useState(initialCase ?? hrRequestCases[0]);
+  const [sheetOpen, setSheetOpen] = useState(Boolean(initialCase));
   const pageState = state === 'ready' && !selected ? 'empty' : state;
 
   function openCase(request) {
@@ -99,16 +101,21 @@ export function HRRequests({ state = 'ready' }) {
     if (!inlineDetail.current?.getClientRects().length) setSheetOpen(true);
   }
 
+  function closeCase() {
+    dismissRecord(selected?.id);
+    setSheetOpen(false);
+  }
+
   return <HRPage title="HR Requests" state={pageState}
     empty="There are no HR requests to show." className="hr-requests">
     {selected && <div className="hr-requests__layout">
-      <RequestQueue selected={selected} onOpen={openCase} />
+      <RequestQueue selected={selected} onOpen={openCase} initialCase={initialCase} />
       <section className="hr-panel hr-requests__detail" ref={inlineDetail} aria-labelledby={detailId}>
         <SectionHeading id={detailId} icon={ClipboardList} title="Case details" />
         <CaseDetails request={selected} />
       </section>
     </div>}
-    {sheetOpen && selected && <PreviewDialog title={selected.subject} onClose={() => setSheetOpen(false)}
+    {sheetOpen && selected && <PreviewDialog title={selected.subject} onClose={closeCase}
       className="nx-preview-dialog hr-requests__sheet">
       <span className="hr-sample">Sample data</span>
       <CaseDetails request={selected} showSubject={false} />

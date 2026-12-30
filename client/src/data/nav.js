@@ -19,7 +19,16 @@ export const SHARED_ROUTES = [
 export const WORKSPACES = [
   { id: 'admin', label: 'System Administration', permission: 'admin.workspace', home: 1,
     description: 'Manage account access and system configuration.',
-    modules: [['accounts', 'Accounts', 'account.read'], ['roles', 'Roles & Permissions', 'role.assign'], ['organization', 'Organization Configuration', 'org.configure'], ['feature-flags', 'Feature Flags', 'feature_flag.manage'], ['integrations', 'Integrations', 'integration.manage'], ['audit', 'Security Audit', 'audit.read_security'], ['health', 'System Health', 'system.health'], ['fallback-approvals', 'Fallback Leave Approvals', 'leave.approve_fallback']] },
+    modules: [
+      ['accounts', 'Accounts', 'account.read', 'users'],
+      ['roles', 'Roles & Permissions', 'role.assign', 'key-round'],
+      ['organization', 'Organization Configuration', 'org.configure', 'network'],
+      ['feature-flags', 'Feature Flags', 'feature_flag.manage', 'flag'],
+      ['integrations', 'Integrations', 'integration.manage', 'plug'],
+      ['audit', 'Security Audit', 'audit.read_security', 'shield-check'],
+      ['health', 'System Health', 'system.health', 'activity'],
+      ['fallback-approvals', 'Fallback Leave Approvals', 'leave.approve_fallback', 'calendar-check'],
+    ] },
   { id: 'hr', label: 'HR Administration', permission: 'hr.workspace', home: 2,
     description: 'People operations and employee records within your authorized scope.',
     modules: [
@@ -36,7 +45,14 @@ export const WORKSPACES = [
     ] },
   { id: 'manager', label: 'Manager Workspace', permission: 'manager.workspace', home: 3,
     description: 'Team operations and approvals within your reporting scope.',
-    modules: [['team', 'Team Overview', 'team.read'], ['calendar', 'Team Calendar', 'team.read'], ['leave-approvals', 'Leave Approvals', 'leave.approve'], ['attendance-exceptions', 'Attendance Calendar', 'attendance.review'], ['tasks', 'Team Tasks', 'task.assign_team'], ['reports', 'Team Reports', 'team.report.read']] },
+    modules: [
+      ['team', 'Team Overview', 'team.read', 'users'],
+      ['calendar', 'Team Calendar', 'team.read', 'calendar'],
+      ['leave-approvals', 'Leave Approvals', 'leave.approve', 'calendar-check'],
+      ['attendance-exceptions', 'Attendance Calendar', 'attendance.review', 'clock'],
+      ['tasks', 'Team Tasks', 'task.assign_team', 'list-checks'],
+      ['reports', 'Team Reports', 'team.report.read', 'chart-column'],
+    ] },
   { id: 'support', label: 'Support Operations', permission: 'support.workspace', home: 4,
     description: 'Service requests and support operations for your assigned queues.',
     modules: [
@@ -61,7 +77,6 @@ export const ROUTES = [
     ...workspace.modules.map(([id, label, permission, icon = 'layout-dashboard']) => route(`${workspace.id}/${id}`, label, permission, {
       icon,
       route: `#/${FEATURE_PATHS[workspace.id][id]}`, workspace: workspace.id, hidden: true,
-      available: (workspace.id === 'admin') || (workspace.id === 'hr') || (workspace.id === 'manager') || (workspace.id === 'support'),
       permissions: [workspace.permission, permission],
     })),
   ]),

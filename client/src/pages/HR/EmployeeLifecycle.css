@@ -14,9 +14,9 @@
 }
 
 .hr-lifecycle .hr-lifecycle__add {
-  background: var(--nx-primary);
-  border-color: var(--nx-primary);
-  color: white;
+  background: var(--nx-primary-600);
+  border-color: var(--nx-primary-600);
+  color: var(--nx-surface);
 }
 
 .hr-lifecycle .hr-lifecycle__add:hover {
@@ -106,8 +106,8 @@
 .hr-lifecycle__avatar {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: max(32px, var(--nx-avatar-min-size));
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--nx-primary-50);
   color: var(--nx-primary-700);
@@ -175,12 +175,12 @@
   gap: 0 var(--nx-sp-3);
 }
 
-@container hr (max-width: 790px) {
+@container hr (max-width: 790px) or (width < 43rem) {
   .hr-lifecycle__groups { grid-template-columns: minmax(0, 1fr); }
   .hr-lifecycle__group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@container hr (max-width: 480px) {
+@container hr (max-width: 480px) or (width < 30rem) {
   .hr-lifecycle__group ul { grid-template-columns: minmax(0, 1fr); }
 }
 

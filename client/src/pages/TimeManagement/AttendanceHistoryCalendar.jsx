@@ -1,6 +1,6 @@
-import { DayButton, DayPicker, labelDayButton } from '@daypicker/react';
+import { DayButton, DayPicker } from '@daypicker/react';
 import { Check, ChevronLeft, ChevronRight, CircleAlert, X } from 'lucide-react';
-import '@daypicker/react/style.css';
+import ScrollableMonthGrid from '../../components/ScrollableMonthGrid.jsx';
 import './AttendanceHistoryCalendar.css';
 
 const statuses = {
@@ -14,8 +14,9 @@ function AttendanceDayButton(props) {
   if (!status) return <DayButton {...props} />;
 
   const { label, icon: Icon } = statuses[status];
-  return <DayButton {...props} data-status={status} aria-haspopup="dialog" aria-label={`${props['aria-label']}, ${label}`}>
-    <time dateTime={props.day.isoDate}>{props.children}</time>
+  return <DayButton {...props} data-status={status} aria-haspopup="dialog"
+    aria-label={`${props.children} ${label}, ${props['aria-label']}`}>
+    <time dateTime={props.day.isoDate}>{props.children}</time>{' '}
     <span className="attendance-calendar-day-status" aria-hidden="true"><Icon size={15} /><span>{label}</span></span>
   </DayButton>;
 }
@@ -25,11 +26,13 @@ function CalendarChevron({ orientation, className }) {
   return <Chevron size={18} className={className} aria-hidden="true" />;
 }
 
-const components = { DayButton: AttendanceDayButton, Chevron: CalendarChevron };
+const components = { DayButton: AttendanceDayButton, Chevron: CalendarChevron, MonthGrid: ScrollableMonthGrid };
 const labels = {
   labelDayButton(date, modifiers, options, dateLib) {
-    const label = labelDayButton(date, { ...modifiers, today: false }, options, dateLib);
-    return modifiers.disabled ? `${label}, no sample attendance` : label;
+    // Available buttons prepend the visible day number and status to this context.
+    return modifiers.disabled
+      ? `${dateLib.format(date, 'EEEE, MMMM d, yyyy')}, no sample attendance`
+      : dateLib.format(date, 'EEEE, MMMM yyyy');
   },
 };
 
@@ -48,7 +51,7 @@ export default function AttendanceHistoryCalendar({ month, onMonthChange, today,
   }]));
 
   return <div className="attendance-calendar">
-    <DayPicker className="attendance-calendar-month" navLayout="after" weekStartsOn={1}
+    <DayPicker className="attendance-calendar-month nx-month-picker" navLayout="after" weekStartsOn={1}
       month={month} onMonthChange={onMonthChange} today={today} timeZone={timeZone}
       components={components} labels={labels} modifiers={modifiers} disabled={date => !getRecord(date)}
       onDayClick={date => { const record = getRecord(date); if (record) onOpen(record); }}

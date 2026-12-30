@@ -80,7 +80,7 @@
   inset-block-start: calc(100% + var(--nx-sp-2));
   inset-inline-start: 0;
   width: min(21rem, 100cqi);
-  max-height: max(10rem, calc(100dvh - 148px));
+  max-height: calc(100dvh - 116px);
   overflow: auto;
   padding: var(--nx-sp-3);
   border: 1px solid var(--nx-border-strong);
@@ -90,23 +90,10 @@
   box-shadow: var(--nx-shadow-lg);
 }
 
-.mcal-date-popup .rdp-root {
-  --rdp-accent-color: var(--nx-primary);
-  --rdp-day-width: auto;
-  --rdp-day_button-width: 100%;
-  --rdp-day_button-border-radius: var(--nx-radius-sm);
-  --rdp-nav_button-width: 44px;
-  --rdp-weekday-opacity: 1;
-}
-
-.mcal-date-popup .rdp-months { display: block; max-width: none; }
-.mcal-date-popup .rdp-month_grid { width: 100%; table-layout: fixed; }
-.mcal-date-popup .rdp-month_caption { align-items: center; font-size: var(--nx-fs-md); }
-.mcal-date-popup .rdp-weekday { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
-.mcal-date-popup :is(.rdp-button_previous, .rdp-button_next) { border-radius: var(--nx-radius-sm); }
+.mcal-date-popup .rdp-weekday { color: var(--nx-text-soft); }
 .mcal-date-popup .rdp-selected { font-size: inherit; }
 .mcal-date-popup .rdp-selected button { background: var(--nx-primary); color: var(--nx-surface); }
-.mcal-date-popup .rdp-day_button:focus-visible { outline-offset: -2px; }
+.mcal-date-popup .rdp-selected button:focus-visible { outline-color: var(--nx-surface); outline-offset: -4px; }
 
 .mcal-person-selector p {
   margin-top: var(--nx-sp-1);
@@ -348,7 +335,7 @@
   .mcal-lanes { display: none; }
 }
 
-@container manager (max-width: 559px) {
+@container manager (max-width: 35rem) {
   .mcal-controls, .mcal-date-controls, .mcal-person-selector { width: 100%; }
   .mcal-date-popup { inset-inline: 0; margin-inline: auto; }
   .mcal-page .nx-preview-options ul { inset-inline: 0 auto; }

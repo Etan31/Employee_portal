@@ -134,7 +134,7 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
+  width: max(36px, var(--nx-avatar-min-size));
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--nx-primary-100);
@@ -195,7 +195,12 @@
 
 .hr-directory__dialog-actions { margin-top: var(--nx-sp-4); }
 
-@container hr (min-width: 600px) {
+@container hr (width < 14rem) {
+  .hr-directory__totals, .hr-directory__list-fields { grid-template-columns: minmax(0, 1fr); }
+  .hr-directory__totals > div + div { border-inline-start: 0; border-top: 1px solid var(--nx-border); }
+}
+
+@container hr (min-width: 600px) and (min-width: 37.5rem) {
   .hr-directory__table { display: table; }
   .hr-directory__list { display: none; }
   .hr-directory__summary-grid {
@@ -205,7 +210,7 @@
   .hr-directory__totals { align-self: stretch; }
 }
 
-@container hr (min-width: 860px) {
+@container hr (min-width: 860px) and (min-width: 53.75rem) {
   .hr-directory__wide-column { display: table-cell; }
 }
 

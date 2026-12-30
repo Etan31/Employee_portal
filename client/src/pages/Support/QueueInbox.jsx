@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { ChevronDown, CircleAlert, Inbox, Search, UserPlus, UserRound } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewOptions,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewOptions,
 } from '../../components/PreviewUI.jsx';
 import { queues, queueTickets, summary } from '../../data/sampleSupport.js';
 import { SupportPage } from './SupportPage.jsx';
@@ -33,7 +33,7 @@ function QueueOverview() {
   </section>;
 }
 
-function QueueControls() {
+function QueueControls({ noResults }) {
   const hintId = useId();
 
   return <div role="group" aria-label="Ticket search and filters" aria-describedby={hintId}>
@@ -41,7 +41,7 @@ function QueueControls() {
       <label className="support-queue__search">
         <span className="nx-sr-only">Search tickets</span>
         <Search size={18} aria-hidden="true" />
-        <input type="search" value="" placeholder="Search tickets" readOnly aria-describedby={hintId} />
+        <input type="search" value={noResults ? 'TKT-0000' : ''} placeholder="Search tickets" readOnly aria-describedby={hintId} />
       </label>
       <PreviewOptions label={<>Queue · All <ChevronDown size={16} aria-hidden="true" /></>} options={queueOptions} overlay />
       <PreviewOptions label={<>Assignment · All <ChevronDown size={16} aria-hidden="true" /></>} options={assignmentOptions} overlay />
@@ -75,11 +75,13 @@ function ClaimPreview({ ticket }) {
 }
 
 export function QueueInbox({ state = 'ready' }) {
-  return <SupportPage title="Queue Inbox" className="support-queue" state={state} empty="No tickets in these queues.">
+  const noResults = state === 'no-results';
+  return <SupportPage title="Queue Inbox" className="support-queue" state={noResults ? 'ready' : state} empty="No tickets in these queues.">
     <QueueOverview />
-    <QueueControls />
-    <TicketWorkspace tickets={queueTickets} title="Open tickets">
+    <QueueControls noResults={noResults} />
+    {noResults ? <PreviewFeedback kind="no-results" title="No tickets match this search." /> :
+      <TicketWorkspace tickets={queueTickets} title="Open tickets">
       {ticket => <ClaimPreview key={ticket.id} ticket={ticket} />}
-    </TicketWorkspace>
+      </TicketWorkspace>}
   </SupportPage>;
 }

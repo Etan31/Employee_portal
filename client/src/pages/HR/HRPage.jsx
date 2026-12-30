@@ -1,6 +1,5 @@
 import { WorkspacePreview } from '../../components/WorkspacePreview.jsx';
 import { asOf } from '../../data/sampleHR.js';
-import './HRPage.css';
 
 export { WorkspaceChart as HRChart } from '../../components/WorkspacePreview.jsx';
 

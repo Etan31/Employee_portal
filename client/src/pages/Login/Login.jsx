@@ -1,37 +1,20 @@
 import { useState } from "react";
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Pause, Play } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { NexusLogo } from "../../components/NexusLogo/NexusLogo.jsx";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
-import { NexusScene } from "./NexusScene.jsx";
+import nexusFold from "./nexus-fold.png";
 import "./Login.css";
 
 function LoginIntro() {
-  const [paused, setPaused] = useState(false);
-  const PlaybackIcon = paused ? Play : Pause;
-  const playbackLabel = paused ? "Play animation" : "Pause animation";
-
   return (
     <header className="login-intro">
-      <div className="login-masthead">
-        <div className="login-brand">
-          <NexusLogo />
-          NEXUS
-        </div>
-        <button
-          type="button"
-          className="login-playback"
-          aria-label={playbackLabel}
-          title={playbackLabel}
-          onClick={() => setPaused(!paused)}
-        >
-          <PlaybackIcon size={16} fill="currentColor" aria-hidden="true" />
-        </button>
+      <div className="login-brand">
+        <NexusLogo />
+        NEXUS
       </div>
-      <div className="login-art" data-paused={paused} aria-hidden="true">
-        <NexusScene />
-      </div>
+      <img className="login-art" src={nexusFold} alt="" fetchPriority="high" />
       <div className="login-copy">
-        <p className="login-title">Employee Self-Service &amp; Workplace Operations Portal</p>
+        <p className="login-title">Employee<br />Self-Service &amp; <br />Workplace<br />Operations Portal</p>
         <p>One place for your work, requests, and company services.</p>
       </div>
     </header>
@@ -69,13 +52,13 @@ export function Login() {
         <div className="login-form-wrapper">
           <div className="login-form-header">
             <h1 id="login-heading">Welcome back</h1>
-            <p>Sign in to Nexus with your work email.</p>
+            <p>Use your work account to access Nexus.</p>
           </div>
 
           <form className="login-form" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="email">Email</label>
-              <div className="login-field">
+              <div className="nx-account-field login-field">
                 <Mail size={18} aria-hidden="true" />
                 <input
                   id="email"
@@ -97,7 +80,7 @@ export function Login() {
                   Forgot password?
                 </a>
               </div>
-              <div className="login-field">
+              <div className="nx-account-field login-field">
                 <LockKeyhole size={18} aria-hidden="true" />
                 <input
                   id="password"
@@ -120,19 +103,20 @@ export function Login() {
             </div>
 
             {errorMessage && (
-              <div className="login-error" role="alert">
+              <div className="nx-account-alert login-error" role="alert">
                 {errorMessage}
               </div>
             )}
 
             <button
               type="submit"
-              className="login-button"
+              className="nx-workspace__button nx-workspace__button--primary login-button"
+              aria-busy={loading || signingIn}
               disabled={loading || signingIn}
             >
               {loading || signingIn ? (
                 <>
-                  <span className="login-button-spinner" />
+                  <span className="login-button-spinner" aria-hidden="true" />
                   Signing in…
                 </>
               ) : (

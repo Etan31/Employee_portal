@@ -6,6 +6,7 @@ import { verifyToken } from "./middleware/auth.middleware.js";
 import { supabaseAdmin } from "./utils/supabaseAdmin.js";
 import profileRoutes from "./routes/profiles.routes.js";
 import invitationRoutes from './routes/invitations.routes.js';
+import { identityRouter } from './routes/identity.routes.js';
 import { logger } from "./utils/logger.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -29,7 +30,6 @@ app.use((req, res, next) => {
     "Strict-Transport-Security",
     "max-age=31536000; includeSubDomains",
   );
-  // Allow the SPA to reach Supabase (REST + realtime websocket) and inline styles from PrimeReact.
   res.setHeader(
     "Content-Security-Policy",
     [
@@ -37,13 +37,14 @@ app.use((req, res, next) => {
       "img-src 'self' data: https:",
       "media-src 'self'",
       "style-src 'self' 'unsafe-inline'",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      "connect-src 'self'",
     ].join("; "),
   );
   next();
 });
 
 app.use(cors(corsOptions));
+app.use('/api/identity', identityRouter());
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 

@@ -329,3 +329,15 @@ routine change records; create separate reports only when explicitly requested.
 ## 2026-12-29 — Queue Inbox scrolling
 
 - Anchored screen-reader labels to the scrollable ticket list so rows outside its visible area no longer add blank space below the last card.
+
+## 2026-12-29 — System Administration (P9, A00–A08)
+
+- Added a permission-aware dashboard and eight responsive administration pages using the existing workspace layout. The sidebar keeps the current tool in view when opened from a dashboard link.
+- Shared account, invitation, audit and health examples across the pages. Department and staff examples match the other workspaces, and fallback leave cases stay separate from manager approvals.
+- Disconnected the remaining business provider and live administration screens while preserving their source. Administrators can inspect changes and confirmations without modifying access, sending invitations or running services.
+
+## 2026-12-29 — Completion and review (P10–P12)
+
+- Connected dashboard links to permitted records, including Task Box and Time Management, and fixed narrow layouts, keyboard focus and recovery across the five workspaces.
+- Moved identity requests behind the server so API keys stay out of the browser while account sessions and permission checks continue to work.
+- Retired unused pages, assets and simulation code from the client. Consolidated workspace, access and review guidance in the README and separated current tests from earlier business-flow checks.

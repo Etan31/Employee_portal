@@ -88,11 +88,11 @@ export function EmployeesPreview({ state = 'populated' }) {
       <div className="edir-toolbar">
         <PreviewForm>
           <label className="edir-search"><span>Search people</span><span className="edir-search-field"><Search size={18} aria-hidden="true" />
-            <input type="search" readOnly value="" placeholder="Search by name or job title" aria-describedby={guidanceId} />
+            <input type="search" readOnly value={state === 'no-results' ? 'Taylor Green' : ''} placeholder="Search by name or job title" aria-describedby={guidanceId} />
           </span></label>
           <div className="edir-departments"><span>Department</span><PreviewOptions label="All departments" options={sampleDirectory.departments} /></div>
         </PreviewForm>
-        <p className="edir-guidance" id={guidanceId}>Search and filtering are unavailable in this preview. Open a contact to inspect their work details.</p>
+        <p className="edir-guidance" id={guidanceId}>Search and filtering are unavailable in this preview.{state === 'populated' && ' Open a contact to inspect their work details.'}</p>
       </div>
 
       {state !== 'populated' ? <DirectoryFeedback state={state} /> : <>
@@ -105,7 +105,7 @@ export function EmployeesPreview({ state = 'populated' }) {
             <div><WorkEmail person={person} /></div>
             <SlackUsername person={person} />
           </div>
-          <button type="button" className="edir-button" aria-label={`View work details for ${person.name}`} aria-haspopup="dialog" onClick={() => setSelectedPerson(person)}>
+          <button type="button" className="edir-button" aria-label={`View contact for ${person.name}`} aria-haspopup="dialog" onClick={() => setSelectedPerson(person)}>
             <ContactRound size={16} aria-hidden="true" /><span>View contact</span><ChevronRight size={14} aria-hidden="true" />
           </button>
         </li>)}</ul>

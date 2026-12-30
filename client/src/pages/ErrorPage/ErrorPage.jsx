@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { ERROR_CONTENT } from "./errorContent.js";
-import { Icon } from "../../components/Icon/Icon.jsx";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
 import { useNavigation } from "../../hooks/useNavigation.js";
 import { NAV_ITEMS, ROUTES } from "../../data/nav.js";
@@ -20,12 +19,14 @@ export function ErrorPage({
   const { navigate } = useNavigation();
   const { permissions } = useAuth();
   const headingRef = useRef(null);
+  const titleId = useId();
+  const Container = standalone ? 'main' : 'section';
 
   useEffect(() => {
     headingRef.current?.focus();
   }, [code]);
 
-  const { icon, title, message, tone } = ERROR_CONTENT[code] || ERROR_CONTENT[500];
+  const { icon: Icon, title, message, tone } = ERROR_CONTENT[code] || ERROR_CONTENT[500];
 
   const goBack = () => {
     const lastRoute = sessionStorage.getItem(LAST_ROUTE_KEY);
@@ -43,21 +44,21 @@ export function ErrorPage({
   const quickLinks = showQuickLinks ? permittedItems(NAV_ITEMS, permissions).slice(0, 4) : [];
 
   return (
-    <div className={`nx-error${standalone ? " nx-error--standalone" : ""}`}>
+    <Container className={`nx-error${standalone ? " nx-error--standalone" : ""}`} aria-labelledby={titleId}>
       <div className="nx-card nx-error__card">
         <div className={`nx-error__icon nx-error__icon--${tone}`}>
-          <Icon name={icon} size={28} />
+          <Icon size={28} aria-hidden="true" />
         </div>
         <p className="nx-error__code">{code}</p>
-        <h1 ref={headingRef} tabIndex={-1} className="nx-error__title">
+        <h1 id={titleId} ref={headingRef} tabIndex={-1} className="nx-h1 nx-error__title" aria-describedby={`${titleId}-message`}>
           {title}
         </h1>
-        <p className="nx-error__message">{message}</p>
-        {detail && <p className="nx-error__detail">{detail}</p>}
+        <p className="nx-error__message" id={`${titleId}-message`}>{standalone && detail ? detail : message}</p>
+        {!standalone && detail && <p className="nx-error__detail">{detail}</p>}
         <div className="nx-error__actions">
           <button
             type="button"
-            className="nx-error__btn nx-error__btn--primary"
+            className="nx-workspace__button nx-workspace__button--primary"
             onClick={primary.onClick}
           >
             {primary.label}
@@ -65,7 +66,7 @@ export function ErrorPage({
           {secondary && (
             <button
               type="button"
-              className="nx-error__btn nx-error__btn--secondary"
+              className="nx-workspace__button"
               onClick={secondary.onClick}
             >
               {secondary.label}
@@ -85,13 +86,12 @@ export function ErrorPage({
           </div>
         )}
       </div>
-    </div>
+    </Container>
   );
 }
 
 export function NotFound() {
-  const { active } = useNavigation();
-  return <ErrorPage code={404} detail={`We couldn't find "#/${active}".`} showQuickLinks />;
+  return <ErrorPage code={404} showQuickLinks />;
 }
 
 export function AuthError({ code }) {

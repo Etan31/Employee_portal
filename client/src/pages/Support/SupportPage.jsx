@@ -1,7 +1,7 @@
 import { WorkspacePreview } from '../../components/WorkspacePreview.jsx';
 import { PreviewStatus } from '../../components/PreviewUI.jsx';
 import { asOf, scope } from '../../data/sampleSupport.js';
-import './SupportPage.css';
+import { textOr } from '../Workspace/dashboardValues.js';
 
 const feedback = {
   skeleton: 'Loading support information…',
@@ -20,5 +20,5 @@ export function SupportPage({
 const slaTones = { Breached: 'danger', 'At risk': 'warning', 'On track': 'positive' };
 
 export function SlaStatus({ ticket }) {
-  return <PreviewStatus tone={slaTones[ticket.sla]}>{ticket.sla ?? 'Unknown'}</PreviewStatus>;
+  return <PreviewStatus tone={slaTones[ticket.sla]}>{textOr(ticket.sla, 'Unknown')}</PreviewStatus>;
 }

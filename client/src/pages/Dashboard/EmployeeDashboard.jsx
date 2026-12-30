@@ -7,14 +7,22 @@ import { sampleAttendanceCorrections, sampleAttendanceWeek } from '../../data/sa
 import { sampleLeaveBalance, sampleLeaveRequests } from '../../data/sampleLeave.js';
 import { sampleAssignedTasks } from '../../data/sampleTasks.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
-import { PreviewDialog, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
+import { PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { canAccess } from '../../utils/access.js';
+import { RecordLink } from '../Workspace/RecordLink.jsx';
 import './EmployeeDashboard.css';
 
 const HoursChart = lazy(() => import('./EmployeeHoursChart.jsx'));
 const timeRoute = ROUTES.find(({ id }) => id === 'time-management');
+const leaveRoute = { ...timeRoute, route: `${timeRoute.route}?section=leave` };
 const taskRoute = ROUTES.find(({ id }) => id === 'task-box');
 const pendingRequests = [...sampleLeaveRequests, ...sampleAttendanceCorrections];
+const feedback = {
+  empty: 'No activity to show for this period.',
+  skeleton: 'Loading your dashboard…',
+  error: 'Dashboard activity could not be displayed.',
+  unavailable: 'Dashboard activity is unavailable for this period.',
+};
 
 function PanelHeading(props) {
   return <SectionHeading {...props} className="edash-panel-heading" iconClassName="edash-panel-icon" linkClassName="edash-link" />;
@@ -69,15 +77,17 @@ function WeeklyHours({ week }) {
     </HoursPlotBoundary>
     <details className="edash-hours-details">
       <summary>View daily hours <ChevronRight size={16} aria-hidden="true" /></summary>
-      <table>
-        <caption className="nx-sr-only">Recorded and scheduled hours, {week.period}</caption>
-        <thead><tr><th scope="col">Day</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
-        <tbody>{week.days.map(day => <tr key={day.date}>
-          <th scope="row"><time dateTime={day.date}>{day.dateLabel}</time></th>
-          <td>{day.recorded === null ? 'Unavailable' : `${day.recorded} h`}</td>
-          <td>{day.scheduled} h</td>
-        </tr>)}</tbody>
-      </table>
+      <div className="edash-hours-scroll" role="region" aria-label="Daily hours" tabIndex={0}>
+        <table>
+          <caption className="nx-sr-only">Recorded and scheduled hours, {week.period}</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
+          <tbody>{week.days.map(day => <tr key={day.date}>
+            <th scope="row"><time dateTime={day.date}>{day.dateLabel}</time></th>
+            <td>{day.recorded === null ? 'Unavailable' : `${day.recorded} h`}</td>
+            <td>{day.scheduled} h</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
     </details>
   </figure>;
 }
@@ -88,15 +98,19 @@ function AttendancePanel() {
     <PanelHeading icon={Clock3} title="Shift & attendance" id="edash-attendance-title"
       route={timeRoute} linkLabel="Time management" />
     <div className="edash-shift">
-      <div>
-        <p className="edash-shift-label">Scheduled shift</p>
-        <p className="edash-shift-time">{shift.schedule}</p>
+      <div className="edash-shift-layout">
+        <div className="edash-shift-schedule">
+          <div>
+            <p className="edash-shift-label">Scheduled shift</p>
+            <p className="edash-shift-time">{shift.schedule}</p>
+          </div>
+          <Status tone="positive">{shift.status}</Status>
+        </div>
+        <dl className="edash-punches">
+          <div><dt>Clock-in</dt><dd>{shift.clockIn ?? 'Not recorded'}</dd></div>
+          <div><dt>Clock-out</dt><dd>{shift.clockOut ?? 'Not recorded'}</dd></div>
+        </dl>
       </div>
-      <Status tone="positive">{shift.status}</Status>
-      <dl className="edash-punches">
-        <div><dt>Clock-in</dt><dd>{shift.clockIn ?? 'Not recorded'}</dd></div>
-        <div><dt>Clock-out</dt><dd>{shift.clockOut ?? 'Not recorded'}</dd></div>
-      </dl>
     </div>
     <WeeklyHours week={sampleAttendanceWeek} />
   </section>;
@@ -105,7 +119,8 @@ function AttendancePanel() {
 function LeavePanel() {
   const { date, dateLabel, totalHours, types } = sampleLeaveBalance;
   return <section className="edash-panel edash-panel--leave" aria-labelledby="edash-leave-title">
-    <PanelHeading icon={Wallet} title="Leave balances" id="edash-leave-title" />
+    <PanelHeading icon={Wallet} title="Leave balances" id="edash-leave-title"
+      route={leaveRoute} linkLabel="View leave" />
     <div className="edash-leave-total">
       <p className="edash-muted">Available on <time dateTime={date}>{dateLabel}</time></p>
       <p><strong>{totalHours}</strong> <span>hours</span></p>
@@ -135,23 +150,24 @@ function ActivityPanel({ id, icon, title, route, linkLabel, rows, empty, onOpen 
   </section>;
 }
 
-function ActivityDetail({ item, onClose }) {
+function ActivityDetail({ item, route, onClose }) {
   return <PreviewDialog className="edash-detail" bodyClassName="edash-detail-body" onClose={onClose}
-    header={id => <header className="edash-detail-header">
-      <div>
-        <p className="edash-detail-id">{item.id} <span aria-hidden="true">·</span> Sample data</p>
-        <h2 id={id}>{item.title}</h2>
-      </div>
+    header={() => <header className="edash-detail-header">
+      <p className="edash-detail-id">{item.id} <span aria-hidden="true">·</span> Sample data</p>
       <button type="button" className="edash-detail-close" aria-label="Close details" onClick={onClose}>
         <X size={21} aria-hidden="true" />
       </button>
     </header>}>
-      <Status tone={item.tone}>{item.status}</Status>
-      <dl>{item.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {id => <>
+        <h2 id={id}>{item.title}</h2>
+        <Status tone={item.tone}>{item.status}</Status>
+        <dl>{item.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? 'Unavailable'}</dd></div>)}</dl>
+        <RecordLink className="edash-link" route={route} itemId={item.id} />
+      </>}
     </PreviewDialog>;
 }
 
-export default function EmployeeDashboard() {
+export default function EmployeeDashboard({ state = 'ready' }) {
   const { permissions } = useAuth();
   const [detail, setDetail] = useState(null);
   const canViewTime = canAccess(timeRoute, permissions);
@@ -170,7 +186,9 @@ export default function EmployeeDashboard() {
       </div>
       {hasContent && <span className="edash-sample">Sample data</span>}
     </header>
-    {hasContent ? <div className="edash-grid">
+    {!hasContent ? <p className="edash-panel edash-empty">No dashboard modules have been assigned to your account.</p>
+      : feedback[state] ? <PreviewFeedback kind={state} title={feedback[state]} />
+      : <div className="edash-grid">
       {canViewTime && <><AttendancePanel /><LeavePanel /></>}
       {canViewTasks && <ActivityPanel id="edash-tasks-title" icon={ClipboardList} title="Assigned tasks"
         route={taskRoute} linkLabel="Task Box" rows={sampleAssignedTasks} empty="No assigned tasks."
@@ -178,7 +196,8 @@ export default function EmployeeDashboard() {
       {canViewTime && <ActivityPanel id="edash-requests-title" icon={FileClock} title="Pending requests"
         rows={pendingRequests} empty="No requests awaiting review."
         onOpen={item => setDetail({ item, route: timeRoute })} />}
-    </div> : <p className="edash-panel edash-empty">No dashboard modules have been assigned to your account.</p>}
-    {detail && canAccess(detail.route, permissions) && <ActivityDetail item={detail.item} onClose={() => setDetail(null)} />}
+    </div>}
+    {state === 'ready' && detail && canAccess(detail.route, permissions) &&
+      <ActivityDetail item={detail.item} route={detail.route} onClose={() => setDetail(null)} />}
   </div>;
 }

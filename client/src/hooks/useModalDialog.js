@@ -29,7 +29,8 @@ export function useModalDialog(open) {
       modalStack.splice(modalStack.indexOf(dialog), 1);
       dialog.close();
       if (opener?.isConnected && !opener.closest('[inert]')) opener.focus();
-      else document.querySelector('#nx-main-content')?.focus();
+      // A destination may already have focused the matching record during navigation.
+      else if (document.activeElement === document.body) document.querySelector('#nx-main-content')?.focus();
     };
   }, [open]);
   return ref;

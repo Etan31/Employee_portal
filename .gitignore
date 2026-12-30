@@ -32,6 +32,8 @@ yarn.lock
 
 
 .env
+.env.*
+!.env.example
 
 # Design-sync — generated/machine state (committed: .design-sync/config.json, NOTES.md, previews/, overrides/)
 .ds-sync/
@@ -49,5 +51,4 @@ tests/artifacts/
 .agents/
 .claude/skills/
 .github/hooks/
-skills-lock.json
 

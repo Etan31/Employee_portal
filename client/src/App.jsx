@@ -1,6 +1,5 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { useNavigation } from "./hooks/useNavigation.js";
-import { useWorkspace } from "./hooks/workspace.hooks.js";
 import { NAV_ITEMS, ROUTES } from "./data/nav.js";
 import { DashboardLayout } from "./layouts/DashboardLayout/DashboardLayout.jsx";
 import { Login } from "./pages/Login/Login.jsx";
@@ -9,9 +8,7 @@ import { useAuth } from "./hooks/auth.hooks.jsx";
 import { canAccess, permittedItems } from './utils/access.js';
 import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import { DashboardHome } from './pages/Workspace/DashboardHome.jsx';
-import { RoleAdministration, AccessAudit } from './pages/Workspace/RoleAdministration.jsx';
-import { AppDataProvider } from './hooks/appData.hooks.jsx';
-import { StaffAdministration } from './pages/Workspace/StaffAdministration.jsx';
+import { PageBoundary } from './pages/Workspace/PageBoundary.jsx';
 import { AcceptInvitation } from './pages/Workspace/AcceptInvitation.jsx';
 
 import "./styles/global.css";
@@ -37,11 +34,6 @@ const Employees = lazy(() =>
 const HRPolicies = lazy(() => import("./pages/HRPolicies/HRPoliciesPreview.jsx"));
 const Helpdesk = lazy(() => import("./pages/Helpdesk/HelpdeskPreview.jsx"));
 const Settings = lazy(() => import("./pages/Settings/SettingsPreview.jsx"));
-const PageStub = lazy(() =>
-  import("./pages/PageStub/PageStub.jsx").then((m) => ({
-    default: m.PageStub,
-  })),
-);
 const TeamOverview = lazy(() => import("./pages/Manager/TeamOverview.jsx").then((m) => ({ default: m.TeamOverview })));
 const TeamCalendar = lazy(() => import("./pages/Manager/TeamCalendar.jsx").then((m) => ({ default: m.TeamCalendar })));
 const LeaveApprovals = lazy(() => import("./pages/Manager/LeaveApprovals.jsx").then((m) => ({ default: m.LeaveApprovals })));
@@ -63,14 +55,16 @@ const MyAssignedTickets = lazy(() => import("./pages/Support/MyAssignedTickets.j
 const SlaEscalations = lazy(() => import("./pages/Support/SlaEscalations.jsx").then((m) => ({ default: m.SlaEscalations })));
 const KnowledgeBase = lazy(() => import("./pages/Support/KnowledgeBase.jsx").then((m) => ({ default: m.KnowledgeBase })));
 const QueueAnalytics = lazy(() => import("./pages/Support/QueueAnalytics.jsx").then((m) => ({ default: m.QueueAnalytics })));
-const OrganizationConfig = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.OrganizationConfig })));
-const FeatureFlags = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FeatureFlags })));
-const Integrations = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.Integrations })));
-const SystemHealth = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.SystemHealth })));
-const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/AdminPages.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
+const Accounts = lazy(() => import("./pages/Admin/Accounts.jsx").then((m) => ({ default: m.Accounts })));
+const RolesPermissions = lazy(() => import("./pages/Admin/RolesPermissions.jsx").then((m) => ({ default: m.RolesPermissions })));
+const OrganizationConfig = lazy(() => import("./pages/Admin/OrganizationConfig.jsx").then((m) => ({ default: m.OrganizationConfig })));
+const FeatureFlags = lazy(() => import("./pages/Admin/FeatureFlags.jsx").then((m) => ({ default: m.FeatureFlags })));
+const Integrations = lazy(() => import("./pages/Admin/Integrations.jsx").then((m) => ({ default: m.Integrations })));
+const SecurityAudit = lazy(() => import("./pages/Admin/SecurityAudit.jsx").then((m) => ({ default: m.SecurityAudit })));
+const SystemHealth = lazy(() => import("./pages/Admin/SystemHealth.jsx").then((m) => ({ default: m.SystemHealth })));
+const FallbackLeaveApprovals = lazy(() => import("./pages/Admin/FallbackLeaveApprovals.jsx").then((m) => ({ default: m.FallbackLeaveApprovals })));
 
 const LAST_ROUTE_KEY = "nx:lastValidRoute";
-const PREVIEW_WORKSPACES = ['manager', 'hr', 'support'];
 
 const PAGE_COMPONENTS = {
   'my-dashboard': EmployeeDashboard,
@@ -104,24 +98,26 @@ const PAGE_COMPONENTS = {
   "support/escalations": SlaEscalations,
   "support/knowledge-base": KnowledgeBase,
   "support/reports": QueueAnalytics,
+  "admin/accounts": Accounts,
+  "admin/roles": RolesPermissions,
   "admin/organization": OrganizationConfig,
   "admin/feature-flags": FeatureFlags,
   "admin/integrations": Integrations,
+  "admin/audit": SecurityAudit,
   "admin/health": SystemHealth,
   "admin/fallback-approvals": FallbackLeaveApprovals,
 };
 
 export default function App() {
-  const { active } = useNavigation();
+  const { active, selection, pageKey } = useNavigation();
   if (active === 'accept-invitation') return <AcceptInvitation />;
   return active === 'login'
     ? <ProtectedRoute publicOnly><Login /></ProtectedRoute>
-    : <ProtectedRoute><ProtectedApplication active={active} /></ProtectedRoute>;
+    : <ProtectedRoute><ProtectedApplication active={active} selection={selection} pageKey={pageKey} /></ProtectedRoute>;
 }
 
-function ProtectedApplication({ active }) {
-  const { user, permissions } = useAuth();
-  const { selected } = useWorkspace(permissions);
+function ProtectedApplication({ active, selection, pageKey }) {
+  const { permissions } = useAuth();
   const permittedNav = permittedItems(NAV_ITEMS, permissions);
   const requestedItem = ROUTES.find(item => item.route === `#/${active}`);
   const isPermitted = canAccess(requestedItem, permissions);
@@ -130,27 +126,24 @@ function ProtectedApplication({ active }) {
   }, [active, requestedItem, isPermitted]);
 
   const content = requestedItem ? <ProtectedRoute route={requestedItem}>
-    <RouteContent item={requestedItem} />
+    <PageBoundary key={pageKey} label={requestedItem.label}>
+      <RouteContent item={requestedItem} selection={selection} />
+    </PageBoundary>
   </ProtectedRoute> : <NotFound />;
 
-  // Unconverted routes retain their existing provider and behavior.
-  const usesStaticPreview = PREVIEW_WORKSPACES.includes(requestedItem?.workspace) ||
-    (active === 'dashboard' && PREVIEW_WORKSPACES.includes(selected)) ||
-    ['employees', 'org-view', 'time-management', 'calendar', 'task-box', 'helpdesk', 'hr-policies', 'settings'].includes(active);
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
-    {usesStaticPreview ? content : <AppDataProvider key={user.id}>{content}</AppDataProvider>}
+    {content}
   </DashboardLayout>;
 }
 
-function RouteContent({ item }) {
-  let content;
-  if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<EmployeeDashboard />} />;
-  else if (item.id === 'admin/roles') content = <RoleAdministration />;
-  else if (item.id === 'admin/accounts') content = <StaffAdministration accounts />;
-  else if (item.id === 'admin/audit') content = <AccessAudit />;
-  else {
-    const PageComponent = PAGE_COMPONENTS[item.id];
-    content = PageComponent ? <PageComponent key={item.id} /> : <PageStub key={item.id} title={item.label} />;
+function RouteContent({ item, selection }) {
+  if (item.id === 'dashboard') {
+    return <DashboardHome employeeDashboard={<PageBoundary label="Employee dashboard" dashboard>
+      <EmployeeDashboard />
+    </PageBoundary>} />;
   }
-  return <Suspense fallback={<div className="nx-page-loading"><div className="nx-page-loading__spinner" /></div>}>{content}</Suspense>;
+  const PageComponent = PAGE_COMPONENTS[item.id];
+  const params = new URLSearchParams(selection);
+  return PageComponent ? <PageComponent
+    initialItemId={params.get('item')} initialSection={params.get('section')} /> : <NotFound />;
 }

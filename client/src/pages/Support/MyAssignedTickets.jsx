@@ -85,12 +85,12 @@ function ResponseActions({ ticket }) {
   </>;
 }
 
-export function MyAssignedTickets({ state = 'ready' }) {
+export function MyAssignedTickets({ state = 'ready', initialItemId }) {
   const pageState = state === 'ready' && !assignedTickets.length ? 'empty' : state;
 
   return <SupportPage title="My Assigned Tickets" state={pageState} empty="There are no assigned tickets to show."
     className="support-assigned">
-    <TicketWorkspace tickets={assignedTickets} title={`Assigned to ${agentName}`}>
+    <TicketWorkspace tickets={assignedTickets} title={`Assigned to ${agentName}`} initialItemId={initialItemId}>
       {ticket => <ResponseActions key={ticket.id} ticket={ticket} />}
     </TicketWorkspace>
   </SupportPage>;

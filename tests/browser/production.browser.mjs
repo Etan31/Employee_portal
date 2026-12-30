@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { chromium } from 'playwright';
+
+// Serve the compiled SPA through Express. Only the upstream identity provider is a fixture.
+const user = { id: '00000000-0000-0000-0000-000000000101', email: 'staff@example.test', role: 'authenticated', aud: 'authenticated' };
+const key = 'sb_publishable_fixture';
+const calls = [];
+let onboarding = false;
+const provider = createServer((req, res) => {
+  const path = new URL(req.url, 'http://localhost').pathname;
+  calls.push(req.method + ' ' + path);
+  req.resume();
+  if (req.headers.apikey !== key || req.headers.cookie) return res.writeHead(403).end();
+  res.setHeader('Set-Cookie', 'discard=' + key);
+  res.setHeader('Content-Type', 'application/json');
+  if (path === '/auth/v1/token') return res.end(JSON.stringify({
+    access_token: 'fixture-token', refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 3600, user,
+  }));
+  if (!req.headers.authorization) return res.writeHead(401).end();
+  if (path === '/auth/v1/user') return res.end(JSON.stringify(user));
+  if (path === '/rest/v1/rpc/get_access_context') return res.end(JSON.stringify({
+    active: !onboarding, onboarding, profile: user, roles: [{ code: 'employee', name: 'Employee' }],
+    permissions: ['dashboard.read', 'org.read'],
+  }));
+  if (path === '/rest/v1/rpc/accept_staff_invitation') onboarding = false;
+  else if (path !== '/auth/v1/logout') return res.writeHead(404).end();
+  res.writeHead(204).end();
+});
+
+let browser, api;
+try {
+  provider.listen(0, '127.0.0.1');
+  await once(provider, 'listening');
+  process.env.SUPABASE_URL = 'http://127.0.0.1:' + provider.address().port;
+  process.env.SUPABASE_PUBLISHABLE_KEY = key;
+  process.env.SUPABASE_SECRET_KEY = 'server-only-fixture';
+  delete process.env.VERCEL;
+  const { default: app } = await import('../../server/app.js');
+  api = app.listen(0, '127.0.0.1');
+  await once(api, 'listening');
+  const origin = 'http://127.0.0.1:' + api.address().port;
+  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  const page = await browser.newPage({ viewport: { width: 320, height: 400 }, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin || request.headers().apikey || url.searchParams.has('apikey')) {
+      errors.push('Unexpected external or keyed request');
+      return route.abort();
+    }
+    return route.continue();
+  });
+  async function checkStorage() {
+    assert.equal(await page.evaluate(() => /sb_(publishable|secret)_|server-only-fixture|api[_-]?key/i.test(
+      JSON.stringify([localStorage, sessionStorage]))), false);
+    assert.deepEqual(await page.context().cookies(), []);
+    assert.deepEqual(errors, []);
+  }
+
+  await page.goto(origin + '/#/org-view');
+  await page.getByLabel('Email', { exact: true }).fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill('fixture-password');
+  await page.getByRole('button', { name: 'Log In' }).click();
+  const summary = page.getByRole('definition').first();
+  await summary.waitFor();
+  await page.reload();
+  await summary.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+    [...document.querySelectorAll('.org-preview-summary dt')].every(el => el.scrollWidth <= el.clientWidth + 1)), true);
+  await checkStorage();
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Logout' }).click();
+  await page.getByRole('button', { name: 'Log In' }).waitFor();
+  assert.ok(calls.includes('POST /auth/v1/logout'));
+
+  // Supply a synthetic invitation callback without opening a mailbox or consuming a real invite.
+  onboarding = true;
+  await page.goto(origin + '/');
+  await page.goto(origin + '/?callback=1#access_token=invite&refresh_token=refresh&expires_in=3600&token_type=bearer&type=invite');
+  await page.getByLabel('New password').fill('example-password');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Complete account setup' }).click();
+  await page.getByRole('heading', { name: 'Employee dashboard' }).waitFor();
+  assert.ok(calls.includes('GET /auth/v1/user') && calls.includes('PUT /auth/v1/user'));
+  assert.equal(onboarding, false);
+  assert.equal(page.url().includes('access_token'), false);
+  await checkStorage();
+  console.log('PASS production sign-in, narrow organization view, session reload, logout and invitation callback through Express');
+} finally {
+  await browser?.close();
+  api?.close();
+  provider.close();
+}

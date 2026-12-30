@@ -1,0 +1,61 @@
+.rdp-root.nx-month-picker {
+  container: month-picker / inline-size;
+  --rdp-accent-color: var(--nx-primary);
+  --rdp-day-width: auto;
+  --rdp-day-height: max(44px, 1.5rem);
+  --rdp-day_button-height: var(--rdp-day-height);
+  --rdp-day_button-width: 100%;
+  --rdp-day_button-border-radius: var(--nx-radius-sm);
+  --rdp-nav_button-width: 44px;
+  --rdp-nav_button-height: 44px;
+  --rdp-nav-height: 44px;
+  --rdp-weekday-opacity: 1;
+}
+
+.nx-month-picker .rdp-months { display: block; max-width: none; }
+.nx-month-picker .rdp-month {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.nx-month-picker[data-nav-layout='around'] .rdp-month { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.nx-month-picker.rdp-root[data-nav-layout] :is(.rdp-nav, .rdp-button_previous, .rdp-button_next) {
+  position: static;
+  border-radius: var(--nx-radius-sm);
+}
+.nx-month-picker.rdp-root[data-nav-layout] .rdp-month_caption {
+  margin: 0;
+  height: auto;
+  align-items: center;
+  font-size: var(--nx-fs-md);
+}
+.nx-month-picker .rdp-caption_label { white-space: normal; overflow-wrap: anywhere; }
+.nx-month-picker .rdp-weekday { font-size: var(--nx-fs-xs); white-space: nowrap; }
+
+.nx-month-scroll {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-padding-inline: var(--nx-sp-1);
+}
+.nx-month-scroll .rdp-month_grid {
+  table-layout: fixed;
+  width: 100%;
+  min-width: calc(7 * max(44px, 1.4rem) + 8 * var(--day-gap, 0px));
+}
+.nx-month-scroll .rdp-day_button {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nx-month-scroll:focus-visible,
+.nx-month-scroll .rdp-day_button:focus-visible { outline-offset: -2px; }
+
+@container month-picker (max-width: calc(6.5rem + 88px)) {
+  .nx-month-picker .rdp-month_caption {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-content: center;
+    text-align: center;
+  }
+  .nx-month-picker .rdp-button_next { grid-column: -2; }
+  .nx-month-picker .rdp-nav { grid-column: 1 / -1; justify-content: space-between; }
+}
