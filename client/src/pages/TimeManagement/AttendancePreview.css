@@ -1,6 +1,7 @@
-html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
-  overflow: hidden;
-  overscroll-behavior: none;
+.nx-content:has(> .nx-dashboard-grid > .attendance-preview) {
+  container: time-page / size;
+  display: flex;
+  flex-direction: column;
 }
 
 .attendance-preview {
@@ -10,6 +11,7 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
   max-width: 1360px;
   margin-inline: auto;
   color: var(--nx-text);
+  overflow-wrap: anywhere;
 }
 
 .attendance-preview,
@@ -96,14 +98,11 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
   gap: var(--nx-sp-4);
 }
 
-@media (min-height: 581px) {
-  .nx-content:has(> .nx-dashboard-grid > .attendance-preview) {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 0;
-    overflow: clip;
-  }
+.attendance-preview > [role='tabpanel']:focus-visible { outline-offset: -2px; }
 
+/* Budget for the breadcrumb, wrapping heading and tabs at the user's text size.
+   In shorter workspaces the shell scrolls the whole page as one document. */
+@container time-page (min-height: 30rem) {
   .nx-dashboard-grid:has(> .attendance-preview) {
     flex: 1;
     min-height: 0;
@@ -120,9 +119,8 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 
   .nx-dashboard-grid > .attendance-preview > [role='tabpanel']:not([hidden]) {
     flex: 1;
-    min-height: 0;
-    overflow: hidden auto;
-    overscroll-behavior-y: contain;
+    min-height: 12rem;
+    overflow: auto;
     scrollbar-gutter: stable;
     scroll-padding-block: var(--nx-sp-2);
     padding: var(--nx-sp-1) var(--nx-sp-1) var(--nx-sp-4);
@@ -138,7 +136,6 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
   .nx-content:has(> .nx-dashboard-grid > .attendance-preview) { padding-top: var(--nx-sp-2); }
   .nx-content:has(> .nx-dashboard-grid > .attendance-preview) > .nx-shell-breadcrumb { margin-bottom: var(--nx-sp-1); }
   .attendance-preview-page-heading { gap: var(--nx-sp-1) var(--nx-sp-2); }
-  .attendance-preview-page-heading p { display: none; }
   .attendance-preview-section-tab { margin: var(--nx-sp-2) 0 var(--nx-sp-1); }
 }
 
@@ -270,6 +267,8 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 .attendance-preview-plot { position: relative; min-width: 0; height: 196px; overflow: clip; }
 .attendance-preview-period-note { margin-top: var(--nx-sp-3); }
 .attendance-preview-chart-values { margin-top: var(--nx-sp-2); }
+.attendance-preview-chart-values .nx-preview-table-wrap:focus-visible { outline-offset: -2px; }
+.attendance-preview-chart-values table { overflow-wrap: normal; }
 .attendance-preview-chart-values summary {
   display: flex;
   align-items: center;
@@ -352,7 +351,7 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
   background: var(--nx-surface-2);
 }
 
-@container attendance-preview (max-width: 680px) {
+@container attendance-preview (max-width: 42.5rem) {
   .attendance-preview-shift { grid-template-columns: minmax(0, 1fr); gap: var(--nx-sp-3); }
   .attendance-preview-clock {
     border-inline-start: 0;
@@ -385,9 +384,20 @@ html:has(.nx-content > .nx-dashboard-grid > .attendance-preview) {
 
 @container attendance-preview (max-width: 440px) {
   .attendance-preview-panel { padding: var(--nx-sp-3); }
+  .attendance-preview-plot { height: 164px; }
+}
+
+@container attendance-preview (max-width: 27.5rem) {
   .attendance-preview-punches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .attendance-preview-punches > :first-child { grid-column: 1 / -1; }
-  .attendance-preview-plot { height: 164px; }
+}
+
+@container attendance-preview (max-width: 16rem) {
+  .attendance-preview-page-heading h1 { font-size: var(--nx-fs-xl); }
+  .attendance-preview-punches dd { text-wrap: balance; }
+  .attendance-preview-punches,
+  .attendance-preview-history-table tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .attendance-preview-history-table td:last-child { text-align: start; }
 }
 
 @media (max-width: 560px) {

@@ -80,14 +80,16 @@ function HoursTrend({ selected, onSelect }) {
     {sample.note && <p className="attendance-preview-meta attendance-preview-period-note">{sample.note}</p>}
     <details className="attendance-preview-chart-values">
       <summary>View chart values <ChevronRight size={16} aria-hidden="true" /></summary>
-      <table>
-        <caption className="nx-sr-only">Recorded and scheduled hours, {sample.period}</caption>
-        <thead><tr><th scope="col">Period</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
-        <tbody>{values.map(value => <tr key={value.dateLabel}>
-          <th scope="row">{value.date ? <time dateTime={value.date}>{value.dateLabel}</time> : value.dateLabel}</th>
-          <td>{hours(value.recorded)}</td><td>{hours(value.scheduled)}</td>
-        </tr>)}</tbody>
-      </table>
+      <div className="nx-preview-table-wrap" role="region" aria-label="Hours trend values" tabIndex={0}>
+        <table>
+          <caption className="nx-sr-only">Recorded and scheduled hours, {sample.period}</caption>
+          <thead><tr><th scope="col">Period</th><th scope="col">Recorded</th><th scope="col">Scheduled</th></tr></thead>
+          <tbody>{values.map(value => <tr key={value.dateLabel}>
+            <th scope="row">{value.date ? <time dateTime={value.date}>{value.dateLabel}</time> : value.dateLabel}</th>
+            <td>{hours(value.recorded)}</td><td>{hours(value.scheduled)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
     </details>
   </section>;
 }
