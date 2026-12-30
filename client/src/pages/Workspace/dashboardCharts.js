@@ -1,6 +1,8 @@
 const chartFonts = new WeakMap();
 const fontLoads = new WeakSet();
 
+export const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
+
 const dashboardTypography = {
   id: 'nexusDashboardTypography',
   beforeUpdate(chart) {

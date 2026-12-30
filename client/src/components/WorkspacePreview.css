@@ -13,6 +13,15 @@
   overflow-wrap: anywhere;
 }
 
+.nx-workspace-chart-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--nx-surface-2);
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-sm);
+}
+
 .nx-workspace-preview__header {
   display: flex;
   align-items: flex-start;

@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js';
-import { Bar } from 'react-chartjs-2';
+import { lazy, useState } from 'react';
 import { Activity, ArrowRight, ChevronRight, KeyRound, ShieldCheck, Users } from 'lucide-react';
 import {
   LabeledRows, MetricRow, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading,
@@ -10,13 +8,12 @@ import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { accountSummary, asOf, auditEvents, roleDistribution, services } from '../../data/sampleAdmin.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
-import { dashboardChartProps } from '../Workspace/dashboardCharts.js';
 import { formatAmount, isAmount, textOr } from '../Workspace/dashboardValues.js';
 import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { AdminPage } from './AdminPage.jsx';
 import './AdminDashboard.css';
 
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
+const RoleDistributionChart = lazy(() => import('./RoleDistributionChart.jsx'));
 
 const workspace = WORKSPACES.find(({ id }) => id === 'admin');
 const routes = {
@@ -39,41 +36,6 @@ const serviceTones = { Healthy: 'positive', Degraded: 'warning', Unavailable: 'n
 const roles = (roleDistribution ?? []).map(item => ({
   role: textOr(item?.role, 'Role unavailable'), count: isAmount(item?.count) ? item.count : null,
 }));
-
-const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
-const roleChart = {
-  data: {
-    labels: roles.map(({ role }) => role),
-    datasets: [{
-      label: 'Assignments',
-      data: roles.map(({ count }) => count),
-      backgroundColor: chartColor('--nx-primary'),
-      hoverBackgroundColor: chartColor('--nx-primary-700'),
-      borderRadius: 4,
-      maxBarThickness: 18,
-    }],
-  },
-  ...dashboardChartProps({
-    animation: false,
-    indexAxis: 'y',
-    maintainAspectRatio: false,
-    interaction: { mode: 'index', intersect: false },
-    plugins: { legend: { display: false } },
-    scales: {
-      x: {
-        beginAtZero: true,
-        border: { display: false },
-        grid: { color: chartColor('--nx-border') },
-        ticks: { color: chartColor('--nx-text-soft'), precision: 0, maxTicksLimit: 5 },
-      },
-      y: {
-        border: { display: false },
-        grid: { display: false },
-        ticks: { autoSkip: false, color: chartColor('--nx-text-soft') },
-      },
-    },
-  }),
-};
 
 function DashboardPanel({ id, icon, title, route, children }) {
   return <section className="admin-panel adash-panel" aria-labelledby={id}>
@@ -100,7 +62,7 @@ function RolesPanel() {
     {roles.some(({ count }) => count != null) ? <>
       <p className="adash-note">One account can have several roles.</p>
       <WorkspaceChart className="adash-role-chart">
-        <Bar {...roleChart} role="img" aria-label="Assignments by role. Open View role counts for the values." />
+        <RoleDistributionChart roles={roles} />
       </WorkspaceChart>
       <p className="adash-role-unit" aria-hidden="true">Assignments</p>
       <details className="adash-role-values">

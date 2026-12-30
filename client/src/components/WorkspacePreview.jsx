@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, Suspense } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { ChartFrame, PreviewFeedback } from './PreviewUI.jsx';
 import './WorkspacePreview.css';
@@ -18,9 +18,15 @@ export class WorkspaceChart extends Component {
   }
 
   render() {
-    return this.state.unavailable
-      ? <PreviewFeedback kind="unavailable" title="Chart unavailable">The values are listed on this page.</PreviewFeedback>
-      : <ChartFrame className={this.props.className}>{this.props.children}</ChartFrame>;
+    if (this.state.unavailable) {
+      return <PreviewFeedback kind="unavailable" title="Chart unavailable">The values are listed on this page.</PreviewFeedback>;
+    }
+    // Reserve the plot's normal dimensions while its module loads.
+    return <ChartFrame className={this.props.className}>
+      <Suspense fallback={<span className="nx-workspace-chart-loading" role="status">Loading chart…</span>}>
+        {this.props.children}
+      </Suspense>
+    </ChartFrame>;
   }
 }
 

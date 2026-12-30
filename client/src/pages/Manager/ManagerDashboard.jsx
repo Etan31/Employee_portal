@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { CategoryScale, Chart as ChartJS, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js';
-import { Line } from 'react-chartjs-2';
+import { lazy, useState } from 'react';
 import { Activity, ArrowRight, ChevronRight, ClipboardList, FileClock, ListChecks, Users } from 'lucide-react';
 import {
   LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading,
@@ -9,13 +7,12 @@ import { ROUTES, WORKSPACES } from '../../data/nav.js';
 import { attendanceTrend, coverage, exceptions, pendingLeave, reportPeriod, snapshot, team, workload } from '../../data/sampleManager.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
-import { dashboardChartProps } from '../Workspace/dashboardCharts.js';
 import { formatAmount, hasBreakdown, isAmount, textOr } from '../Workspace/dashboardValues.js';
 import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { ManagerChart, ManagerPage } from './ManagerPage.jsx';
 import './ManagerDashboard.css';
 
-ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Tooltip);
+const AttendanceTrendChart = lazy(() => import('./AttendanceTrendChart.jsx'));
 
 const workspace = WORKSPACES.find(({ id }) => id === 'manager');
 const routes = {
@@ -28,50 +25,12 @@ const routes = {
   employee: ROUTES.find(({ id }) => id === 'my-dashboard'),
 };
 
-const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
 const total = coverage?.total;
 const trend = (attendanceTrend ?? []).map(item => ({
   day: textOr(item?.day, 'Day unknown'), value: isAmount(item?.value) ? item.value : null,
 }));
 const showTotal = isAmount(total) && trend.every(({ value }) => value == null || value <= total);
 const shiftCount = value => showTotal ? `${formatAmount(value)} of ${formatAmount(total)}` : formatAmount(value);
-const trendData = {
-  labels: trend.map(({ day }) => day),
-  datasets: [{
-    label: 'Direct reports on shift',
-    data: trend.map(({ value }) => value),
-    borderColor: chartColor('--nx-primary'),
-    backgroundColor: chartColor('--nx-primary'),
-    pointRadius: 4,
-    pointHoverRadius: 6,
-    clip: 6,
-    tension: 0.22,
-  }],
-};
-const trendChartProps = dashboardChartProps({
-  animation: false,
-  responsive: true,
-  maintainAspectRatio: false,
-  interaction: { mode: 'index', intersect: false },
-  plugins: {
-    legend: { display: false },
-    tooltip: { callbacks: { label: ({ raw }) => `${shiftCount(raw)} on shift` } },
-  },
-  scales: {
-    x: {
-      grid: { display: false },
-      border: { color: chartColor('--nx-border-strong') },
-      ticks: { color: chartColor('--nx-text-soft'), maxRotation: 0 },
-    },
-    y: {
-      min: 0,
-      max: showTotal && total > 0 ? total : undefined,
-      border: { display: false },
-      grid: { color: chartColor('--nx-border') },
-      ticks: { precision: 0, maxTicksLimit: 7, color: chartColor('--nx-text-soft') },
-    },
-  },
-});
 
 function ToolLink({ route, children }) {
   return <a className="mdash-link" href={route.route}>{children}<ArrowRight size={15} aria-hidden="true" /></a>;
@@ -157,8 +116,7 @@ function TrendPanel() {
     <p className="mdash-panel-note">Direct reports on shift · {reportPeriod}</p>
     {trend.some(({ value }) => value != null) ? <>
       <ManagerChart className="mdash-chart">
-        <Line data={trendData} {...trendChartProps} role="img"
-          aria-label="Daily direct reports on shift. Values also appear below the chart." />
+        <AttendanceTrendChart trend={trend} max={showTotal && total > 0 ? total : undefined} shiftCount={shiftCount} />
       </ManagerChart>
       <dl className="mdash-trend-values" aria-label="Daily direct reports on shift">
         {trend.map(({ day, value }, index) => <div key={index}>

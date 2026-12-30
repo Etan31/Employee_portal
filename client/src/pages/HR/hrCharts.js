@@ -1,5 +1,5 @@
-import { departments, leaveDistribution, leaveTrend } from '../../data/sampleHR.js';
-import { categoryTick, isAmount, textOr } from '../Workspace/dashboardValues.js';
+import { leaveTrend } from '../../data/sampleHR.js';
+import { departmentValues, leaveTypeValues } from './hrValues.js';
 
 const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();
 const labelAxis = {
@@ -48,12 +48,16 @@ function comparisonOptions(unit) {
   };
 }
 
-export const departmentValues = (departments ?? []).map(item => ({
-  label: textOr(item?.name, 'Department unavailable'), amount: isAmount(item?.count) ? item.count : null,
-}));
-export const leaveTypeValues = (leaveDistribution ?? []).map(item => ({
-  label: textOr(item?.label, 'Leave type unavailable'), amount: isAmount(item?.hours) ? item.hours : null,
-}));
+// Keep the full category in the tooltip and in the accompanying list.
+function categoryTick(value) {
+  const label = this.getLabelForValue(value);
+  const limit = this.chart.width < 300 ? 16 : 24;
+  const letters = Array.from(label);
+  if (letters.length <= limit) return label;
+  const words = label.split(' ');
+  if (words.length === 2 && words.every(word => word.length <= limit)) return words;
+  return letters.slice(0, limit - 1).join('') + '…';
+}
 
 // The dashboard and the report share a single headcount series and axis configuration.
 export const headcountData = comparisonData(departmentValues, 'Active employees');

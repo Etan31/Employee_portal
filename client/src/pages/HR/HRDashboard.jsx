@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js';
-import { Bar } from 'react-chartjs-2';
+import { lazy, useState } from 'react';
 import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, GitBranch, Users, Wallet } from 'lucide-react';
 import { LabeledRows, MetricRow, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
@@ -10,16 +8,13 @@ import {
 } from '../../data/sampleHR.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
-import { dashboardChartProps } from '../Workspace/dashboardCharts.js';
 import { formatAmount, hasBreakdown, isAmount, textOr } from '../Workspace/dashboardValues.js';
 import { RecordLink } from '../Workspace/RecordLink.jsx';
 import { HRChart, HRPage } from './HRPage.jsx';
-import { departmentValues, headcountData, headcountOptions, leaveTypeValues } from './hrCharts.js';
+import { departmentValues, leaveTypeValues } from './hrValues.js';
 import './HRDashboard.css';
 
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
-
-const headcountChartProps = dashboardChartProps(headcountOptions);
+const HeadcountChart = lazy(() => import('./HeadcountChart.jsx'));
 
 const workspace = WORKSPACES.find(({ id }) => id === 'hr');
 const routes = {
@@ -62,8 +57,7 @@ function HeadcountPanel() {
       : 'Active headcount unavailable'}</p>
     {departmentValues.some(({ amount }) => amount != null) ? <>
       <HRChart className="hrdash-chart">
-        <Bar data={headcountData} {...headcountChartProps} role="img"
-          aria-label="Active employee counts by department. Open View department counts for the values." />
+        <HeadcountChart />
       </HRChart>
       <details className="hrdash-chart-values">
         <summary>View department counts<ChevronRight size={16} aria-hidden="true" /></summary>
