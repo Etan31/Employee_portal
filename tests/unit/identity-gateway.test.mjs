@@ -22,6 +22,13 @@ test('only approved identity requests reach Supabase and keys never reach the br
     upstream.push({ path: req.url, method: req.method, headers: req.headers, body: text && JSON.parse(text) });
     res.setHeader('Set-Cookie', 'key=' + key);
     res.setHeader('apikey', key);
+    if (req.url.startsWith('/auth/v1/recover')) {
+      const { email } = upstream.at(-1).body;
+      if (email === 'unknown@example.test') return res.writeHead(404).end(JSON.stringify({ error_code: 'user_not_found' }));
+      if (email === 'busy@example.test') return res.writeHead(429).end(JSON.stringify({ message: 'private' }));
+      if (email === 'broken@example.test') return res.writeHead(500).end(JSON.stringify({ message: 'private' }));
+      return res.end(JSON.stringify({ email }));
+    }
     if (req.headers.authorization === 'Bearer unavailable') {
       res.writeHead(503).end(JSON.stringify({ message: key }));
     } else if (req.url.includes('/logout') || req.url.endsWith('accept_staff_invitation')) {
@@ -34,6 +41,7 @@ test('only approved identity requests reach Supabase and keys never reach the br
   process.env.SUPABASE_URL = 'http://127.0.0.1:' + service.address().port;
   process.env.SUPABASE_PUBLISHABLE_KEY = ` ${key} `;
   process.env.SUPABASE_SECRET_KEY = 'server-only-fixture';
+  process.env.PASSWORD_RESET_REDIRECT_URL = 'https://portal.example.test/';
   const { default: app } = await import('../../server/app.js');
   const api = app.listen(0, '127.0.0.1');
   await once(api, 'listening');
@@ -49,13 +57,27 @@ test('only approved identity requests reach Supabase and keys never reach the br
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal(response.headers.get('set-cookie'), null);
     assert.equal(response.headers.get('apikey'), null);
-    assert.doesNotMatch(await response.text(), /sb_publishable_|server-only-fixture/);
+    const text = await response.text();
+    assert.doesNotMatch(text, /sb_publishable_|server-only-fixture|private/);
+    return text;
   }
 
   await call('/rest/v1/rpc/get_access_context', 401, {}, '');
   await call('/auth/v1/token?grant_type=unsupported', 400, {});
   await call('/rest/v1/rpc/set_user_roles', 404, {});
+  await call('/auth/v1/recover', 400, { email: 'invalid' });
+  await call('/auth/v1/recover', 400, { email: ['user@example.test'] });
   assert.equal(upstream.length, 0);
+  const sent = await call('/auth/v1/recover?redirect_to=https://ignored.example', 200, {
+    email: ' staff@example.test ', redirect_to: 'https://ignored.example', password: 'ignored',
+  });
+  assert.equal(upstream.at(-1).path, '/auth/v1/recover?redirect_to=https%3A%2F%2Fportal.example.test%2F');
+  assert.equal(upstream.at(-1).headers.authorization, undefined);
+  assert.deepEqual(upstream.at(-1).body, { email: 'staff@example.test' });
+  assert.equal(sent, '{}');
+  assert.equal(await call('/auth/v1/recover', 200, { email: 'unknown@example.test' }), sent);
+  await call('/auth/v1/recover', 429, { email: 'busy@example.test' });
+  await call('/auth/v1/recover', 503, { email: 'broken@example.test' });
   const password = { email: 'staff@example.test', password: 'test-password' };
   await call('/auth/v1/token?grant_type=password', 200, { ...password, subject: 'ignore' });
   assert.deepEqual(upstream.at(-1).body, password);
