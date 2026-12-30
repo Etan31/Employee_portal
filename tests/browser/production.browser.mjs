@@ -15,6 +15,7 @@ const provider = createServer((req, res) => {
   if (req.headers.apikey !== key || req.headers.cookie) return res.writeHead(403).end();
   res.setHeader('Set-Cookie', 'discard=' + key);
   res.setHeader('Content-Type', 'application/json');
+  if (path === '/auth/v1/recover') return res.end('{}');
   if (path === '/auth/v1/token') return res.end(JSON.stringify({
     access_token: 'fixture-token', refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 3600, user,
   }));
@@ -96,6 +97,34 @@ try {
   await page.getByRole('menuitem', { name: 'Logout' }).click();
   await page.getByRole('button', { name: 'Log In' }).waitFor();
   assert.ok(calls.includes('POST /auth/v1/logout'));
+
+  // Go through the compiled client, Express and a synthetic Supabase callback.
+  await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await page.getByLabel('Work email').fill(user.email);
+  await page.getByRole('button', { name: 'Send reset link' }).click();
+  await page.getByRole('heading', { name: 'Check your inbox' }).waitFor();
+  assert.ok(calls.includes('POST /auth/v1/recover'));
+  const start = calls.length;
+  await page.goto(origin + '/?callback=1#access_token=reset&refresh_token=temp&expires_in=3600&token_type=bearer&type=recovery');
+  await page.getByLabel('New password', { exact: true }).fill('new-example-password');
+  await page.getByLabel('Confirm password', { exact: true }).fill('new-example-password');
+  await page.getByRole('button', { name: 'Reset password' }).click();
+  await page.getByRole('heading', { name: 'Password updated' }).waitFor();
+  assert.equal(page.url(), origin + '/#/reset-password');
+  assert.deepEqual(calls.slice(start), ['GET /auth/v1/user', 'PUT /auth/v1/user', 'POST /auth/v1/logout']);
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), sessionKey), null);
+  await page.getByRole('link', { name: 'Back to login' }).click();
+  await page.getByLabel('Email', { exact: true }).fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill('new-example-password');
+  await page.getByRole('button', { name: 'Log In' }).click();
+  // The signed-out user originally requested the permitted organization page.
+  await page.waitForURL('**/#/org-view');
+  await summary.waitFor();
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Logout' }).click();
+  await page.getByRole('button', { name: 'Log In' }).waitFor();
+  await checkStorage();
+  console.log('PASS production recovery through Express and fresh sign-in');
 
   // Supply a synthetic invitation callback without opening a mailbox or consuming a real invite.
   onboarding = true;
