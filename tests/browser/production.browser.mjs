@@ -42,7 +42,8 @@ try {
   await once(api, 'listening');
   const origin = 'http://127.0.0.1:' + api.address().port;
   browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
-  const page = await browser.newPage({ viewport: { width: 320, height: 400 }, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 320, height: 400 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -68,8 +69,25 @@ try {
   await page.getByRole('button', { name: 'Log In' }).click();
   const summary = page.getByRole('definition').first();
   await summary.waitFor();
+
+  const sessionKey = await page.evaluate(() => Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k)));
+  assert.ok(sessionKey);
+  const lockName = `lock:${sessionKey}`;
+  const otherTab = await context.newPage();
+  await otherTab.goto(origin + '/health');
+  // Hold the browser lock an older SDK would use until the other tab closes.
+  await otherTab.evaluate(name => new Promise((acquired, reject) => {
+    navigator.locks.request(name, { signal: AbortSignal.timeout(3000) }, () => new Promise(() => acquired())).catch(reject);
+  }), lockName);
   await page.reload();
   await summary.waitFor();
+  const stillHeld = await otherTab.evaluate(async name => {
+    const { held } = await navigator.locks.query();
+    return held.some(lock => lock.name === name);
+  }, lockName);
+  assert.ok(stillHeld, 'session restoration must leave the other tab holding its lock');
+  await otherTab.close();
+
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
     [...document.querySelectorAll('.org-preview-summary dt')].every(el => el.scrollWidth <= el.clientWidth + 1)), true);

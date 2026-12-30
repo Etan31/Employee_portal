@@ -32,7 +32,7 @@ test('only approved identity requests reach Supabase and keys never reach the br
   await once(service, 'listening');
   t.after(() => service.close());
   process.env.SUPABASE_URL = 'http://127.0.0.1:' + service.address().port;
-  process.env.SUPABASE_PUBLISHABLE_KEY = key;
+  process.env.SUPABASE_PUBLISHABLE_KEY = ` ${key} `;
   process.env.SUPABASE_SECRET_KEY = 'server-only-fixture';
   const { default: app } = await import('../../server/app.js');
   const api = app.listen(0, '127.0.0.1');

@@ -1,4 +1,5 @@
 import express from 'express';
+import { logger } from '../utils/logger.js';
 
 // These are the only Supabase operations required by sign-in and invitation setup.
 // Supply a publishable key server-side. Database authorization still runs as the user.
@@ -7,6 +8,15 @@ export function identityRouter({
   publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY,
   request = fetch,
 } = {}) {
+  const upstreamKey = publishableKey?.trim();
+  const hasPublishableKey = upstreamKey?.startsWith('sb_publishable_');
+  if (!projectUrl) logger.warn('Set SUPABASE_URL to enable the identity gateway.');
+  if (!hasPublishableKey) {
+    logger.warn(upstreamKey
+      ? 'SUPABASE_PUBLISHABLE_KEY must start with sb_publishable_.'
+      : 'Set SUPABASE_PUBLISHABLE_KEY to enable the identity gateway.');
+  }
+
   const router = express.Router();
   router.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -16,10 +26,10 @@ export function identityRouter({
   router.use((_error, _req, res, _next) => res.status(400).json({ message: 'Invalid request body.' }));
 
   async function send(req, res, path, body, authenticated = true) {
-    if (!projectUrl || !publishableKey?.startsWith('sb_publishable_')) {
+    if (!projectUrl || !hasPublishableKey) {
       return res.status(503).json({ message: 'Account services are not configured.' });
     }
-    const headers = { apikey: publishableKey, 'Content-Type': 'application/json' };
+    const headers = { apikey: upstreamKey, 'Content-Type': 'application/json' };
     if (authenticated) {
       const authorization = req.get('Authorization');
       if (!/^Bearer \S+$/i.test(authorization || '')) {
@@ -35,7 +45,7 @@ export function identityRouter({
       // Never relay upstream cookies, redirects, debug headers or raw service errors.
       if (response.status === 204) return res.status(204).end();
       const text = await response.text();
-      if (text.includes(publishableKey)) throw new Error('Unexpected identity response');
+      if (text.includes(upstreamKey)) throw new Error('Unexpected identity response');
       const payload = text ? JSON.parse(text) : null;
       if (!response.ok) {
         const code = payload?.code === '42501' ? '42501' : undefined;
