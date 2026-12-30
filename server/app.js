@@ -14,12 +14,20 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+const clientOrigin = process.env.CLIENT_URL?.trim();
 const corsOptions = {
-  origin: (process.env.ALLOWED_ORIGINS || process.env.RENDER_EXTERNAL_URL || "http://localhost:5173")
-    .split(",")
-    .map((origin) => origin.trim()),
+  origin: clientOrigin ? [clientOrigin] :
+    (process.env.ALLOWED_ORIGINS || process.env.RENDER_EXTERNAL_URL || "http://localhost:5173")
+      .split(",")
+      .map((origin) => origin.trim()),
   credentials: true,
 };
+
+const connectSources = ["'self'"];
+if (URL.canParse(process.env.VITE_API_URL)) {
+  const apiUrl = new URL(process.env.VITE_API_URL);
+  if (["http:", "https:"].includes(apiUrl.protocol)) connectSources.push(apiUrl.origin);
+}
 
 // Baseline security headers (no external dependency). Applied to every response.
 app.use((req, res, next) => {
@@ -37,7 +45,7 @@ app.use((req, res, next) => {
       "img-src 'self' data: https:",
       "media-src 'self'",
       "style-src 'self' 'unsafe-inline'",
-      "connect-src 'self'",
+      `connect-src ${connectSources.join(" ")}`,
     ].join("; "),
   );
   next();

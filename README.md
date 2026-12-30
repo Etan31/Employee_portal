@@ -73,9 +73,10 @@ Copy `.env.example` to an ignored root `.env` and fill it in locally. Configure 
 - `SUPABASE_URL` identifies the project. The build uses its project reference to name the existing user session.
 - `SUPABASE_PUBLISHABLE_KEY` is required for sign-in, refresh, access checks and invitation acceptance through `/api/identity`. Use a current publishable key. Remove old client-prefixed keys from local and hosted environments.
 - `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_KEY`) is for privileged server operations only. Keep both API keys on the server, out of frontend variables, cookies and browser storage.
-- Set `ALLOWED_ORIGINS`, `INVITATION_REDIRECT_URL`, `PORT` and `NODE_ENV` for each deployment. Allowlist the portal root in Supabase Auth.
+- For a separate frontend and API, set `CLIENT_URL` to the frontend origin on the API host and `VITE_API_URL` to the API origin when building the frontend. Use scheme, hostname and any port, without a path. If Express serves the frontend, set `VITE_API_URL` at runtime too. Leave `VITE_API_URL` blank to use the portal's origin and the Vite proxy in development.
+- Set `INVITATION_REDIRECT_URL`, `PORT` and `NODE_ENV` for each deployment. Allowlist the portal root in Supabase Auth.
 
-The same-origin identity gateway adds the publishable key upstream and passes the user's bearer token for authenticated requests. The SDK keeps its user-specific session across reloads. The client omits cookies on identity requests.
+The identity gateway adds the publishable key upstream and passes the user's bearer token for authenticated requests. The SDK keeps its user-specific session across reloads. The Axios client enables credentials for access checks and invitation acceptance.
 
 ## Local development
 

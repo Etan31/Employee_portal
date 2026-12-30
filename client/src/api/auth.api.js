@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient.js';
+import { api } from './api.js';
 
 export async function loginUser({ email, password }) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -15,19 +16,18 @@ async function identityRequest(operation) {
   const { data: { session }, error } = await supabase.auth.getSession();
   if (error) throw error;
   if (!session) throw new Error('Sign in again to continue.');
-  const response = await fetch(`/api/identity/rest/v1/rpc/${operation}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${session.access_token}` },
-    credentials: 'omit',
-    cache: 'no-store',
+  const { status, data } = await api.post(`/api/identity/rest/v1/rpc/${operation}`, null, {
+    headers: { Authorization: `Bearer ${session.access_token}`, 'Cache-Control': 'no-store' },
     signal: AbortSignal.timeout(15000),
+    responseType: 'json',
+    transitional: { silentJSONParsing: false },
+    validateStatus: () => true,
   });
-  if (response.status === 204) return null;
-  const payload = await response.json();
-  if (!response.ok) {
-    throw Object.assign(new Error(payload.message || 'Unable to verify your account.'), { code: payload.code });
+  if (status === 204) return null;
+  if (status < 200 || status >= 300) {
+    throw Object.assign(new Error(data?.message || 'Unable to verify your account.'), { code: data?.code });
   }
-  return payload;
+  return data;
 }
 
 export const getAccessContext = () => identityRequest('get_access_context');
