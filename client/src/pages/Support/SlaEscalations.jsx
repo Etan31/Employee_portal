@@ -6,6 +6,7 @@ import {
   LabeledRows, PreviewAction, PreviewDialog, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { flaggedTickets, summary, unknownTickets } from '../../data/sampleSupport.js';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { escalationTimeline, timelineTicket } from '../../data/sampleSupportEscalations.js';
 import { SlaStatus, SupportPage } from './SupportPage.jsx';
 import './SlaEscalations.css';
@@ -32,10 +33,10 @@ function RiskSummary() {
   </dl>;
 }
 
-function RiskTicketRow({ ticket, onOpen }) {
+function RiskTicketRow({ ticket, onOpen, linked }) {
   const descriptionId = useId();
   return <li>
-    <button type="button" className="support-button support-sla__ticket"
+    <button type="button" className="support-button support-sla__ticket" autoFocus={linked}
       aria-label={`View ticket ${ticket.id}, ${ticket.subject}`} aria-haspopup="dialog"
       aria-describedby={descriptionId} onClick={() => onOpen(ticket)}>
       <span className="support-sla__ticket-title">
@@ -61,12 +62,13 @@ function RiskTicketRow({ ticket, onOpen }) {
   </li>;
 }
 
-function RiskTickets({ title, icon, tickets, onOpen }) {
+function RiskTickets({ title, icon, tickets, onOpen, initialItemId }) {
   const headingId = useId();
   return <section className="support-panel support-sla__tickets" aria-labelledby={headingId}>
     <SectionHeading id={headingId} title={title} icon={icon} />
     <ul className="support-sla__ticket-list" role="list">
-      {tickets.map(ticket => <RiskTicketRow key={ticket.id} ticket={ticket} onOpen={onOpen} />)}
+      {tickets.map(ticket => <RiskTicketRow key={ticket.id} ticket={ticket} onOpen={onOpen}
+        linked={ticket.id === initialItemId} />)}
     </ul>
   </section>;
 }
@@ -143,16 +145,22 @@ function RiskDetail({ ticket, onClose }) {
 export function SlaEscalations({ state = 'ready', initialItemId }) {
   const [ticket, setTicket] = useState(() => flaggedTickets.find(item => item.id === initialItemId));
 
+  function closeTicket() {
+    dismissRecord(ticket?.id);
+    setTicket(null);
+  }
+
   return <SupportPage title="SLAs & Escalations" className="support-sla" state={state}
     empty="There are no flagged tickets or unknown SLA examples to show.">
     <RiskSummary />
     <div className="support-sla__layout">
       <div className="support-sla__ticket-panels">
-        <RiskTickets title="Flagged tickets" icon={CircleAlert} tickets={flaggedTickets} onOpen={setTicket} />
+        <RiskTickets title="Flagged tickets" icon={CircleAlert} tickets={flaggedTickets} onOpen={setTicket}
+          initialItemId={initialItemId} />
         <RiskTickets title="Unknown SLA" icon={CircleHelp} tickets={unknownTickets} onOpen={setTicket} />
       </div>
       <EscalationTimeline />
     </div>
-    {ticket && <RiskDetail ticket={ticket} onClose={() => setTicket(null)} />}
+    {ticket && <RiskDetail ticket={ticket} onClose={closeTicket} />}
   </SupportPage>;
 }

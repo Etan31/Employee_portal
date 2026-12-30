@@ -4,6 +4,7 @@ import {
   LabeledRows, PreviewDialog, PreviewOptions, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { attendanceSummary } from '../../data/sampleHR.js';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import {
   attendanceDate, attendanceEmployeeOptions, attendanceIssues, attendanceRoster, attendanceTimeZone,
 } from '../../data/sampleHRAttendance.js';
@@ -62,7 +63,7 @@ function PunchValue({ value, absent }) {
   return value ?? <strong className="hr-attendance__missing">Missing</strong>;
 }
 
-function RosterTable({ onOpen }) {
+function RosterTable({ onOpen, initialItemId }) {
   return <table className="hr-attendance__table" role="table" aria-labelledby="hr-attendance-roster">
     <thead role="rowgroup">
       <tr role="row">
@@ -93,7 +94,7 @@ function RosterTable({ onOpen }) {
         </td>
         <td role="cell" className="hr-attendance__status"><AttendanceStatus row={row} /></td>
         <td role="cell" className="hr-attendance__action">
-          <button type="button" className="hr-button" aria-haspopup="dialog"
+          <button type="button" className="hr-button" aria-haspopup="dialog" autoFocus={row.employee.employeeNumber === initialItemId}
             aria-label={`Punch details for ${row.employee.name}`} onClick={() => onOpen(row)}>
             Details<ChevronRight size={15} aria-hidden="true" />
           </button>
@@ -103,7 +104,7 @@ function RosterTable({ onOpen }) {
   </table>;
 }
 
-function AttendanceRoster({ onOpen }) {
+function AttendanceRoster({ onOpen, initialItemId }) {
   return <section className="hr-panel" aria-labelledby="hr-attendance-roster">
     <div className="hr-attendance__roster-header">
       <SectionHeading id="hr-attendance-roster" title="Attendance roster" icon={Users} />
@@ -113,7 +114,7 @@ function AttendanceRoster({ onOpen }) {
       </div>
     </div>
     <p className="hr-attendance__hint">Date and employee selections are fixed in this preview.</p>
-    <RosterTable onOpen={onOpen} />
+    <RosterTable onOpen={onOpen} initialItemId={initialItemId} />
   </section>;
 }
 
@@ -141,10 +142,15 @@ function AttendanceDetail({ row, onClose }) {
 export function HRAttendance({ state = 'ready', initialItemId }) {
   const [detail, setDetail] = useState(() => attendanceRoster.find(row => row.employee.employeeNumber === initialItemId));
 
+  function closeDetail() {
+    dismissRecord(detail?.employee.employeeNumber);
+    setDetail(null);
+  }
+
   return <HRPage title="Attendance" context={`${attendanceSummary.date} · ${attendanceTimeZone}`}
     className="hr-attendance" state={state} empty="No attendance records for this date.">
     <AttendanceCoverage onOpen={setDetail} />
-    <AttendanceRoster onOpen={setDetail} />
-    {detail && <AttendanceDetail row={detail} onClose={() => setDetail(null)} />}
+    <AttendanceRoster onOpen={setDetail} initialItemId={initialItemId} />
+    {detail && <AttendanceDetail row={detail} onClose={closeDetail} />}
   </HRPage>;
 }

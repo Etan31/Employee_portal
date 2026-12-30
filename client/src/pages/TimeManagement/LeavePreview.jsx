@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { CalendarDays, CalendarPlus, ChevronRight, ClipboardList, Paperclip, Wallet } from 'lucide-react';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import {
   LabeledRows, MetricRow, PreviewAction, PreviewDialog, PreviewFeedback,
   PreviewField, PreviewForm, PreviewStatus, SectionHeading,
@@ -222,7 +223,10 @@ function LeaveRequestForm({ onClose }) {
 // Exceptional states are for isolated renders.
 export default function LeavePreview({ state = 'populated', initialRecord }) {
   const [dialog, setDialog] = useState(initialRecord ? { record: initialRecord, canPreviewCancellation: true } : null);
-  const onClose = () => setDialog(null);
+  function onClose() {
+    dismissRecord(dialog?.record?.id, 'leave');
+    setDialog(null);
+  }
 
   if (state !== 'populated' && state !== 'empty') {
     const [title, description] = feedback[state] ?? feedback.unavailable;

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { CalendarDays, ChevronRight, FileClock, FilePlus2 } from 'lucide-react';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import {
   PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
@@ -133,7 +134,10 @@ function CorrectionRequestForm({ onClose }) {
 // The nondefault states are for isolated examples.
 export default function AttendanceCorrections({ state = 'populated', initialRecord }) {
   const [dialog, setDialog] = useState(initialRecord ? { kind: 'detail', record: initialRecord } : null);
-  const close = () => setDialog(null);
+  function close() {
+    dismissRecord(dialog?.record?.id, 'corrections');
+    setDialog(null);
+  }
   const populated = state === 'populated';
   const canShowRequest = populated || state === 'empty';
 

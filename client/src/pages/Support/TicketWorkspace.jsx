@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Tickets } from 'lucide-react';
 import { PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { PublicTicketThread } from '../../components/PublicTicketThread.jsx';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { SlaStatus } from './SupportPage.jsx';
 import './TicketWorkspace.css';
 
@@ -54,12 +55,18 @@ export function TicketWorkspace({ tickets, title, children, initialItemId }) {
 
   useLayoutEffect(() => {
     if (selection) heading.current?.focus();
-    else (opener.current ?? linkedRow.current)?.focus();
+    else opener.current?.focus();
   }, [selection]);
 
   function selectTicket(row, trigger) {
     opener.current = trigger;
     setSelection(row);
+  }
+
+  function backToTickets() {
+    opener.current ??= linkedRow.current;
+    dismissRecord(initialItemId);
+    setSelection(null);
   }
 
   if (!ticket) return <PreviewFeedback title="No tickets to show." />;
@@ -71,7 +78,7 @@ export function TicketWorkspace({ tickets, title, children, initialItemId }) {
     </section>
     <article id={`${id}-detail`} className="support-panel support-tickets__detail" aria-labelledby={`${id}-subject`}>
       <header className="support-tickets__header">
-        <button type="button" className="support-tickets__back" onClick={() => setSelection(null)}>
+        <button type="button" className="support-tickets__back" onClick={backToTickets}>
           <ArrowLeft size={16} aria-hidden="true" /> Back to tickets
         </button>
         <div className="support-tickets__labels">

@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 
 const sheetQuery = '(max-width: 700px)';
 
@@ -33,10 +34,15 @@ export function useTaskBoxPreview(initialTask) {
     setLinkedIdsByTask(current => ({ ...current, [taskId]: linkedIds }));
   }
 
+  function closeDialog() {
+    if (dialog === 'detail') dismissRecord(selectedTask?.id);
+    setDialog(null);
+  }
+
   return {
     tab, selectTab, selectedTask, openTask, useSheet, dialog, linkedIdsByTask, updateTaskLinks,
     openCreation: () => setDialog('create'),
     openHistory: () => setDialog('history'),
-    closeDialog: () => setDialog(null),
+    closeDialog,
   };
 }

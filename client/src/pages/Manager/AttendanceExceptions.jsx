@@ -4,6 +4,7 @@ import { PreviewFeedback } from '../../components/PreviewUI.jsx';
 import { managerAttendanceWeeks } from '../../data/sampleManagerAttendance.js';
 import { sampleAttendanceWeek } from '../../data/sampleAttendance.js';
 import { snapshot } from '../../data/sampleManager.js';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { AttendanceDetails } from './AttendanceDetails.jsx';
 import { ManagerPage } from './ManagerPage.jsx';
 import './AttendanceExceptions.css';
@@ -21,21 +22,22 @@ function PunchTimes({ record }) {
   </span>;
 }
 
-function PunchCell({ member, record, onOpen }) {
+function PunchCell({ member, record, onOpen, linked }) {
   if (!record.flagged) return <PunchTimes record={record} />;
 
-  return <button className="mgr-exceptions__issue" type="button" aria-haspopup="dialog"
-    aria-label={`${member.name}, ${record.dateLabel}, ${record.status}. Clock-in ${record.clockIn ?? 'missing'}, clock-out ${record.clockOut ?? 'missing'}. View details`}
+  return <button className="mgr-exceptions__issue" type="button" aria-haspopup="dialog" autoFocus={linked}
     onClick={() => onOpen({ member, record })}>
+    <span className="nx-sr-only">{member.name}, {record.dateLabel}.</span>
     <PunchTimes record={record} />
     <span className="mgr-exceptions__reason">
       {record.status}<ChevronRight size={14} aria-hidden="true" />
     </span>
+    <span className="nx-sr-only">View details</span>
   </button>;
 }
 
-function CalendarGrid({ week, onlyExceptions, onOpen, initialDate }) {
-  const [selectedDate, setSelectedDate] = useState(initialDate);
+function CalendarGrid({ week, onlyExceptions, onOpen, initialRecord }) {
+  const [selectedDate, setSelectedDate] = useState(initialRecord?.date);
   const { days, flaggedDates } = week;
   const rows = onlyExceptions ? week.rows.filter(row => row.flags.length) : week.rows;
   const firstFlag = days.find(day => flaggedDates.has(day.date));
@@ -86,7 +88,7 @@ function CalendarGrid({ week, onlyExceptions, onOpen, initialDate }) {
             </div>
           </th>
           {records.map(record => <td key={record.date} data-active={record.date === activeDate}>
-            <PunchCell member={member} record={record} onOpen={onOpen} />
+            <PunchCell member={member} record={record} onOpen={onOpen} linked={record === initialRecord} />
           </td>)}
         </tr>)}
       </tbody>
@@ -112,6 +114,11 @@ export function AttendanceExceptions({ state, initialItemId }) {
   const [detail, setDetail] = useState(initial);
   const week = managerAttendanceWeeks[index];
 
+  function closeDetail() {
+    dismissRecord(detail?.record.exceptionId);
+    setDetail(null);
+  }
+
   return <ManagerPage title="Attendance Calendar" context={`As of ${snapshot}`}
     state={state} empty="No attendance records for this period." className="mgr-exceptions">
     <section className="mgr-panel mgr-exceptions__panel" aria-label="Weekly attendance">
@@ -134,8 +141,8 @@ export function AttendanceExceptions({ state, initialItemId }) {
         </div>
       </div>
       <CalendarGrid key={week.label} week={week} onlyExceptions={onlyExceptions} onOpen={setDetail}
-        initialDate={index === initial?.weekIndex ? initial.record.date : undefined} />
+        initialRecord={index === initial?.weekIndex ? initial.record : undefined} />
     </section>
-    {detail && <AttendanceDetails {...detail} onClose={() => setDetail(null)} />}
+    {detail && <AttendanceDetails {...detail} onClose={closeDetail} />}
   </ManagerPage>;
 }

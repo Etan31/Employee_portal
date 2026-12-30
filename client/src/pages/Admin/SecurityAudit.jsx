@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
 import { LabeledRows, PreviewDialog, PreviewOptions, SectionHeading } from '../../components/PreviewUI.jsx';
 import { auditEvents } from '../../data/sampleAdmin.js';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { AdminPage } from './AdminPage.jsx';
 import './SecurityAudit.css';
 
@@ -31,7 +32,7 @@ function AuditFilters() {
   </div>;
 }
 
-function AuditEvent({ event, onOpen }) {
+function AuditEvent({ event, onOpen, linked }) {
   const [, time] = event.time.split(' · ');
 
   return <li className="admin-audit__event">
@@ -53,7 +54,7 @@ function AuditEvent({ event, onOpen }) {
         <dd><time dateTime={event.dateTime}>{time}</time></dd>
       </div>
     </dl>
-    <button type="button" className="admin-button admin-audit__open" aria-haspopup="dialog"
+    <button type="button" className="admin-button admin-audit__open" aria-haspopup="dialog" autoFocus={linked}
       aria-label={`View details for ${event.action.toLowerCase()}, ${event.target}, ${event.id}`}
       onClick={() => onOpen(event)}>
       Details<ChevronRight size={15} aria-hidden="true" />
@@ -61,13 +62,14 @@ function AuditEvent({ event, onOpen }) {
   </li>;
 }
 
-function AuditDay({ date, events, onOpen }) {
+function AuditDay({ date, events, onOpen, initialItemId }) {
   const titleId = useId();
   const [day] = events[0].time.split(' · ');
 
   return <section className="admin-audit__day" aria-labelledby={titleId}>
     <h3 id={titleId}><CalendarDays size={16} aria-hidden="true" /><time dateTime={date}>{day}</time></h3>
-    <ol>{events.map(event => <AuditEvent key={event.id} event={event} onOpen={onOpen} />)}</ol>
+    <ol>{events.map(event => <AuditEvent key={event.id} event={event} onOpen={onOpen}
+      linked={event.id === initialItemId} />)}</ol>
   </section>;
 }
 
@@ -101,6 +103,11 @@ export function SecurityAudit({ state = 'ready', initialItemId }) {
   const headingId = useId();
   const [selectedEvent, setSelectedEvent] = useState(() => auditEvents.find(event => event.id === initialItemId));
 
+  function closeEvent() {
+    dismissRecord(selectedEvent?.id);
+    setSelectedEvent(null);
+  }
+
   return <AdminPage title="Security Audit" className="admin-audit" state={state} empty="No security events in this period.">
     <section className="admin-panel admin-audit__stream" aria-labelledby={headingId}>
       <div className="admin-audit__intro">
@@ -111,8 +118,9 @@ export function SecurityAudit({ state = 'ready', initialItemId }) {
       <div className="admin-audit__columns admin-audit__row" aria-hidden="true">
         <span>Actor</span><span>Action</span><span>Target</span><span>Time</span>
       </div>
-      {[...eventDays].map(([date, events]) => <AuditDay key={date} date={date} events={events} onOpen={setSelectedEvent} />)}
+      {[...eventDays].map(([date, events]) => <AuditDay key={date} date={date} events={events}
+        onOpen={setSelectedEvent} initialItemId={initialItemId} />)}
     </section>
-    {selectedEvent && <EventDetails event={selectedEvent} onClose={() => setSelectedEvent(null)} />}
+    {selectedEvent && <EventDetails event={selectedEvent} onClose={closeEvent} />}
   </AdminPage>;
 }

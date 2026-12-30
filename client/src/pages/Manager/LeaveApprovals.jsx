@@ -5,6 +5,7 @@ import {
   PreviewTabs, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { pastLeave, pendingLeave } from '../../data/sampleManager.js';
+import { dismissRecord } from '../../hooks/useNavigation.js';
 import { ManagerPage } from './ManagerPage.jsx';
 import './LeaveApprovals.css';
 
@@ -139,6 +140,7 @@ export function LeaveApprovals({ state, initialItemId }) {
   }
 
   function closeRequest() {
+    dismissRecord(initialItemId);
     setRequest(null);
     rowButton.current?.focus();
   }
