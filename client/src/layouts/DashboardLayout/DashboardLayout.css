@@ -43,7 +43,8 @@
 .nx-header__actions { display: flex; align-items: center; gap: var(--nx-sp-3); margin-left: auto; }
 .nx-header__avatar-btn, .nx-header__menu-btn, .nx-sidebar__drawer-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--nx-radius-sm); color: var(--nx-text-soft); flex-shrink: 0; }
 .nx-header__avatar-btn:hover, .nx-header__menu-btn:hover, .nx-sidebar__drawer-close:hover { background: var(--nx-primary-50); }
-.nx-header__avatar { display: grid; place-items: center; width: 36px; height: 36px; background: var(--nx-primary-50); color: var(--nx-primary-700); font-size: var(--nx-fs-sm); font-weight: 600; border-radius: var(--nx-radius-sm); }
+.nx-header__avatar-btn { width: auto; min-width: 44px; }
+.nx-header__avatar { display: grid; place-items: center; min-width: 36px; min-height: 36px; padding: var(--nx-sp-1); background: var(--nx-primary-50); color: var(--nx-primary-700); font-size: var(--nx-fs-sm); font-weight: 600; line-height: 1; border-radius: var(--nx-radius-sm); }
 .nx-header__profile-container { position: relative; }
 .nx-content { flex: 1; min-height: 0; padding: var(--nx-sp-5); overflow: auto; scrollbar-gutter: stable; }
 .nx-shell-breadcrumb { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); margin-bottom: var(--nx-sp-3); overflow-wrap: anywhere; }

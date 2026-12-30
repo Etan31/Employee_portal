@@ -24,9 +24,9 @@
   .nx-workspace-switcher select { flex: 1 1 200px; padding-inline: var(--nx-sp-2); font-size: var(--nx-fs-md); }
 }
 
-/* Keep long workspace names intact when text is enlarged on a narrow screen. */
+/* Keep workspace and feature names intact when text is enlarged on a narrow screen. */
 @container (width < 13rem) {
-  :is(.edash, .mdash, .hrdash, .sdash, .adash) > header h1 {
+  :is(.edash, .nx-workspace-preview) > header h1 {
     font-size: clamp(var(--nx-fs-lg), 13.5cqi, var(--nx-fs-2xl));
   }
 }

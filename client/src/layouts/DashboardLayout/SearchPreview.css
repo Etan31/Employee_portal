@@ -37,6 +37,11 @@
 @container search-preview (width < calc(52px + 2.75rem)) {
   .nx-search-preview__trigger { padding-inline: var(--nx-sp-2); }
 }
+/* A wide pair of account initials can leave room for only the search icon. */
+@container search-preview (width < calc(44px + 2.75rem)) {
+  .nx-search-preview__trigger { justify-content: center; }
+  .nx-search-preview__trigger > span { display: none; }
+}
 @media (max-height: 450px) {
   .nx-search-preview__panel { position: fixed; inset: var(--nx-sp-2) auto var(--nx-sp-2) var(--nx-sp-2); max-width: calc(100vw - var(--nx-sp-4)); max-height: none; }
 }

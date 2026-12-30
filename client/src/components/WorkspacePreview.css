@@ -117,6 +117,10 @@
 .nx-workspace-preview .nx-preview-dialog__body > :is(.mgr-sample, .hr-sample, .support-sample, .admin-sample) { margin-bottom: var(--nx-sp-3); }
 .nx-workspace-preview .nx-preview-options summary { align-content: center; }
 .nx-workspace-preview .nx-preview-options button { overflow-wrap: anywhere; }
+/* Give section titles the same compact step as narrow dashboard cards. */
+@container (width < 13rem) {
+  .nx-workspace-preview .nx-preview-heading h2 { font-size: var(--nx-fs-md); }
+}
 :is(.support-page, .admin-page) .nx-preview-options[open] summary svg:last-child { transform: rotate(180deg); }
 .nx-workspace-preview .nx-preview-field > span { font-weight: 600; }
 .nx-workspace-preview .nx-preview-action button { min-height: 44px; }
@@ -130,6 +134,12 @@
   .nx-workspace-preview .nx-workspace-preview__header > div { display: contents; }
   .nx-workspace-preview .nx-workspace-preview__header h1 { grid-column: 1 / -1; }
   .nx-workspace-preview .nx-workspace-preview__header p { margin-top: 0; }
+}
+/* Let the badge follow the context when the two columns run out of room at the user's text size. */
+@container (max-width: 22rem) {
+  .nx-workspace-preview .nx-workspace-preview__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 560px) {
   .nx-workspace-preview { gap: var(--nx-sp-4); }
@@ -176,12 +186,6 @@
   :is(.mdash-review-row, .hrdash-review button):has(.nx-preview-status) > .nx-preview-status {
     grid-column: 1;
     max-width: 100%;
-  }
-}
-
-@container (max-width: 22rem) {
-  :is(.mdash, .hrdash, .sdash, .adash) .nx-workspace-preview__header {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
