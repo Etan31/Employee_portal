@@ -1,0 +1,228 @@
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  src: url("../../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  /* Match the solid midnight edge of the existing Nexus login artwork. */
+  --night: #010f3b;
+  --gutter: clamp(24px, 5vw, 80px);
+  --width: 27rem;
+  --field: 52px;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+  font-size: var(--nx-fs-md);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--night);
+  background: var(--nx-surface);
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { color: var(--night); background: var(--nx-primary-100); }
+.symbols { position: absolute; height: 0; width: 0; }
+.icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+button {
+  background: transparent;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-sp-2);
+  border-radius: var(--nx-radius-sm);
+}
+button:focus-visible { outline: 2px solid var(--nx-focus-ring); outline-offset: 3px; }
+h1:focus { outline: none; }
+header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--nx-sp-6) var(--gutter);
+  background: var(--night);
+  color: var(--nx-surface);
+}
+.fold { position: absolute; right: 0; z-index: -1; pointer-events: none; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-3);
+  width: fit-content;
+  font-size: var(--nx-fs-xl);
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.brand svg { width: 1.75em; height: 1.75em; letter-spacing: normal; }
+main { padding: var(--nx-sp-7) var(--gutter); align-self: center; }
+section { max-width: var(--width); margin-inline: auto; }
+h1 {
+  font-size: var(--nx-fs-2xl);
+  letter-spacing: -.035em;
+  line-height: 1.22;
+  text-wrap: balance;
+  font-weight: 700;
+}
+.detail, .note, [role=status] { color: var(--nx-text-soft); }
+.detail {
+  margin-block: var(--nx-sp-3) var(--nx-sp-6);
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+.note, [role=status] { font-size: var(--nx-fs-base); }
+[role=status]:not(:empty) { margin-top: var(--nx-sp-4); }
+.fields { display: grid; gap: var(--nx-sp-5); align-items: end; }
+.field { min-width: 0; font-size: var(--nx-fs-base); font-weight: 650; text-align: left; }
+.control {
+  display: flex;
+  align-items: stretch;
+  margin-top: var(--nx-sp-2);
+  min-height: var(--field);
+  border: 1px solid var(--nx-border-strong);
+  background: var(--nx-surface);
+  color: var(--nx-text-soft);
+  border-radius: var(--nx-radius-sm);
+  font-size: var(--nx-fs-md);
+  font-weight: 400;
+}
+.control:hover { border-color: var(--nx-text-muted); }
+.sample {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+  padding-inline: var(--nx-sp-4) var(--nx-sp-2);
+  gap: var(--nx-sp-3);
+  text-align: left;
+}
+.sample span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sample.filled span { color: var(--nx-ink); }
+.reveal { width: 3rem; }
+.reveal:hover { color: var(--nx-primary-700); background: var(--nx-primary-50); }
+.primary {
+  width: 100%;
+  padding: var(--nx-sp-3) var(--nx-sp-5);
+  min-height: var(--field);
+  font-weight: 650;
+  letter-spacing: -.012em;
+  color: var(--nx-surface);
+  background: var(--nx-primary-600);
+}
+.primary:hover, .primary:active { background: var(--nx-primary-700); }
+.link {
+  color: var(--nx-primary-700);
+  font-weight: 600;
+  font-size: var(--nx-fs-base);
+  text-underline-offset: 3px;
+}
+.link:hover, .link:focus-visible { text-decoration: underline; }
+.return { display: flex; margin-top: var(--nx-sp-4); }
+.options { display: flex; gap: 0 var(--nx-sp-5); flex-wrap: wrap; margin-top: var(--nx-sp-2); }
+footer {
+  font-size: var(--nx-fs-sm);
+  font-weight: 400;
+  color: var(--nx-text-soft);
+  padding: var(--nx-sp-5) var(--gutter);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .primary { transition: background-color var(--nx-dur-fast) var(--nx-ease); }
+  .primary:active { transform: translateY(1px); }
+}
+
+/* A. Keep the horizontal rhythm of sign-in, with a shallower masthead. */
+.banner { --width: 48rem; }
+.banner header {
+  min-height: clamp(132px, 30svh, 340px);
+  display: flex;
+  align-items: center;
+  padding-inline: max(var(--gutter), (100% - var(--width)) / 2);
+}
+.banner .brand { font-size: 1.5rem; }
+.banner .fold { top: -6%; height: 139%; width: min(51%, 88svh); opacity: .76; }
+.banner main { align-self: start; padding-top: clamp(48px, 9svh, 104px); }
+.banner h1 { font-size: clamp(var(--nx-fs-2xl), min(2.85vw, 4.2svh), 2.375rem); }
+.banner .fields { grid-template-columns: minmax(0, 1fr) auto; gap: var(--nx-sp-4); }
+.banner .fields:has(.field:nth-of-type(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+.banner .primary { width: auto; }
+.banner footer { padding-inline: max(var(--gutter), (100% - var(--width)) / 2); }
+
+/* B. A single centered reading path on the same white as the login form. */
+.column { --width: 25rem; }
+.column header { color: var(--night); background: var(--nx-surface); padding-top: var(--nx-sp-7); }
+.column .brand { margin-inline: auto; }
+.column .fold, .column .sample .icon { display: none; }
+.column main { text-align: center; padding-bottom: clamp(48px, 12svh, 144px); }
+.column .detail { margin-inline: auto; max-width: 35ch; text-wrap: balance; }
+.column .options { justify-content: center; }
+.column .return { margin-inline: auto; }
+.column footer { text-align: center; }
+
+/* C. Let the artwork sit below the wordmark in a narrow strip. */
+.split { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); grid-template-rows: 1fr auto; }
+.split header { grid-row: 1 / -1; padding: var(--nx-sp-7) min(4vw, 72px); }
+.split .fold {
+  bottom: 0;
+  width: 115%;
+  max-height: 78%;
+  opacity: .67;
+  mask-image: linear-gradient(to bottom, transparent, black 37%);
+}
+.split .return:first-child { margin: 0 0 20px; color: var(--nx-text-soft); }
+.split .detail { max-width: 38ch; }
+.split footer { padding-inline: max(var(--gutter), (100% - var(--width)) / 2); }
+
+@media (max-width: 60em) {
+  .banner .fields:has(.field:nth-of-type(2)) { grid-template-columns: minmax(0, 1fr); }
+  .split { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); }
+  .split .fold { width: 145%; }
+}
+@media (max-width: 44em) {
+  body { --gutter: 24px; --field: 50px; }
+  h1, .banner h1 { font-size: 1.75rem; }
+  header, .split header, .column header { padding: 28px var(--gutter); }
+  .brand, .banner .brand { font-size: 1.125rem; gap: var(--nx-sp-2); }
+  .banner { --width: 28rem; }
+  .banner header { min-height: clamp(112px, 22svh, 192px); }
+  .banner .fold { width: 57%; right: -6%; height: 120%; }
+  .banner main { padding-top: var(--nx-sp-7); }
+  .banner .fields { grid-template-columns: minmax(0, 1fr); gap: var(--nx-sp-5); }
+  .banner .primary { width: 100%; }
+  .split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  .split header { grid-row: auto; padding-block: var(--nx-sp-5); }
+  .split .fold { width: 42%; max-height: none; bottom: -50%; mask-image: none; }
+  .split main { align-self: start; padding-top: var(--nx-sp-5); }
+  .split .return:first-child { margin-bottom: var(--nx-sp-6); }
+  .detail { margin-block-end: var(--nx-sp-5); }
+}
+@media (max-width: 23em) {
+  body { --gutter: 16px; }
+  h1, .banner h1 { font-size: 1.5rem; }
+  .banner .fold { right: -16%; }
+  .sample { gap: var(--nx-sp-2); padding-left: var(--nx-sp-3); }
+}
+@media (max-height: 34em) {
+  header, .column header, .split header { padding-block: var(--nx-sp-4); }
+  .banner header { min-height: 80px; }
+  .banner main, .column main, .split main { padding-block: var(--nx-sp-5); }
+  .detail { margin-block: var(--nx-sp-2) var(--nx-sp-4); }
+  .fields { gap: var(--nx-sp-4); }
+  .split .return:first-child { margin-bottom: var(--nx-sp-2); }
+  footer { padding-block: var(--nx-sp-4); }
+}
