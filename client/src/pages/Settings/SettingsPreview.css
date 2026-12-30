@@ -142,6 +142,7 @@
   justify-content: center;
   gap: var(--nx-sp-1);
   min-height: 44px;
+  min-width: 44px;
   max-width: 100%;
   padding-inline: var(--nx-sp-1);
   border-radius: var(--nx-radius-sm);
@@ -483,4 +484,11 @@
     text-decoration: underline dotted;
     text-underline-offset: var(--nx-sp-1);
   }
+}
+
+@container (max-width: 16rem) {
+  .settings-preview__matrix thead tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-preview__channel-trigger { width: 100%; }
+  .settings-preview__channel-column:nth-child(even) .settings-preview__channel-tip { inset-inline: 0 auto; }
+  .settings-preview__channel-column:nth-child(odd) .settings-preview__channel-tip { inset-inline: auto 0; }
 }

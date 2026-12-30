@@ -127,10 +127,20 @@ function DocumentsPanel({ documents, onOpen }) {
     {documents.length ? <ul className="mprofile-documents">{documents.map(document => <li key={document.id}>
       <span className="mprofile-document-icon"><FileText size={21} aria-hidden="true" /></span>
       <div className="mprofile-document-copy"><h4>{document.title}</h4><p>{document.version}<span aria-hidden="true"> · </span><time dateTime={document.date}>{document.dateLabel}</time></p></div>
-      <button type="button" className="mprofile-button mprofile-button--secondary" aria-label={`View ${document.title}`} aria-haspopup="dialog" onClick={() => onOpen(document)}>View details</button>
+      <button type="button" className="mprofile-button mprofile-button--secondary" aria-label={`View details for ${document.title}`} aria-haspopup="dialog" onClick={() => onOpen(document)}>View details</button>
     </li>)}</ul> : <PreviewFeedback title="No documents">No document records are included in this example.</PreviewFeedback>}
     <p className="mprofile-note">Uploading and downloading are unavailable in this preview.</p>
   </div>;
+}
+
+// Follow the container layout, including changes to the user's default font size.
+function observeTabLayout(list) {
+  const observer = new ResizeObserver(() => {
+    const [first, second] = list.children;
+    list.setAttribute('aria-orientation', first.offsetTop === second.offsetTop ? 'horizontal' : 'vertical');
+  });
+  observer.observe(list);
+  return () => observer.disconnect();
 }
 
 // Exceptional states are for isolated review renders, never runtime state switches.
@@ -144,9 +154,10 @@ export function ProfilePreview({ account, person = sampleMyProfile, details = sa
   const documents = details?.documents ?? [];
 
   function tabKeys(event, index) {
+    const vertical = event.currentTarget.parentElement.getAttribute('aria-orientation') === 'vertical';
     let next;
-    if (event.key === 'ArrowRight') next = (index + 1) % profileTabs.length;
-    if (event.key === 'ArrowLeft') next = (index + profileTabs.length - 1) % profileTabs.length;
+    if (event.key === 'ArrowRight' || (vertical && event.key === 'ArrowDown')) next = (index + 1) % profileTabs.length;
+    if (event.key === 'ArrowLeft' || (vertical && event.key === 'ArrowUp')) next = (index + profileTabs.length - 1) % profileTabs.length;
     if (event.key === 'Home') next = 0;
     if (event.key === 'End') next = profileTabs.length - 1;
     if (next === undefined) return;
@@ -193,7 +204,7 @@ export function ProfilePreview({ account, person = sampleMyProfile, details = sa
             <p>Read-only preview</p>
           </div>}
         </div>
-        <div className="mprofile-tabs" role="tablist" aria-label="Profile sections">{profileTabs.map((tab, index) => {
+        <div ref={observeTabLayout} className="mprofile-tabs" role="tablist" aria-label="Profile sections">{profileTabs.map((tab, index) => {
           const Icon = tab.icon;
           const count = tab.id === 'emergency' ? contacts.length : tab.id === 'documents' ? documents.length : null;
           return <button key={tab.id} type="button" role="tab" id={`${tabsId}-tab-${tab.id}`} aria-controls={`${tabsId}-panel-${tab.id}`}

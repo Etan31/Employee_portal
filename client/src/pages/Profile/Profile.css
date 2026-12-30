@@ -42,6 +42,8 @@
 .mprofile-tabs [role='tab']:hover { background: var(--nx-primary-50); color: var(--nx-primary-700); }
 .mprofile-tabs [aria-selected='true'] { border-bottom-color: var(--nx-primary); color: var(--nx-primary-700); font-weight: 700; }
 .mprofile-tabs svg { flex: none; }
+.mprofile-tabs [role='tab']:focus-visible { outline-offset: -2px; }
+.mprofile-tab-label { min-width: 0; overflow-wrap: anywhere; }
 .mprofile-tab-count { display: grid; place-items: center; min-width: 20px; min-height: 20px; padding-inline: var(--nx-sp-1); border-radius: var(--nx-sp-1); background: var(--nx-surface); color: var(--nx-text-soft); font-size: var(--nx-fs-xs); }
 .mprofile-tab-content { margin-top: var(--nx-sp-4); }
 .mprofile-section-heading { margin-bottom: var(--nx-sp-4); }
@@ -107,10 +109,6 @@
   .mprofile-button { width: 100%; }
   .mprofile-subject { gap: var(--nx-sp-3); align-items: flex-start; }
   .mprofile-subject-meta { gap: var(--nx-sp-2); }
-  .mprofile-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--nx-sp-1); }
-  .mprofile-tabs [role='tab'] { justify-content: center; min-height: 64px; padding: var(--nx-sp-2) var(--nx-sp-1); gap: var(--nx-sp-1); font-size: var(--nx-fs-xs); }
-  .mprofile-tabs svg { display: none; }
-  .mprofile-tab-label { min-width: 0; }
   .mprofile-documents li { flex-wrap: wrap; gap: var(--nx-sp-3); padding: var(--nx-sp-4); }
   .mprofile-documents .mprofile-button { width: 100%; }
 }
@@ -122,8 +120,19 @@
   .mprofile-dialog .nx-preview-labeled dd { text-align: left; }
 }
 
-@container my-profile (max-width: 340px) {
+@container my-profile (max-width: 30rem) {
+  .mprofile-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--nx-sp-1); }
+  .mprofile-tabs [role='tab'] { justify-content: center; min-height: 64px; padding: var(--nx-sp-2) var(--nx-sp-1); gap: var(--nx-sp-1); font-size: var(--nx-fs-xs); }
+  .mprofile-tabs svg { display: none; }
+}
+
+@container my-profile (max-width: 21rem) {
   .mprofile-tab-count { display: none; }
+}
+
+@container my-profile (max-width: 16rem) {
+  .mprofile-tabs { position: static; grid-template-columns: minmax(0, 1fr); }
+  .mprofile-tabs [role='tab'] { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

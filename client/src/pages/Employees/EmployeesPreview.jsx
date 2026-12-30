@@ -105,7 +105,7 @@ export function EmployeesPreview({ state = 'populated' }) {
             <div><WorkEmail person={person} /></div>
             <SlackUsername person={person} />
           </div>
-          <button type="button" className="edir-button" aria-label={`View work details for ${person.name}`} aria-haspopup="dialog" onClick={() => setSelectedPerson(person)}>
+          <button type="button" className="edir-button" aria-label={`View contact for ${person.name}`} aria-haspopup="dialog" onClick={() => setSelectedPerson(person)}>
             <ContactRound size={16} aria-hidden="true" /><span>View contact</span><ChevronRight size={14} aria-hidden="true" />
           </button>
         </li>)}</ul>

@@ -670,3 +670,17 @@
   .taskbox-preview__form-grid,
   .taskbox-preview__ticket-filters { grid-template-columns: minmax(0, 1fr); }
 }
+
+@media (width < 18rem) {
+  .taskbox-preview__header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'context' 'create';
+  }
+  .taskbox-preview__create { justify-self: start; padding-block: var(--nx-sp-2); }
+  .taskbox-preview__tabs { grid-template-columns: repeat(2, minmax(min-content, 1fr)); }
+  .taskbox-preview__tabs button {
+    padding-inline: var(--nx-sp-1);
+    font-size: var(--nx-fs-sm);
+    overflow-wrap: normal;
+  }
+}
