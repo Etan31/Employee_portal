@@ -1,5 +1,9 @@
 import { AuthClient } from '@supabase/supabase-js';
 import { api } from '../api/api.js';
+import { captureRecoveryLink } from '../api/recovery.api.js';
+
+captureRecoveryLink();
+window.addEventListener('hashchange', captureRecoveryLink);
 
 // Keep the SDK's session refresh, invitation callbacks and cross-tab sign-out.
 // The identity gateway communicates with the Supabase project.

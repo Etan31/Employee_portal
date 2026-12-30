@@ -3,6 +3,7 @@ import { useNavigation } from "./hooks/useNavigation.js";
 import { NAV_ITEMS, ROUTES } from "./data/nav.js";
 import { DashboardLayout } from "./layouts/DashboardLayout/DashboardLayout.jsx";
 import { Login } from "./pages/Login/Login.jsx";
+import { ForgotPassword, ResetPassword } from "./pages/Login/PasswordRecovery.jsx";
 import { NotFound } from "./pages/ErrorPage/ErrorPage.jsx";
 import { useAuth } from "./hooks/auth.hooks.jsx";
 import { canAccess, permittedItems } from './utils/access.js';
@@ -111,6 +112,8 @@ const PAGE_COMPONENTS = {
 export default function App() {
   const { active, selection, pageKey } = useNavigation();
   if (active === 'accept-invitation') return <AcceptInvitation />;
+  if (active === 'forgot-password') return <ForgotPassword />;
+  if (active === 'reset-password') return <ResetPassword />;
   return active === 'login'
     ? <ProtectedRoute publicOnly><Login /></ProtectedRoute>
     : <ProtectedRoute><ProtectedApplication active={active} selection={selection} pageKey={pageKey} /></ProtectedRoute>;

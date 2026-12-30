@@ -76,7 +76,7 @@ export function Login() {
             <div>
               <div className="login-label-row">
                 <label htmlFor="password">Password</label>
-                <a href="mailto:hr@delbros.com?subject=Password%20Reset%20Request">
+                <a href="#/forgot-password">
                   Forgot password?
                 </a>
               </div>

@@ -12,6 +12,12 @@ export async function logoutUser() {
   if (error) throw error;
 }
 
+export async function requestPasswordReset(email) {
+  // The identity gateway supplies the trusted redirect destination.
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  if (error) throw error;
+}
+
 async function identityRequest(operation) {
   const { data: { session }, error } = await supabase.auth.getSession();
   if (error) throw error;
