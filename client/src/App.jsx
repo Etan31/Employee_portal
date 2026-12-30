@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { useNavigation } from "./hooks/useNavigation.js";
 import { NAV_ITEMS, ROUTES } from "./data/nav.js";
 import { DashboardLayout } from "./layouts/DashboardLayout/DashboardLayout.jsx";
@@ -8,6 +8,7 @@ import { useAuth } from "./hooks/auth.hooks.jsx";
 import { canAccess, permittedItems } from './utils/access.js';
 import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import { DashboardHome } from './pages/Workspace/DashboardHome.jsx';
+import { PageBoundary } from './pages/Workspace/PageBoundary.jsx';
 import { AcceptInvitation } from './pages/Workspace/AcceptInvitation.jsx';
 
 import "./styles/global.css";
@@ -108,14 +109,14 @@ const PAGE_COMPONENTS = {
 };
 
 export default function App() {
-  const { active, selection } = useNavigation();
+  const { active, selection, pageKey } = useNavigation();
   if (active === 'accept-invitation') return <AcceptInvitation />;
   return active === 'login'
     ? <ProtectedRoute publicOnly><Login /></ProtectedRoute>
-    : <ProtectedRoute><ProtectedApplication active={active} selection={selection} /></ProtectedRoute>;
+    : <ProtectedRoute><ProtectedApplication active={active} selection={selection} pageKey={pageKey} /></ProtectedRoute>;
 }
 
-function ProtectedApplication({ active, selection }) {
+function ProtectedApplication({ active, selection, pageKey }) {
   const { permissions } = useAuth();
   const permittedNav = permittedItems(NAV_ITEMS, permissions);
   const requestedItem = ROUTES.find(item => item.route === `#/${active}`);
@@ -125,7 +126,9 @@ function ProtectedApplication({ active, selection }) {
   }, [active, requestedItem, isPermitted]);
 
   const content = requestedItem ? <ProtectedRoute route={requestedItem}>
-    <RouteContent item={requestedItem} selection={selection} />
+    <PageBoundary key={pageKey} label={requestedItem.label}>
+      <RouteContent item={requestedItem} selection={selection} />
+    </PageBoundary>
   </ProtectedRoute> : <NotFound />;
 
   return <DashboardLayout activeRoute={active} navItems={permittedNav}>
@@ -134,15 +137,13 @@ function ProtectedApplication({ active, selection }) {
 }
 
 function RouteContent({ item, selection }) {
-  let content;
-  if (item.id === 'dashboard') content = <DashboardHome employeeDashboard={<EmployeeDashboard />} />;
-  else {
-    const PageComponent = PAGE_COMPONENTS[item.id];
-    const params = new URLSearchParams(selection);
-    content = PageComponent ? <PageComponent key={item.id + selection}
-      initialItemId={params.get('item')} initialSection={params.get('section')} /> : <NotFound />;
+  if (item.id === 'dashboard') {
+    return <DashboardHome employeeDashboard={<PageBoundary label="Employee dashboard" dashboard>
+      <EmployeeDashboard />
+    </PageBoundary>} />;
   }
-  return <Suspense fallback={<div className="nx-page-loading" role="status">
-    <div className="nx-page-loading__spinner" /><span className="nx-sr-only">Loading {item.label}</span>
-  </div>}>{content}</Suspense>;
+  const PageComponent = PAGE_COMPONENTS[item.id];
+  const params = new URLSearchParams(selection);
+  return PageComponent ? <PageComponent
+    initialItemId={params.get('item')} initialSection={params.get('section')} /> : <NotFound />;
 }

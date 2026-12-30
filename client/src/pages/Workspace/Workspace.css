@@ -34,6 +34,7 @@
 .nx-workspace-load {
   display: grid;
   gap: var(--nx-sp-4);
+  width: 100%;
   max-width: 1360px;
   margin-inline: auto;
   overflow-wrap: anywhere;
@@ -44,6 +45,7 @@
   line-height: 1.18;
   letter-spacing: -.035em;
 }
+.nx-workspace-load .nx-preview-feedback { justify-self: start; max-width: 70ch; }
 .nx-workspace-load button { justify-self: start; }
 
 /* Invitation acceptance */
