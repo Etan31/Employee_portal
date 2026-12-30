@@ -85,6 +85,7 @@ try {
       await page.keyboard.press('Escape');
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       assert.ok(await focused(page.getByRole('button', { name: task })));
+      assert.equal(new URL(page.url()).hash, '#/task-box');
     }
     await page.getByRole('button', { name: 'Create', exact: true }).click();
     await page.getByRole('dialog').getByLabel('Title', { exact: true }).press('Enter');
@@ -97,14 +98,19 @@ try {
     assert.ok(await confirm.getByRole('button', { name: 'Cancel leave request' }).isDisabled());
     await page.keyboard.press('Escape');
     assert.ok(await focused(review));
+    assert.equal(new URL(page.url()).hash, '#/time-management?item=LV-1028');
     await page.keyboard.press('Escape');
     assert.ok(await focused(page.getByRole('button', { name: /Details for Annual leave/ })));
+    assert.equal(new URL(page.url()).hash, '#/time-management?section=leave');
     await page.getByRole('tab', { name: 'Corrections', exact: true }).click();
     await page.getByRole('tab', { name: 'Leave', exact: true }).click();
     assert.equal(await page.getByRole('dialog').count(), 0);
     await openFromHome('Attendance correction', 'time-management?item=COR-1042');
     await page.getByRole('dialog', { name: /Correction details .*COR-1042/ }).waitFor();
     await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    assert.ok(await focused(page.getByRole('button', { name: /COR-1042/ })));
+    assert.equal(new URL(page.url()).hash, '#/time-management?section=corrections');
     await page.getByRole('button', { name: 'Open request form' }).click();
     assert.ok(await page.getByRole('button', { name: 'Submit correction' }).isDisabled());
     await page.keyboard.press('Escape');

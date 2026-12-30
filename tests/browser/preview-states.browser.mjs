@@ -31,11 +31,23 @@ async function checkDashboardLinks(page) {
     assert.equal(await link.getAttribute('href'), target);
     await link.press('Enter');
     await page.waitForURL(portal.origin + '/' + target);
+    // The outgoing dashboard dialog can still contain the same record ID after the hash changes.
+    const route = ROUTES.find(item => item.route === '#/' + path);
+    await page.locator('.nx-workspace-preview__header h1').filter({ hasText: route.label }).waitFor();
     await page.locator(destination).filter({ hasText: expected }).waitFor();
     if (destination === 'dialog') {
       await page.keyboard.press('Escape');
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    } else {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole('button', { name: /Back to (requests|tickets)/ }).press('Enter');
     }
+    const row = page.locator('main button:focus');
+    await row.waitFor();
+    assert.match(await row.getAttribute('aria-label') || await row.innerText(),
+      path === 'attendance-exceptions' ? /Liam Cruz/ : new RegExp(expected));
+    assert.equal(new URL(page.url()).hash, '#/' + path);
+    await page.setViewportSize({ width: 1440, height: 960 });
   }
 }
 
