@@ -31,6 +31,13 @@ const sessionRoutes = new Set([
   'POST /auth/v1/token', 'GET /auth/v1/user', 'POST /auth/v1/logout', 'POST ' + accessRpc,
 ]);
 
+export async function setBrowserTextSize(page, client, standard) {
+  await client.send('Page.setFontSizes', { fontSizes: { standard } });
+  // Chromium can acknowledge the preference before the renderer applies it.
+  await page.waitForFunction(size => getComputedStyle(document.documentElement).fontSize === size, `${standard}px`);
+  await page.evaluate(() => document.fonts.ready);
+}
+
 /** Supply synthetic identity responses. The real guard and route registry run in the app. */
 export async function openSession({ browser, origin }, initialAccess, options = {}) {
   const context = await browser.newContext({

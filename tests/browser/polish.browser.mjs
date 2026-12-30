@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, setBrowserTextSize, startPortal } from '../helpers/portal-browser.mjs';
 
 const portal = await startPortal();
 const viewports = [[1440, 900], [820, 1024], [390, 844], [320, 640], [568, 320]];
+
+async function setLayoutViewport(page, width, height) {
+  await page.setViewportSize({ width, height });
+  // Let a render frame apply the resized viewport before reading layout boxes.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
 
 async function checkAccount() {
   let release;
@@ -43,9 +49,9 @@ async function checkAccount() {
   await page.getByRole('alert').waitFor();
   assert.ok(await page.getByRole('button', { name: 'Log In' }).isEnabled());
   for (const standard of [16, 32]) {
-    await cdp.send('Page.setFontSizes', { fontSizes: { standard } });
+    await setBrowserTextSize(page, cdp, standard);
     for (const [width, height] of viewports) {
-      await page.setViewportSize({ width, height });
+      await setLayoutViewport(page, width, height);
       assert.ok(await page.evaluate(() => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         const email = rect('#email'), password = rect('#password'), submit = rect('[type=submit]');
@@ -82,9 +88,9 @@ async function checkWorkload() {
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await rows.nth(2).locator('.mdash-workload-name').innerText(), longName);
   for (const standard of [16, 32]) {
-    await cdp.send('Page.setFontSizes', { fontSizes: { standard } });
+    await setBrowserTextSize(page, cdp, standard);
     for (const [width, height] of viewports) {
-      await page.setViewportSize({ width, height });
+      await setLayoutViewport(page, width, height);
       const failures = await rows.evaluateAll(items => items.filter(row => {
         const avatar = row.querySelector('.mdash-avatar');
         const range = document.createRange();

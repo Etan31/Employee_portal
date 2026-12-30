@@ -43,11 +43,8 @@ try {
   const origin = 'http://127.0.0.1:' + api.address().port;
   browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
   const context = await browser.newContext({ viewport: { width: 320, height: 400 }, reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  page.setDefaultTimeout(12000);
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/*', route => {
+  await context.route('**/*', route => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin !== origin || request.headers().apikey || url.searchParams.has('apikey')) {
@@ -56,6 +53,9 @@ try {
     }
     return route.continue();
   });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  page.on('pageerror', error => errors.push(error.message));
   async function checkStorage() {
     assert.equal(await page.evaluate(() => /sb_(publishable|secret)_|server-only-fixture|api[_-]?key/i.test(
       JSON.stringify([localStorage, sessionStorage]))), false);

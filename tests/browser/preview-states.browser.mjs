@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { ROUTES } from '../../client/src/data/nav.js';
 import { ERROR_CONTENT } from '../../client/src/pages/ErrorPage/errorContent.js';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, setBrowserTextSize, startPortal } from '../helpers/portal-browser.mjs';
 
 const permissions = [...new Set([...ROUTES.flatMap(route => route.permissions), 'notification.read'])];
 const sizes = [[1366, 900], [820, 1024], [360, 400]];
@@ -86,9 +86,7 @@ async function checkWorkspaceHeaders(page) {
   const main = page.getByRole('main');
   const client = await page.context().newCDPSession(page);
   for (const size of [16, 32]) {
-    await client.send('Page.setFontSizes', { fontSizes: { standard: size } });
-    await page.evaluate(() => document.fonts.ready);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), size + 'px');
+    await setBrowserTextSize(page, client, size);
     // Constrain only the container. At 430px the badge fits beside normal text but must move at 200%.
     for (const width of [273, 343, 430, 1125]) {
       await main.evaluate((node, width) => { node.style.width = width + 'px'; }, width);
@@ -119,7 +117,7 @@ async function checkWorkspaceHeaders(page) {
     }
   }
   await main.evaluate(node => node.style.removeProperty('width'));
-  await client.send('Page.setFontSizes', { fontSizes: { standard: 16 } });
+  await setBrowserTextSize(page, client, 16);
   await client.detach();
   console.log('PASS specialist context and sample badges at normal and doubled browser text');
 }
