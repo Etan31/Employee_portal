@@ -50,7 +50,7 @@ export function ErrorPage({
           <Icon size={28} aria-hidden="true" />
         </div>
         <p className="nx-error__code">{code}</p>
-        <h1 id={titleId} ref={headingRef} tabIndex={-1} className="nx-error__title" aria-describedby={`${titleId}-message`}>
+        <h1 id={titleId} ref={headingRef} tabIndex={-1} className="nx-h1 nx-error__title" aria-describedby={`${titleId}-message`}>
           {title}
         </h1>
         <p className="nx-error__message" id={`${titleId}-message`}>{standalone && detail ? detail : message}</p>
@@ -58,7 +58,7 @@ export function ErrorPage({
         <div className="nx-error__actions">
           <button
             type="button"
-            className="nx-error__btn nx-error__btn--primary"
+            className="nx-workspace__button nx-workspace__button--primary"
             onClick={primary.onClick}
           >
             {primary.label}
@@ -66,7 +66,7 @@ export function ErrorPage({
           {secondary && (
             <button
               type="button"
-              className="nx-error__btn nx-error__btn--secondary"
+              className="nx-workspace__button"
               onClick={secondary.onClick}
             >
               {secondary.label}

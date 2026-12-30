@@ -50,41 +50,34 @@
 .nx-onboarding {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--nx-sp-5);
+  gap: var(--nx-sp-4);
+  width: calc(100% - var(--nx-sp-6));
   max-width: 720px;
   margin: clamp(var(--nx-sp-3), 6vh, var(--nx-sp-7)) auto;
-  padding: var(--nx-sp-5);
+  padding: clamp(var(--nx-sp-4), 4vw, var(--nx-sp-6));
   overflow-wrap: anywhere;
 }
-.nx-onboarding p { color: var(--nx-text-soft); max-width: 70ch; }
-.nx-onboarding [role="alert"] { color: var(--nx-danger-strong); }
-.nx-onboarding a { color: var(--nx-primary-700); text-decoration: underline; text-underline-offset: 3px; }
-.nx-workspace__button {
-  font: inherit;
-  cursor: pointer;
+.nx-onboarding p:not([role="alert"]) { color: var(--nx-text-soft); max-width: 70ch; }
+.nx-onboarding a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
   min-height: 44px;
-  padding: var(--nx-sp-3) var(--nx-sp-4);
-  border-radius: var(--nx-radius-sm);
-  border: 1px solid var(--nx-border-strong);
-  background: var(--nx-surface);
-  color: var(--nx-text);
+  color: var(--nx-primary-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.nx-workspace__button:enabled:hover { background: var(--nx-surface-2); }
-.nx-workspace__button--primary { background: var(--nx-primary-600); color: var(--nx-surface); border-color: var(--nx-primary-600); }
-.nx-workspace__button--primary:enabled:hover { background: var(--nx-primary-700); }
-.nx-workspace__button:disabled { color: var(--nx-text-soft); background: var(--nx-surface-2); border-color: var(--nx-border-strong); cursor: not-allowed; }
+.nx-onboarding a:hover { text-decoration-thickness: 2px; }
 .nx-workspace__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nx-sp-4); }
+.nx-workspace__form label:not(.nx-workspace__check) { font-weight: 700; color: var(--nx-ink); }
 .nx-workspace__check { display: flex; gap: var(--nx-sp-3); align-items: center; min-height: 44px; cursor: pointer; }
 .nx-workspace__check input { width: 20px; height: 20px; flex: none; accent-color: var(--nx-primary); }
-.nx-workspace__form input[type="password"] {
+.nx-workspace__form .nx-account-field {
   display: block;
   width: 100%;
-  min-width: 0;
-  margin-top: var(--nx-sp-2);
   padding: var(--nx-sp-3);
   font: inherit;
-  color: var(--nx-text);
-  background: var(--nx-surface);
-  border: 1px solid var(--nx-border-strong);
-  border-radius: var(--nx-radius-sm);
+  font-weight: 400;
+  color: var(--nx-ink);
 }

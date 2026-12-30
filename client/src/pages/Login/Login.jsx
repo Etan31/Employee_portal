@@ -14,7 +14,7 @@ function LoginIntro() {
       </div>
       <img className="login-art" src={nexusFold} alt="" fetchPriority="high" />
       <div className="login-copy">
-        <p className="login-title">Employee<br />Self-Service &amp;<br />Workplace<br />Operations Portal</p>
+        <p className="login-title">Employee<br />Self-Service &amp; <br />Workplace<br />Operations Portal</p>
         <p>One place for your work, requests, and company services.</p>
       </div>
     </header>
@@ -58,7 +58,7 @@ export function Login() {
           <form className="login-form" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="email">Email</label>
-              <div className="login-field">
+              <div className="nx-account-field login-field">
                 <Mail size={18} aria-hidden="true" />
                 <input
                   id="email"
@@ -80,7 +80,7 @@ export function Login() {
                   Forgot password?
                 </a>
               </div>
-              <div className="login-field">
+              <div className="nx-account-field login-field">
                 <LockKeyhole size={18} aria-hidden="true" />
                 <input
                   id="password"
@@ -103,19 +103,20 @@ export function Login() {
             </div>
 
             {errorMessage && (
-              <div className="login-error" role="alert">
+              <div className="nx-account-alert login-error" role="alert">
                 {errorMessage}
               </div>
             )}
 
             <button
               type="submit"
-              className="login-button"
+              className="nx-workspace__button nx-workspace__button--primary login-button"
+              aria-busy={loading || signingIn}
               disabled={loading || signingIn}
             >
               {loading || signingIn ? (
                 <>
-                  <span className="login-button-spinner" />
+                  <span className="login-button-spinner" aria-hidden="true" />
                   Signing in…
                 </>
               ) : (
