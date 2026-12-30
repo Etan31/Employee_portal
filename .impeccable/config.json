@@ -16,6 +16,16 @@
         "value": "plus jakarta sans",
         "createdAt": "2026-12-29T10:56:55.165Z",
         "reason": "Agent review: DESIGN.md Typography specifies the locally bundled Plus Jakarta Sans Variable across Nexus."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tests/artifacts/f06/coverage.html",
+          "tests/artifacts/f06/template.html"
+        ],
+        "createdAt": "2026-12-30T01:40:54.711Z",
+        "reason": "Agent review in Edge found that the table fills the scroll region by design. Its cells inset text by 8px vertically and 12px horizontally at 320px, and by 10px and 16px at 1440px."
       }
     ]
   }
