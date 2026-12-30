@@ -93,6 +93,10 @@
 
   /* Semantic/component aliases for redesigned preview primitives. */
   --nx-focus-ring: var(--nx-primary);
+  /* Shared by the session check and standalone recovery screen. */
+  --nx-auth-backdrop: linear-gradient(160deg, var(--nx-ink), #1e3a5f 55%, var(--nx-primary-700));
+  /* Two wide initials, measured in the avatar's own type size. */
+  --nx-avatar-min-size: 2.5em;
   --nx-preview-surface: var(--nx-surface);
   --nx-preview-border: var(--nx-border);
   --nx-preview-muted: var(--nx-text-soft);
