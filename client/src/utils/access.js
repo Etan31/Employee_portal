@@ -35,7 +35,7 @@ export function isRecordId(id) {
   return typeof id === 'string' && /^[A-Z]{2,8}-[0-9]{1,8}$/.test(id);
 }
 
-/** Keep navigation state limited to sample record IDs and known time sections. */
+/** Keep navigation state limited to sample record IDs and known sections. */
 export function parseDestination(destination) {
   const [active, query] = (destination ?? '').split('?', 2);
   const params = new URLSearchParams(query);
@@ -47,6 +47,7 @@ export function parseDestination(destination) {
   if (active === 'time-management' && ['attendance', 'corrections', 'leave'].includes(section)) {
     return { active, selection: `?section=${section}` };
   }
+  if (active === 'settings' && section === 'undo') return { active, selection: '?section=undo' };
   return { active, selection: '' };
 }
 

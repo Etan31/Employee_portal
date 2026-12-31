@@ -350,6 +350,100 @@
   font-variant-numeric: tabular-nums;
 }
 
+.settings-undo {
+  padding: var(--nx-sp-5);
+  border-radius: var(--nx-radius);
+}
+
+.settings-undo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-sp-4);
+}
+
+.settings-undo__row > div {
+  flex: 1 1 22rem;
+}
+
+.settings-undo p {
+  color: var(--nx-text-soft);
+  margin-top: var(--nx-sp-1);
+}
+
+.settings-undo fieldset {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nx-sp-1);
+  flex: 0 1 23rem;
+  min-width: 0;
+  padding: var(--nx-sp-1);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius);
+  background: var(--nx-surface-2);
+}
+
+.settings-undo label {
+  position: relative;
+}
+
+.settings-undo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings-undo label span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  height: 100%;
+  gap: var(--nx-sp-1);
+  padding: var(--nx-sp-1);
+  color: var(--nx-text-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--nx-radius-sm);
+  transition: background-color var(--nx-dur-fast) var(--nx-ease);
+}
+
+.settings-undo input:not(:checked) + span svg { display: none; }
+.settings-undo input:hover + span { background: var(--nx-primary-50); color: var(--nx-primary-700); }
+.settings-undo input:checked + span { background: var(--nx-primary-600); color: var(--nx-surface); }
+.settings-undo input:active + span { background: var(--nx-primary-700); color: var(--nx-surface); }
+.settings-undo input:focus-visible + span { outline: 2px solid var(--nx-focus-ring); outline-offset: 2px; }
+.settings-undo input[aria-disabled='true'] { cursor: wait; }
+
+.settings-undo .settings-undo__sync {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  margin-top: var(--nx-sp-4);
+  padding-top: var(--nx-sp-4);
+  border-top: 1px solid var(--nx-border);
+  font-size: var(--nx-fs-sm);
+}
+
+.settings-undo__sync svg { flex: none; color: var(--nx-primary-700); }
+
+@container (max-width: 30rem) {
+  .settings-undo { padding: var(--nx-sp-4); }
+  .settings-undo fieldset { flex: 1 1 100%; }
+}
+
+@container (max-width: 24rem) {
+  .settings-undo fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (max-width: 12rem) {
+  .settings-undo fieldset { grid-template-columns: minmax(0, 1fr); }
+}
+
 .settings-preview__skeleton {
   display: grid;
   gap: var(--nx-sp-3);

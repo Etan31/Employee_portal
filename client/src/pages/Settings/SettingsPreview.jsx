@@ -1,13 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bell, CalendarClock, ChevronDown, Info } from 'lucide-react';
+import { Bell, CalendarClock, Check, ChevronDown, CloudCheck, Info, Undo2 } from 'lucide-react';
+import { DEFAULT_UNDO_SECONDS, UNDO_SECONDS } from '../../../../shared/undoCountdown.js';
 import { PreviewAction, PreviewFeedback, PreviewForm, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { settingsChannels, settingsDateTime, settingsNotificationGroups } from '../../data/sampleSettings.js';
 import { useTabs } from '../../hooks/useTabs.js';
+import { useUndoSettings } from '../../hooks/useUndoCountdown.js';
 import './SettingsPreview.css';
 
 const sections = [
   { id: 'notifications', label: 'Notifications', icon: Bell, Panel: NotificationSettings },
   { id: 'date-time', label: 'Date & time', icon: CalendarClock, Panel: DateTimeSettings },
+  { id: 'undo', label: 'Undo', icon: Undo2, Panel: UndoSettings },
 ];
 
 const feedback = {
@@ -210,20 +213,54 @@ function DateTimeSettings() {
   );
 }
 
-export default function SettingsPreview({ variant = 'populated' }) {
+function UndoSettings() {
+  const countdown = useUndoSettings();
   const id = useId();
-  const { active, setActive } = useTabs(sections[0].id);
+  if (!countdown) return <PreviewFeedback kind="unavailable" title="Account settings unavailable" />;
+  const { seconds, pending, changeDuration, selectedOption } = countdown;
+
+  return (
+    <section className="settings-undo nx-card" aria-labelledby={id}>
+      <div className="settings-undo__row">
+        <div>
+          <SectionHeading title="Undo countdown" id={id} />
+          <p id={`${id}-hint`}>Choose how long Undo stays available. The default is {DEFAULT_UNDO_SECONDS} seconds.</p>
+        </div>
+        <fieldset aria-labelledby={id} aria-describedby={`${id}-hint`} aria-busy={pending !== null}>
+          {UNDO_SECONDS.map(value => (
+            <label key={value}>
+              <input type="radio" name="undo-seconds" value={value} aria-label={`${value} seconds`}
+                ref={value === seconds ? selectedOption : null}
+                checked={(pending ?? seconds) === value} aria-disabled={pending !== null}
+                onChange={() => changeDuration(value)} />
+              <span><Check size={16} aria-hidden="true" />{value} sec</span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <p className="settings-undo__sync">
+        <CloudCheck size={17} aria-hidden="true" />
+        {pending !== null ? 'Saving to your account…' : 'Changes save automatically across all your roles and devices.'}
+      </p>
+    </section>
+  );
+}
+
+export default function SettingsPreview({ variant = 'populated', initialSection }) {
+  const id = useId();
+  const { active, setActive } = useTabs(sections.find(section => section.id === initialSection)?.id ?? sections[0].id);
   const state = Object.hasOwn(feedback, variant) ? feedback[variant] : null;
+  const preview = active !== 'undo';
 
   return (
     <div className="settings-preview">
       <PreviewForm>
         <header className="settings-preview__header">
           <div>
-            <div className="settings-preview__title"><h1>Settings</h1><PreviewStatus>Sample data</PreviewStatus></div>
-            <p>Review how Nexus presents notifications, dates and times.</p>
+            <div className="settings-preview__title"><h1>Settings</h1>{preview && <PreviewStatus>Sample data</PreviewStatus>}</div>
+            <p>Set your undo countdown and preview notifications, dates and times.</p>
           </div>
-          {!state && <PreviewAction explanation="Saving is unavailable in this preview.">Save settings</PreviewAction>}
+          {!state && preview && <PreviewAction explanation="Saving is unavailable in this preview.">Save settings</PreviewAction>}
         </header>
         {state ? (
           <PreviewFeedback kind={variant} title={state.title}>
