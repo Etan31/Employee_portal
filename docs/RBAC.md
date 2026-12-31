@@ -39,6 +39,8 @@ The migration deliberately replaces all existing policies on `profiles`, `roles`
 
 ## Routes and enforcement
 
+Follow the [SOLID development guide](feature-development.md) when adding or changing a role or feature. Verify custom and concurrent assignments, including removal of the final qualifying grant.
+
 - `#/dashboard` is the shared home. Features use URLs such as `#/accounts`, `#/roles-permissions`, `#/employee-records`, `#/leave-approvals` and `#/queues`. Role directories are no longer registered. Employee self-service is available at `#/my-dashboard` and through the dashboard workspace selector.
 - `ProtectedRoute` checks authentication and resolved database grants before mounting a page. It waits for access resolution, sends anonymous visitors to login, and renders 403 for denied access. `route` applies the central registry policy; optional `requiredRoles` checks any matching role code and `requiredPermissions` requires every listed capability. The outer application guard requires a valid session; each registered page has a separate explicit policy.
 - Accounts, role assignments and security audit are permission-gated previews. Test writes through the API and database checks. See the [route registry](../client/src/data/nav.js) for current grants.

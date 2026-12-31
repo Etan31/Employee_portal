@@ -6,6 +6,8 @@ Business pages use labeled sample data. Dashboard links open the matching view o
 
 ## Workspaces and access
 
+Roles are open-ended. One account can hold multiple roles. Follow the [SOLID development guide](docs/feature-development.md) for every new or changed function, feature and role. Use permissions for access and keep personal settings independent of role names and workspace selection.
+
 All five dashboards share `#/dashboard`. Users with multiple workspace grants can switch between their authorized dashboards. `#/my-dashboard` opens the employee view directly. Check the [route and permission tests](tests/unit/frontend-coverage.test.mjs) for the full mapping of routes, grants and preview IDs.
 
 | Workspace | Cards | Scope |
@@ -18,10 +20,16 @@ All five dashboards share `#/dashboard`. Users with multiple workspace grants ca
 
 The original architecture decisions still guide development. Use one application with additive grants. Supabase Auth owns credentials and the database owns employment and permission records. [Route guards](client/src/components/ProtectedRoute/ProtectedRoute.jsx) check grants before mounting content. Sensitive operations also require current server or database authorization, record ownership and workflow checks. Preserve row-level security, audit changes with the verified actor and exclude credentials from logs. See [RBAC setup](docs/RBAC.md) and the [identity deployment guide](docs/identity-foundation.md).
 
+### Undo countdown
+
+Open the account menu and choose **Settings → Undo** (`#/settings?section=undo`). Select 3, 5, 10 or 20 seconds. The default is 5. The change saves to your account and starts the new countdown. **Undo** restores the previous duration. Closing the banner or letting it expire keeps your choice. The timer pauses while you hover over the banner or focus its controls.
+
+The portal picks up changes from other devices at sign-in, on window focus and during the periodic account refresh. Apply [migration 012](supabase/migrations/012_undo_countdown.sql) after 011 before deploying the API and client. See [extending Undo](docs/feature-development.md#reuse-the-undo-banner) for the component contract.
+
 ### Frontend review
 
 - F01–F03 cover account access, invitation setup and navigation. Check permitted and denied deep links, a revoked grant, a missing route, recovery and logout. Recheck permissions before returning to a saved destination.
-- F04–F05 cover header search and notifications. The two panels and 45 workspace cards have [isolated preview states](tests/fixtures/preview-states.jsx). Inspect populated, empty, loading, error and unavailable views. Use local samples for temporary filters and details. Keep submissions, file selection, business requests and preference writes disabled.
+- F04-F05 cover header search and notifications. The two panels and 45 workspace cards have [isolated preview states](tests/fixtures/preview-states.jsx). Inspect populated, empty, loading, error and unavailable views. Use local samples for temporary filters and details. Keep sample submissions, file selection, business requests and preview preferences disabled. Test the live Undo setting separately.
 - Verify dashboard links select the same record after navigation. Check keyboard and touch access, nested dialogs, Escape, focus return, text alternatives for charts, reduced motion, 200% zoom and short or narrow screens. Inspect browser requests, cookies and storage on entry, focus, reload and logout.
 - Record significant changes in the [activity log](docs/activity-log.md). The original blueprint, permission glossary, P1 audits, control inventory and page briefs are available in Git history at `a65bb85`. For example, use `git show a65bb85:docs/execution-roadmap.md` to inspect the earlier roadmap.
 
@@ -121,6 +129,14 @@ Browser fixtures exercise the UI without sending credentials or invitations to a
 - **Vercel** serves `client/dist` statically and runs `api/index.js` as a serverless function
   (`vercel.json`). The Express static/catch-all block is skipped when `process.env.VERCEL` is set.
 - **Render** runs `node server/index.js`, which also serves the built SPA from `client/dist`.
+
+### Employee privacy notice and terms
+
+Login, account setup and Settings share the same public documents. Opening them does not record consent or change account activation.
+
+1. Configure [company.js](client/src/data/legal/company.js) for the employer served by this deployment. Use public contact details only. Confirm the legal name, address, privacy officer and email, security contact, grounds for processing, providers, processing locations, incident response and retention periods before rollout. The defaults refer questions to HR and leave unknown dates and periods unspecified.
+2. Edit [privacyNotice.js](client/src/data/legal/privacyNotice.js) or [termsOfUse.js](client/src/data/legal/termsOfUse.js). Each document has its own `version`, `updatedOn` and optional `effectiveOn` (YYYY-MM-DD). Update the version and dates of every affected document, including when shared company settings change. Review the sample workspace descriptions before enabling live business records.
+3. Keep earlier revisions in Git. Rebuild and redeploy the frontend to publish changes across all three entry points.
 
 ## Notes
 

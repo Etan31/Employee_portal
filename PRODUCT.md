@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Nexus serves employees, managers, HR administrators, support agents and system administrators.
+Nexus currently serves employees, managers, HR administrators, support agents and system administrators. More roles will follow. One person can hold several roles at once. Design every new feature and function for that model using the [SOLID development guide](docs/feature-development.md).
 
 ## Product Purpose
 
@@ -34,8 +34,9 @@ People with grants for multiple workspaces can switch between them from the shar
 
 ## Capabilities and Constraints
 
-- Sign-in, work email password recovery, session refresh, sign-out and acceptance of existing invitations use the real work account.
-- Business records and workflows are previews. People can explore tabs, details, forms and confirmations. Final actions that would change records, submit requests, update notifications or save preferences are unavailable. Show success only for actions that actually completed.
+- Sign-in, work email password recovery, session refresh, sign-out and invitation acceptance use the real work account. When delivery is configured, authorized administrators can use **Invite user** to send an invitation from a pending HR request.
+- Settings saves one undo countdown per account across roles and devices. People can choose 3, 5, 10 or 20 seconds. The default is 5 seconds. Only show Undo for completed actions that can be reversed.
+- Business records and workflows are previews. People can explore tabs, details, forms and confirmations. Changes to sample records, requests, notifications and date formats are unavailable. Show success only for actions that actually completed.
 - The header search shows fixed examples. Page filters that accept input narrow local sample data.
 
 ## Brand Commitments
