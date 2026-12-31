@@ -58,6 +58,13 @@ export async function openSession({ browser, origin }, initialAccess, options = 
     const request = route.request();
     const url = new URL(request.url());
     const method = request.method();
+    if (url.origin === origin && method === 'GET' && url.pathname === '/api/protected/invitations/directory') {
+      if (request.headers().authorization !== 'Bearer test-token' || request.headers().apikey) {
+        violations.push('Account directory request must use the current bearer token');
+        return route.abort();
+      }
+      return route.fulfill({ json: { configured: false } });
+    }
     if (url.origin === origin && url.pathname.startsWith(gateway + '/')) {
       const path = url.pathname.slice(gateway.length);
       requests.push({ path, method });

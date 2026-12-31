@@ -2,6 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
+import { invitationRoles } from '../../shared/invitationRoles.js';
 
 const db = new PGlite();
 const ids = Object.fromEntries(['admin','hr','manager','employee','other','support','admin2'].map((r,i) => [r, `00000000-0000-0000-0000-${String(i+1).padStart(12,'0')}`]));
@@ -24,7 +25,11 @@ before(async () => {
     const role=({hr:'hr administrator',support:'support agent',admin2:'admin'})[name] || (['admin','manager'].includes(name)?name:'employee');
     await db.query('UPDATE public.profiles SET role_id=(SELECT id FROM public.roles WHERE name=$1) WHERE id=$2',[role,id]);
   }
-  for(const file of ['006_rbac.sql','007_hr_support_authorization.sql','008_identity_foundation.sql']) await db.exec(fs.readFileSync(`supabase/migrations/${file}`,'utf8'));
+  // The cross-company fixture moves staff before the attendance ledger is seeded.
+  for(const file of ['006_rbac.sql','007_hr_support_authorization.sql','008_identity_foundation.sql',
+    '009_permission_gaps.sql','011_invitation_roles.sql','012_undo_countdown.sql']) {
+    await db.exec(fs.readFileSync(`supabase/migrations/${file}`,'utf8'));
+  }
 });
 after(()=>db.close());
 test('all five personas retain baseline access and private data stays HR scoped',async()=>{
@@ -105,4 +110,66 @@ test('last administrator, self suspension, audit writes and employment mass assi
   await assert.rejects(db.query("UPDATE public.employees SET employment_status='active'"),/permission denied/);
   await as('hr');
   await assert.rejects(rpc('save_staff_record',[staff,{role_id:1},'Escalate privileges']),/valid staff fields/);
+});
+
+const service = () => db.exec("RESET ROLE; SELECT set_config('request.jwt.claim.role','service_role',false); SET ROLE service_role");
+async function requestAccount(code) {
+  await as('hr');
+  const email = code + '-hire@example.test';
+  const employee = await rpc('save_staff_record', [null, {
+    employee_no: 'N-' + code, first_name: 'New', last_name: 'Hire', work_email: email,
+    job_title: 'Coordinator', hire_date: '2026-12-30', department_id: department, manager_id: null,
+  }, 'Hire approved']);
+  await rpc('request_staff_invitation', [employee]);
+  return { email, employee };
+}
+
+test('an invitation activates exactly the selected role and records its grant', async () => {
+  const workspaces = { admin: 'admin.workspace', hr_administrator: 'hr.workspace',
+    manager: 'manager.workspace', support_agent: 'support.workspace' };
+  for (const code of Object.keys(invitationRoles)) {
+    const { employee, email } = await requestAccount(code);
+    await service();
+    const claim = await rpc('claim_staff_invitation', [ids.admin, employee, code]);
+    await db.exec('RESET ROLE');
+    const { id } = (await db.query(`INSERT INTO auth.users(id,email,invited_at,email_confirmed_at)
+      VALUES(gen_random_uuid(),$1,now(),now()) RETURNING id`, [email])).rows[0];
+    await service();
+    await rpc('finish_staff_invitation', [ids.admin, employee, claim.attempt_id, id]);
+    await as(id);
+    assert.equal((await rpc('get_access_context')).active, false);
+    await rpc('accept_staff_invitation');
+    const access = await rpc('get_access_context');
+    assert.deepEqual(access.roles.map(role => role.code), [code]);
+    assert.deepEqual(access.permissions.filter(p => p.endsWith('.workspace')), workspaces[code] ? [workspaces[code]] : []);
+    await as('admin');
+    const audit = (await rpc('get_access_audit')).find(row => row.target_user_id === id);
+    assert.equal(audit.actor_id, ids.admin);
+    assert.deepEqual(audit.new_roles, [access.roles[0].id]);
+  }
+});
+
+test('elevated invitations check role.assign before delivery and linking and lock retries to the chosen role', async () => {
+  const { employee, email } = await requestAccount('retry');
+  await db.exec("RESET ROLE; INSERT INTO public.role_permissions SELECT id,'account.invite' FROM public.roles WHERE code='manager'");
+  await service();
+  await assert.rejects(rpc('claim_staff_invitation', [ids.manager, employee, 'admin']), /Access denied/);
+  await assert.rejects(rpc('claim_staff_invitation', [ids.admin, employee, 'owner']), /Unknown invitation role/);
+  const claim = await rpc('claim_staff_invitation', [ids.admin, employee, 'manager']);
+  await db.exec('RESET ROLE');
+  const { id } = (await db.query(`INSERT INTO auth.users(id,email,invited_at)
+    VALUES(gen_random_uuid(),$1,now()) RETURNING id`, [email])).rows[0];
+  await db.exec("DELETE FROM public.role_permissions WHERE permission_code='role.assign' AND role_id=(SELECT id FROM public.roles WHERE code='admin')");
+  await service();
+  await assert.rejects(rpc('finish_staff_invitation', [ids.admin, employee, claim.attempt_id, id]), /Access denied/);
+  await db.exec("RESET ROLE; INSERT INTO public.role_permissions SELECT id,'role.assign' FROM public.roles WHERE code='admin'");
+  await db.query("UPDATE public.staff_invitations SET lease_until=now()-interval '1 minute' WHERE employee_id=$1", [employee]);
+  await service();
+  await assert.rejects(rpc('claim_staff_invitation', [ids.admin, employee, 'admin']), /Invitation unavailable/);
+  const retry = await rpc('claim_staff_invitation', [ids.admin, employee, 'manager']);
+  assert.equal(retry.recovery_user_id, id);
+  await rpc('finish_staff_invitation', [ids.admin, employee, retry.attempt_id, id]);
+  await db.exec('RESET ROLE');
+  const grants = await db.query('SELECT r.code FROM public.user_roles u JOIN public.roles r ON r.id=u.role_id WHERE user_id=$1', [id]);
+  assert.deepEqual(grants.rows, [{ code: 'manager' }]);
 });

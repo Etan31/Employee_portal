@@ -56,6 +56,108 @@ async function invitation() {
   console.log('PASS unauthenticated invitation, account setup and acceptance retry');
 }
 
+async function inviteFromDirectory(page) {
+  const invite = button(page.getByRole('region', { name: 'Account directory' }), 'Invite user');
+  const picker = page.getByRole('dialog', { name: 'Invite user' });
+  const review = page.getByRole('dialog', { name: 'Review invitation' });
+  const send = button(review, 'Send invitation');
+  const role = review.getByRole('combobox', { name: 'Access role' });
+  const staff = { id: '00000000-0000-0000-0000-000000000002', name: 'New Staff', email: 'new@example.test' };
+  const recovery = { id: '00000000-0000-0000-0000-000000000003', name: 'Alex Williams', email: 'alex@example.test' };
+  let queue = { configured: false };
+  let attempts = 0;
+  await page.route('**/api/protected/invitations', route => {
+    assert.equal(route.request().headers().authorization, 'Bearer test-token');
+    return route.fulfill(queue ? { json: queue } : { status: 503 });
+  });
+  await invite.press('Enter');
+  await button(picker, /Mateo Reyes/).click();
+  assert.deepEqual(await role.locator('option').allTextContents(),
+    ['Employee', 'Manager', 'HR Administrator', 'Support Agent', 'System Administrator']);
+  await role.selectOption('admin');
+  await review.getByText(/grant roles and change system settings/).waitFor();
+  assert.ok(await send.isDisabled());
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  assert.ok(await focused(invite));
+
+  await page.setViewportSize({ width: 320, height: 480 });
+  queue = null;
+  await invite.click();
+  await picker.getByRole('alert').waitFor();
+  queue = { configured: true, recipients: [] };
+  await button(picker, 'Try again').click();
+  await picker.getByText(/No pending invitations/).waitFor();
+  await page.keyboard.press('Escape');
+
+  queue = { configured: true, recipients: [staff] };
+  await page.route('**/api/protected/invitations/directory', route => {
+    assert.equal(route.request().headers().authorization, 'Bearer test-token');
+    return route.fulfill({ json: { configured: true, accounts: [{
+      id: staff.id, first_name: 'New', last_name: 'Staff', work_email: staff.email, employee_no: 'NX-1201',
+      account_status: 'invited',
+      staff_invitations: { state: 'sent', initial_role: 'manager' },
+    }, {
+      id: recovery.id, first_name: 'Alex', last_name: 'Williams',
+      work_email: recovery.email, employee_no: 'NX-1202', account_status: 'invited',
+      staff_invitations: { state: attempts === 3 ? 'sent' : 'requested', initial_role: 'hr_administrator' },
+    }] } });
+  });
+  await page.route('**/api/protected/invitations/*/send', route => {
+    const request = route.request();
+    assert.equal(request.method(), 'POST');
+    assert.equal(request.headers().authorization, 'Bearer test-token');
+    assert.ok(request.url().endsWith('/' + (attempts < 2 ? staff.id : recovery.id) + '/send'));
+    assert.deepEqual(request.postDataJSON(), { role: attempts < 2 ? 'manager' : 'hr_administrator' });
+    attempts++;
+    if (attempts === 1) return route.fulfill({ status: 502 });
+    return route.fulfill({ json: { sent: attempts === 2, reconciled: attempts === 3 } });
+  });
+  await invite.click();
+  const search = picker.getByRole('searchbox');
+  await search.fill('Mateo');
+  await picker.getByText(/No pending requests match/).waitFor();
+  await search.fill('NEW@');
+  await button(picker, /New Staff/).press('Enter');
+  await review.getByText(staff.email).waitFor();
+  assert.equal(await role.inputValue(), 'employee');
+  await role.selectOption('manager');
+  assert.ok(await review.evaluate(node => node.scrollWidth <= node.clientWidth));
+  assert.equal(attempts, 0);
+  await send.click();
+  await review.getByRole('alert').waitFor();
+  assert.equal(await role.inputValue(), 'manager');
+  await send.click();
+  await review.getByText(/Invitation sent/).waitFor();
+  assert.ok(await role.isDisabled());
+  await button(review, 'Done').click();
+  assert.ok(await focused(invite));
+  const details = page.getByRole('dialog', { name: 'New Staff' });
+  await button(page, 'View account for New Staff').click();
+  await details.locator('dt').filter({ hasText: 'Invited role' }).waitFor();
+  await details.getByText('Manager', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1440, height: 960 });
+  const table = page.getByRole('table', { name: 'Account directory' });
+  await table.getByRole('columnheader', { name: 'Invited role' }).waitFor();
+  const sent = table.getByRole('row', { name: /New Staff/ });
+  await sent.getByRole('cell', { name: 'Manager', exact: true }).waitFor();
+  await sent.getByRole('cell', { name: 'Sent', exact: true }).waitFor();
+  const requested = table.getByRole('row', { name: /Alex Williams/ });
+  await requested.getByRole('cell', { name: 'HR Administrator', exact: true }).waitFor();
+  await requested.getByRole('cell', { name: 'Requested', exact: true }).waitFor();
+  queue = { configured: true, recipients: [{ ...recovery, lockedRole: 'hr_administrator' }] };
+  await invite.click();
+  await button(picker, /Alex Williams/).click();
+  assert.equal(await role.inputValue(), 'hr_administrator');
+  assert.ok(await role.isDisabled());
+  await send.click();
+  await review.getByText(/No new email was sent/).waitFor();
+  await button(review, 'Done').click();
+  await requested.getByRole('cell', { name: 'Sent', exact: true }).waitFor();
+  assert.equal(attempts, 3);
+}
+
 try {
   await invitation();
   await checkPreview('employees', ['directory.read'], async page => {
@@ -103,19 +205,31 @@ try {
     await page.getByRole('article').waitFor();
     assert.equal(await button(page, 'Edit article preview').count(), 0);
   });
+  await checkPreview('accounts', ['admin.workspace', 'account.read', 'account.invite'], async page => {
+    await button(page, /^View account for Mateo /).click();
+    await button(page, 'Send invitation').click();
+    const role = page.getByRole('combobox', { name: 'Access role' });
+    assert.ok(await role.isDisabled());
+    assert.deepEqual(await role.locator('option').allTextContents(), ['Employee']);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+  });
   for (const elevated of [false, true]) {
-    await checkPreview('accounts', ['admin.workspace', 'account.read', ...(elevated ? ['account.invite', 'account.deactivate'] : [])], async page => {
+    await checkPreview('accounts', ['admin.workspace', 'account.read', ...(elevated ? ['account.invite', 'role.assign', 'account.deactivate'] : [])], async page => {
+      if (!elevated) assert.equal(await button(page, 'Invite user').count(), 0);
       for (const [account, action] of [[/^View account for Mateo /, 'Send invitation'], ['View account for Maya Chen', 'Suspend access']]) {
         await button(page, account).click();
         await page.getByRole('dialog').waitFor();
         if (elevated) {
           await button(page, action).click();
           const confirmation = page.getByRole('dialog', { name: new RegExp('^' + action) });
+          if (action === 'Send invitation') await confirmation.getByLabel('Access role').selectOption('hr_administrator');
           assert.ok(await button(confirmation, action).isDisabled());
           await page.keyboard.press('Escape');
         } else assert.equal(await button(page, action).count(), 0);
         await page.keyboard.press('Escape');
       }
+      if (elevated) await inviteFromDirectory(page);
     });
   }
   await checkPreview('roles-permissions', ['admin.workspace', 'role.assign'], async page => {

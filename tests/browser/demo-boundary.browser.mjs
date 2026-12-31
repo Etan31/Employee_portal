@@ -17,6 +17,10 @@ try {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/api/protected/invitations/directory') {
+      const authorized = route.request().headers().authorization === 'Bearer token-a';
+      return route.fulfill({ status: authorized ? 200 : 403, json: { configured: false } });
+    }
     if (!url.pathname.startsWith(endpoint + '/')) return route.continue();
     const path = url.pathname.slice(endpoint.length);
     requests.push({ path, method: route.request().method(), body: route.request().postData() });
