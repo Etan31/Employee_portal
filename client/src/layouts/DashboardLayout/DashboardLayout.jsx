@@ -13,6 +13,7 @@ import {
 import { SearchPreview } from './SearchPreview.jsx';
 import { NotificationPreview } from './NotificationPreview.jsx';
 import { NexusLogo } from '../../components/NexusLogo/NexusLogo.jsx';
+import { UndoCountdownProvider } from '../../components/UndoBanner/UndoCountdownProvider.jsx';
 import { logError } from '../../utils/logger.js';
 import './DashboardLayout.css';
 
@@ -231,14 +232,16 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
           </div>
         </div>
       </header>
-      <main ref={mainRef} id="nx-main-content" className="nx-content" tabIndex={-1} aria-label="Main content">
-        <span className="nx-sr-only" aria-live="polite" aria-atomic="true">
-          {dashboardWorkspace && (workspace?.label || 'Employee dashboard')}
-        </span>
-        <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (currentNavItem?.id === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentNavItem?.label || 'Page unavailable'}</p>
-        {actionError && <p className="nx-shell-feedback nx-shell-feedback--error" role="alert">{actionError}</p>}
-        <div className="nx-dashboard-grid">{children}</div>
-      </main>
+      <UndoCountdownProvider profile={profile} allowed={permissions.includes('preferences.self')}>
+        <main ref={mainRef} id="nx-main-content" className="nx-content" tabIndex={-1} aria-label="Main content">
+          <span className="nx-sr-only" aria-live="polite" aria-atomic="true">
+            {dashboardWorkspace && (workspace?.label || 'Employee dashboard')}
+          </span>
+          <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (currentNavItem?.id === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentNavItem?.label || 'Page unavailable'}</p>
+          {actionError && <p className="nx-shell-feedback nx-shell-feedback--error" role="alert">{actionError}</p>}
+          <div className="nx-dashboard-grid">{children}</div>
+        </main>
+      </UndoCountdownProvider>
     </div>
   </div>;
 }
