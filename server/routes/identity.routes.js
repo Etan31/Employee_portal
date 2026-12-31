@@ -1,5 +1,6 @@
 import express from 'express';
 import { logger } from '../utils/logger.js';
+import { isUndoRevision, UNDO_SECONDS } from '../../shared/undoCountdown.js';
 
 // Redirects come only from server configuration. Supabase puts credentials in
 // the URL fragment, so leave the portal's hash route out of the redirect URL.
@@ -116,6 +117,14 @@ export function identityRouter({
     // Both use auth.uid(). Do not forward a caller-supplied subject or other arguments.
     router.post(path, (req, res) => send(req, res, path, {}));
   }
+  const countdownPath = '/rest/v1/rpc/set_undo_countdown';
+  router.post(countdownPath, (req, res) => {
+    const { seconds, expected_revision } = req.body ?? {};
+    if (!UNDO_SECONDS.includes(seconds) || !isUndoRevision(expected_revision)) {
+      return res.status(400).json({ message: 'Invalid countdown or revision.' });
+    }
+    return send(req, res, countdownPath, { seconds, expected_revision });
+  });
   router.use((_req, res) => res.status(404).json({ message: 'Unknown identity operation.' }));
   return router;
 }

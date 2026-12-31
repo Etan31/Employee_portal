@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabaseClient.js';
 import { api } from './api.js';
+import { isUndoRevision, UNDO_SECONDS } from '../../../shared/undoCountdown.js';
 
 export async function loginUser({ email, password }) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -18,12 +19,16 @@ export async function requestPasswordReset(email) {
   if (error) throw error;
 }
 
-async function identityRequest(operation) {
+async function sessionHeaders(accountId) {
   const { data: { session }, error } = await supabase.auth.getSession();
   if (error) throw error;
-  if (!session) throw new Error('Sign in again to continue.');
-  const { status, data } = await api.post(`/api/identity/rest/v1/rpc/${operation}`, null, {
-    headers: { Authorization: `Bearer ${session.access_token}`, 'Cache-Control': 'no-store' },
+  if (!session || (accountId && session.user.id !== accountId)) throw new Error('Sign in again to continue.');
+  return { Authorization: `Bearer ${session.access_token}`, 'Cache-Control': 'no-store' };
+}
+
+async function identityRequest(operation, body = null, accountId) {
+  const { status, data } = await api.post(`/api/identity/rest/v1/rpc/${operation}`, body, {
+    headers: await sessionHeaders(accountId),
     signal: AbortSignal.timeout(15000),
     responseType: 'json',
     transitional: { silentJSONParsing: false },
@@ -38,3 +43,12 @@ async function identityRequest(operation) {
 
 export const getAccessContext = () => identityRequest('get_access_context');
 export const acceptStaffInvitation = () => identityRequest('accept_staff_invitation');
+
+export async function setUndoCountdown(accountId, seconds, revision) {
+  const data = await identityRequest('set_undo_countdown', { seconds, expected_revision: revision }, accountId);
+  if (typeof data?.saved !== 'boolean' || !UNDO_SECONDS.includes(data.seconds) || !isUndoRevision(data.revision) ||
+      (data.saved && (data.seconds !== seconds || data.revision !== revision + 1))) {
+    throw new Error('Invalid countdown response.');
+  }
+  return data;
+}
