@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Bell, CalendarClock, Check, ChevronDown, CloudCheck, Info, Undo2 } from 'lucide-react';
 import { DEFAULT_UNDO_SECONDS, UNDO_SECONDS } from '../../../../shared/undoCountdown.js';
+import { LegalDocuments } from '../../components/LegalDocuments/LegalDocuments.jsx';
 import { PreviewAction, PreviewFeedback, PreviewForm, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { settingsChannels, settingsDateTime, settingsNotificationGroups } from '../../data/sampleSettings.js';
 import { useTabs } from '../../hooks/useTabs.js';
@@ -259,6 +260,7 @@ export default function SettingsPreview({ variant = 'populated', initialSection 
           <div>
             <div className="settings-preview__title"><h1>Settings</h1>{preview && <PreviewStatus>Sample data</PreviewStatus>}</div>
             <p>Set your undo countdown and preview notifications, dates and times.</p>
+            <LegalDocuments />
           </div>
           {!state && preview && <PreviewAction explanation="Saving is unavailable in this preview.">Save settings</PreviewAction>}
         </header>
