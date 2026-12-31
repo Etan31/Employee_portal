@@ -45,6 +45,58 @@ test('all five personas retain baseline access and private data stays HR scoped'
     await assert.rejects(db.query('SELECT * FROM public.employees'),/permission denied/);
   }
 });
+test('undo countdown is per account for every role and rejects stale edits from another session', async () => {
+  for (const role of ['employee', 'hr', 'manager', 'admin', 'support']) {
+    await as(role);
+    const { profile, permissions } = await rpc('get_access_context');
+    assert.ok(permissions.includes('preferences.self'));
+    assert.equal(profile.undo_seconds, 5);
+    assert.equal(profile.undo_revision, 0);
+    for (const [revision, seconds] of [3, 20, 10, 5, 20].entries()) {
+      assert.deepEqual(await rpc('set_undo_countdown', [seconds, revision]), { saved: true, seconds, revision: revision + 1 });
+    }
+    assert.deepEqual(await rpc('set_undo_countdown', [3, 2]), { saved: false, seconds: 20, revision: 5 });
+    assert.equal((await rpc('get_access_context')).profile.undo_seconds, 20);
+    await assert.rejects(db.query('UPDATE public.profiles SET undo_seconds=3'), /permission denied/);
+    await assert.rejects(rpc('get_access_context', [ids.other]), /Access denied/);
+  }
+  for (const args of [[4, 5], [null, 5], [10, null], [5, -1]]) {
+    await assert.rejects(rpc('set_undo_countdown', args), /Invalid countdown/);
+  }
+  await db.exec('RESET ROLE; SET ROLE anon');
+  await assert.rejects(rpc('set_undo_countdown', [3, 0]), /permission denied/);
+});
+test('custom and concurrent roles share one countdown until the last preferences grant is removed', async () => {
+  await db.exec('RESET ROLE; BEGIN');
+  try {
+    await db.exec(`INSERT INTO public.roles(name, code) VALUES ('Scheduler', 'scheduler');
+      INSERT INTO public.role_permissions SELECT id, 'preferences.self' FROM public.roles WHERE code='scheduler';
+      INSERT INTO public.role_permissions SELECT id, 'dashboard.read' FROM public.roles WHERE code='scheduler';`);
+    await db.query(`INSERT INTO public.user_roles(user_id, role_id)
+      SELECT $1, id FROM public.roles WHERE code='scheduler'`, [ids.other]);
+    await as('other');
+    const multi = await rpc('get_access_context');
+    assert.deepEqual(multi.roles.map(role => role.code).sort(), ['employee', 'scheduler']);
+    assert.equal((await rpc('set_undo_countdown', [10, 0])).saved, true);
+
+    await db.exec('RESET ROLE');
+    await db.query(`DELETE FROM public.user_roles WHERE user_id=$1
+      AND role_id=(SELECT id FROM public.roles WHERE code='employee')`, [ids.other]);
+    await as('other');
+    const single = await rpc('get_access_context');
+    assert.deepEqual(single.roles.map(role => role.code), ['scheduler']);
+    assert.equal(single.profile.undo_seconds, 10);
+    assert.equal((await rpc('set_undo_countdown', [20, 1])).saved, true);
+
+    await db.exec(`RESET ROLE; DELETE FROM public.role_permissions WHERE permission_code='preferences.self'
+      AND role_id=(SELECT id FROM public.roles WHERE code='scheduler')`);
+    await as('other');
+    assert.equal((await rpc('get_access_context')).profile.undo_seconds, undefined);
+    await assert.rejects(rpc('set_undo_countdown', [3, 2]), /Access denied/);
+  } finally {
+    await db.exec('ROLLBACK');
+  }
+});
 test('HR creates staff and transfers change current team visibility without a new JWT',async()=>{
   await as('hr'); department=await rpc('create_department',['Operations']);
   const fields={employee_no:'N-100',first_name:'New',last_name:'Staff',work_email:'new@example.test',job_title:'Coordinator',hire_date:'2026-10-15',department_id:department,manager_id:null};
@@ -98,6 +150,7 @@ test('cross-company directory, private records and role writes denied; expired r
   await db.exec('RESET ROLE');
   await db.query("UPDATE public.user_roles SET starts_at=now()-interval '2 days',ends_at=now()-interval '1 day' WHERE user_id=$1",[ids.support]);
   await as('support'); assert.deepEqual((await rpc('get_access_context')).permissions,[]);
+  await assert.rejects(rpc('set_undo_countdown', [3, 5]), /Access denied/);
 });
 test('last administrator, self suspension, audit writes and employment mass assignment are blocked',async()=>{
   await as('admin');

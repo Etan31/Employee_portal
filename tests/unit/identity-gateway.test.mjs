@@ -63,6 +63,13 @@ test('only approved identity requests reach Supabase and keys never reach the br
   }
 
   await call('/rest/v1/rpc/get_access_context', 401, {}, '');
+  const countdownPath = '/rest/v1/rpc/set_undo_countdown';
+  const countdown = { seconds: 10, expected_revision: 0 };
+  await call(countdownPath, 401, countdown, '');
+  for (const seconds of [0, 4, '5', null, [20]]) await call(countdownPath, 400, { ...countdown, seconds });
+  for (const revision of [-1, null, 0.5, '0', 2147483648]) {
+    await call(countdownPath, 400, { ...countdown, expected_revision: revision });
+  }
   await call('/auth/v1/token?grant_type=unsupported', 400, {});
   await call('/rest/v1/rpc/set_user_roles', 404, {});
   await call('/auth/v1/recover', 400, { email: 'invalid' });
@@ -92,6 +99,10 @@ test('only approved identity requests reach Supabase and keys never reach the br
     assert.deepEqual(upstream.at(-1).body, {});
     assert.equal(upstream.at(-1).headers.authorization, 'Bearer user');
   }
+  await call(countdownPath + '?subject=ignore', 200, { ...countdown, subject: 'ignore', id: 'ignore' });
+  assert.equal(upstream.at(-1).path, countdownPath);
+  assert.deepEqual(upstream.at(-1).body, countdown);
+  assert.equal(upstream.at(-1).headers.authorization, 'Bearer user');
   await call('/auth/v1/logout', 204);
   await call('/rest/v1/rpc/get_access_context', 503, {}, 'Bearer unavailable');
   for (const { headers } of upstream) {
