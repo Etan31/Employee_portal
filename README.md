@@ -81,7 +81,9 @@ The identity gateway adds the publishable key upstream and passes the user's bea
 
 ## Local development
 
-From the repository root, run `pnpm install --frozen-lockfile` once. Start `node server/index.js` and `pnpm dev` in separate terminals. Vite serves http://localhost:5173 and proxies `/api` to the configured backend port (default 3000). Restart both processes after configuration changes. `pnpm build` emits `client/dist`.
+From the repository root, run `pnpm install --frozen-lockfile` once. Run `pnpm dev` to start Vite and the API together. Vite serves http://localhost:5173 and proxies `/api` to the configured backend port (default 3000). Restart both processes after configuration changes. `pnpm build` emits `client/dist`.
+
+To run the services in separate terminals, use `pnpm dev:frontend` and `pnpm dev:server` from the repository root.
 
 ## Verification
 
