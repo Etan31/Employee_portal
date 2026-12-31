@@ -14,8 +14,9 @@ The [workspace guide](../README.md#workspaces-and-access) summarizes current bou
 
 1. Back up the database and test against staging. Apply **006**, **007**, then
    `supabase/migrations/008_identity_foundation.sql`,
-   `supabase/migrations/009_permission_gaps.sql` and
-   `supabase/migrations/010_attendance_leave.sql` once. On an empty project first use
+   `supabase/migrations/009_permission_gaps.sql`, `supabase/migrations/010_attendance_leave.sql`
+   followed by [011_invitation_roles.sql](../supabase/migrations/011_invitation_roles.sql)
+   and [012_undo_countdown.sql](../supabase/migrations/012_undo_countdown.sql) once. On an empty project first use
    `supabase/bootstrap.sql`; do not also apply historical v1/v2 schemas.
    Migration 008 is atomic, intentionally rejects conflicting existing tables, and is not
    a repeatable seed script. Record it in your migration runner before deploying the app.
@@ -55,15 +56,22 @@ invitation token. See [Auth invitations](https://supabase.com/docs/reference/jav
 
 ## Operating flow
 
-These steps describe the service contracts. Invitees can complete setup in the portal.
-HR and administration screens illustrate the other operations with disabled final actions.
+Administrators can review and send invitations. Invitees can complete setup in the portal.
 
 - HR records the department, staff number, work name, email, job title, start date,
   reporting manager and reason, then requests an account. A top-level staff member may
   have no manager.
-- An authorized administrator sends the requested invitation through the protected API.
-  Validated linking assigns the Employee role. The role assignment RPC audits additional
-  approved grants separately. Support ticket access also requires queue membership.
+- In **System Administration → Accounts → Account directory**, choose **Invite user**.
+  With `INVITATION_REDIRECT_URL` set on the API host, administrators with `account.read`
+  and `account.invite` can search their company's pending HR requests by name or work
+  email, review the recipient, choose **Access role** and select **Send invitation**. Without that setting, the
+  dialog shows sample requests and disables delivery. The directory shows sample data
+  in that mode. With live delivery configured, the directory and account details show
+  the stored invitation status and role for each account.
+- Each new account receives one initial role. Employee is the default. Choosing Manager,
+  HR Administrator, Support Agent or System Administrator also requires `role.assign`.
+  Each role includes its configured shared capabilities. Support ticket access also
+  requires queue membership. Later role changes use the separate role assignment RPC.
 - Invitee: open the email, set credentials and confirm account ownership. Acceptance
   requires a matching verified Auth email, a linked pending employee, an active company
   and an unexpired sent invitation. The app invitation expires after seven days; Supabase
@@ -110,8 +118,13 @@ The staff form's fields are `employee_no`, `first_name`, `last_name`, `work_emai
 `department_id`, `manager_id`, `job_title`, `hire_date`. Email is immutable after creation;
 changing it requires coordinated identity verification, not a profile patch.
 
-`POST /api/protected/invitations/:staffId/send`: Bearer JWT, empty body. Requires current
-account.invite; returns `{sent:true,reconciled:false}` or `{sent:false,reconciled:true}`.
+`POST /api/protected/invitations/:staffId/send` accepts a bearer JWT and a body such as
+`{"role":"manager"}`. The supported codes are `employee` (default for an empty body),
+`manager`, `hr_administrator`, `support_agent` and `admin`. The database checks
+`account.invite` and, for non-Employee roles, `role.assign` both before delivery and
+when linking. The invitation stores the chosen role. A retry of an expired delivery
+lease must use that role. Linking records the grant in the access audit. Resending
+does not reapply grants. The API returns `{sent:true,reconciled:false}` or `{sent:false,reconciled:true}`.
 400 invalid ID/body; 401 invalid session; 403 unauthorized; 409 lease/state/linking conflict;
 502 mail provider failure; 503 configuration/access unavailable. Only service_role may
 execute the claim/finish RPCs, which also recheck the administrator's current permission.

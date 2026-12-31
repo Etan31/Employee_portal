@@ -2,7 +2,7 @@
 
 Nexus serves Employee, Manager, HR Administrator, Support Agent and System Administrator workspaces. Sign-in, password recovery, session refresh, invitation acceptance, access checks and navigation use the current account. The [route registry](client/src/data/nav.js) defines 40 protected routes. [App.jsx](client/src/App.jsx) handles `#/login`, `#/forgot-password`, `#/reset-password` and `#/accept-invitation` separately.
 
-Business pages use labeled sample data. Dashboard links open the matching view or record, including Task Box and Time Management. Inspecting a form or confirmation leaves business records unchanged. See [product scope](PRODUCT.md), [design and accessibility](DESIGN.md) and the [review checklist](#frontend-review).
+Business pages use labeled sample data. Dashboard links open the matching view or record, including Task Box and Time Management. When invitation delivery is configured, Account directory shows the company’s account and invitation status, including each invited role, and **Invite user** opens [pending HR requests](docs/identity-foundation.md#operating-flow). See [product scope](PRODUCT.md), [design and accessibility](DESIGN.md) and the [review checklist](#frontend-review).
 
 ## Workspaces and access
 
@@ -112,7 +112,9 @@ Browser fixtures exercise the UI without sending credentials or invitations to a
 | GET | `/api/protected/profiles/:userId` | owner + profile.self | Fetch own profile |
 | PUT | `/api/protected/profiles/:userId` | owner + profile.self | Update display name/avatar only |
 | GET | `/api/protected/profiles` | account.read | Company account metadata only |
-| POST | `/api/protected/invitations/:staffId/send` | account.invite | Deliver/reconcile an HR-requested invitation |
+| GET | `/api/protected/invitations` | account.read + account.invite | Pending HR requests for this company, or preview availability when delivery is unconfigured |
+| GET | `/api/protected/invitations/directory` | account.read | Company account directory with invitation status and invited role |
+| POST | `/api/protected/invitations/:staffId/send` | account.invite + role.assign for non-Employee roles | Deliver or reconcile an HR-requested invitation with one [initial role](docs/identity-foundation.md#data-and-api-ownership) |
 
 ## Deployment
 

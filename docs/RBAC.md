@@ -10,6 +10,10 @@ The portal uses Supabase Auth for identity and database permissions for access. 
 
 **After 009:** apply `supabase/migrations/010_attendance_leave.sql` once. It adds the attendance/leave schema, RLS, RPCs and the `leave.approve_fallback` capability. It seeds leave types, policies, a fallback approver and opening paid balances once; later edits are not overwritten on retry.
 
+**After 010** apply [011_invitation_roles.sql](../supabase/migrations/011_invitation_roles.sql) before deploying the invitation API. Existing grants stay unchanged. New invitations assign a single initial role and require `role.assign` for roles other than Employee.
+
+**After 011** apply [012_undo_countdown.sql](../supabase/migrations/012_undo_countdown.sql) once. All current staff roles already have `preferences.self`. Include this grant when adding future staff roles. One account keeps one countdown across role changes. The access context reads the duration and revision. Only `set_undo_countdown` can change them for the current authenticated user.
+
 Successful login uses `#/dashboard` for all roles. Dashboard content is selected from current permissions; users with multiple authorized workspaces can switch them without changing the URL. A permitted requested feature destination takes precedence after login. Feature routes require both their workspace-entry capability and their action capability. No role directory appears in feature URLs.
 
 1. Back up the database and inspect existing roles and identity-table policies. Apply the entire `supabase/migrations/006_rbac.sql` in Supabase SQL Editor before deploying this client/API. Do not rerun `bootstrap.sql` on an existing project.
