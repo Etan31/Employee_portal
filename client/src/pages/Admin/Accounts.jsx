@@ -1,21 +1,27 @@
-import { useId, useState } from 'react';
-import { ChevronRight, History, Mail, MailPlus, PauseCircle, RotateCcw, ShieldOff, UsersRound } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { ChevronRight, History, Mail, MailPlus, PauseCircle, Plus, RotateCcw, ShieldOff, UsersRound } from 'lucide-react';
+import { invitationRoles } from '../../../../shared/invitationRoles.js';
+import { getAccountDirectory } from '../../api/auth.api.js';
 import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { accountSummary, accounts } from '../../data/sampleAdmin.js';
+import { accountSummary, accounts as sampleAccounts } from '../../data/sampleAdmin.js';
 import { accountActionExamples } from '../../data/sampleAdminInvitations.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { AdminPage } from './AdminPage.jsx';
+import { InvitationReview, InviteUserDialog } from './InviteUserDialog.jsx';
 import './Accounts.css';
 
 const accountsRoute = ROUTES.find(({ id }) => id === 'admin/accounts');
 const inviteCapability = { permissions: ['account.invite'] };
 const accessCapability = { permissions: ['account.deactivate'] };
 const accountTones = { Active: 'positive', Pending: 'warning', Suspended: 'danger' };
-const invitationTones = { Requested: 'warning' };
+const invitationTones = { Requested: 'warning', Sending: 'warning' };
+const accountLabels = { active: 'Active', invited: 'Pending', suspended: 'Suspended', deactivated: 'Deactivated' };
+const invitationLabels = { requested: 'Requested', sending: 'Sending', sent: 'Sent', accepted: 'Accepted', cancelled: 'Cancelled' };
+const invitationDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const accountMetrics = [
   ['Total accounts', 'total'], ['Active', 'active'], ['Pending', 'pending'],
   ['Suspended', 'suspended'], ['Deactivated', 'deactivated'],
@@ -42,16 +48,39 @@ function AccountState({ status }) {
 }
 
 function InvitationState({ invitation }) {
-  return <PreviewStatus tone={invitationTones[invitation]}>{invitation ?? 'Unavailable'}</PreviewStatus>;
+  return <PreviewStatus tone={invitationTones[invitation]}>{invitation ?? 'No invitation'}</PreviewStatus>;
 }
 
-function AccountsOverview() {
+function invitationRoleLabel(account) {
+  return invitationRoles[account.invitationRole] ?? '—';
+}
+
+function directoryAccount(row) {
+  const invitation = row.staff_invitations;
+  return {
+    id: row.id,
+    name: [row.first_name, row.last_name].filter(Boolean).join(' ') || row.work_email,
+    initials: `${row.first_name?.[0] ?? ''}${row.last_name?.[0] ?? ''}`.toUpperCase() || row.work_email[0].toUpperCase(),
+    employeeNumber: row.employee_no,
+    email: row.work_email,
+    status: accountLabels[row.account_status],
+    invitation: invitationLabels[invitation?.state],
+    invitationRole: invitation?.initial_role,
+    history: invitation ? [
+      ['Invitation accepted', invitation.accepted_at],
+      ['Invitation sent', invitation.sent_at],
+      ['Invitation requested', invitation.requested_at],
+    ].filter(([, time]) => time).map(([label, time]) => ({ label, time: invitationDate.format(new Date(time)) })) : [],
+  };
+}
+
+function AccountsOverview({ summary }) {
   const heading = useId();
   return <section className="admin-panel admin-accounts__overview" aria-labelledby={heading}>
     <SectionHeading id={heading} icon={Mail} title="Account overview" />
     <dl className="admin-accounts__metrics">
       {accountMetrics.map(([label, key]) => <div key={key} data-metric={key}>
-        <dt>{label}</dt><dd>{accountSummary[key]}</dd>
+        <dt>{label}</dt><dd>{summary[key]}</dd>
       </div>)}
     </dl>
   </section>;
@@ -71,34 +100,54 @@ function AccountButton({ account, onOpen }) {
   </button>;
 }
 
-function AccountDirectory({ onOpen }) {
+function AccountDirectory({ accounts, state, onOpen, canInvite, onRefresh }) {
   const heading = useId();
+  const [inviting, setInviting] = useState(false);
   return <section className="admin-panel admin-accounts__directory" aria-labelledby={heading}>
-    <SectionHeading id={heading} icon={UsersRound} title="Account directory" />
-    <table className="nx-preview-table admin-accounts__table" aria-labelledby={heading}>
-      <thead><tr>
-        <th scope="col">Staff member</th>
-        <th scope="col">Account access</th>
-        <th scope="col">Invitation</th>
-        <th scope="col"><span className="nx-sr-only">Account details</span></th>
-      </tr></thead>
-      <tbody>{accounts.map(account => <tr key={account.id}>
-        <th scope="row"><AccountIdentity account={account} /></th>
-        <td><AccountState status={account.status} /></td>
-        <td><InvitationState invitation={account.invitation} /></td>
-        <td><AccountButton account={account} onOpen={onOpen} /></td>
-      </tr>)}</tbody>
-    </table>
-    <ul className="admin-accounts__list" aria-labelledby={heading}>
-      {accounts.map(account => <li key={account.id}>
-        <AccountIdentity account={account} />
-        <dl className="admin-accounts__list-fields">
-          <div><dt>Account access</dt><dd><AccountState status={account.status} /></dd></div>
-          <div><dt>Invitation</dt><dd><InvitationState invitation={account.invitation} /></dd></div>
-        </dl>
-        <AccountButton account={account} onOpen={onOpen} />
-      </li>)}
-    </ul>
+    <div className="admin-accounts__directory-header">
+      <SectionHeading id={heading} icon={UsersRound} title="Account directory" />
+      {canInvite && <button type="button" className="admin-button admin-accounts__primary"
+        aria-haspopup="dialog" onClick={() => setInviting(true)}>
+        <Plus size={18} aria-hidden="true" /> Invite user
+      </button>}
+    </div>
+    {canInvite && inviting && <InviteUserDialog examples={sampleAccounts.filter(actionEligible.invite)}
+      onDelivered={onRefresh} onClose={() => setInviting(false)} />}
+    {state === 'loading' && <p className="admin-accounts__directory-message" role="status">Loading accounts…</p>}
+    {state === 'error' && <div className="admin-accounts__directory-message">
+      <p role="alert">Couldn’t load the account directory.</p>
+      <button type="button" className="admin-button" onClick={onRefresh}>Try again</button>
+    </div>}
+    {state === 'ready' && !accounts.length && <p className="admin-accounts__directory-message" role="status">No accounts to display.</p>}
+    {state === 'ready' && accounts.length > 0 && <>
+      <table className="nx-preview-table admin-accounts__table" aria-labelledby={heading}>
+        <thead><tr>
+          <th scope="col">Staff member</th>
+          <th scope="col">Account access</th>
+          <th scope="col">Invitation</th>
+          <th scope="col">Invited role</th>
+          <th scope="col"><span className="nx-sr-only">Account details</span></th>
+        </tr></thead>
+        <tbody>{accounts.map(account => <tr key={account.id}>
+          <th scope="row"><AccountIdentity account={account} /></th>
+          <td><AccountState status={account.status} /></td>
+          <td><InvitationState invitation={account.invitation} /></td>
+          <td>{invitationRoleLabel(account)}</td>
+          <td><AccountButton account={account} onOpen={onOpen} /></td>
+        </tr>)}</tbody>
+      </table>
+      <ul className="admin-accounts__list" aria-labelledby={heading}>
+        {accounts.map(account => <li key={account.id}>
+          <AccountIdentity account={account} />
+          <dl className="admin-accounts__list-fields">
+            <div><dt>Account access</dt><dd><AccountState status={account.status} /></dd></div>
+            <div><dt>Invitation</dt><dd><InvitationState invitation={account.invitation} /></dd></div>
+            <div className="admin-accounts__list-role"><dt>Invited role</dt><dd>{invitationRoleLabel(account)}</dd></div>
+          </dl>
+          <AccountButton account={account} onOpen={onOpen} />
+        </li>)}
+      </ul>
+    </>}
   </section>;
 }
 
@@ -114,7 +163,9 @@ function InvitationHistory({ history = [] }) {
 
 function AccountConfirmation({ account, action, onClose }) {
   const example = accountActionExamples[action];
-  const inviting = invitationActions.includes(action);
+  if (action === 'invite') return <InvitationReview title={`${example.label} for ${account.name}`}
+    recipient={account} preview onBack={onClose} onDone={onClose} />;
+  const inviting = action === 'resend';
 
   return <PreviewDialog title={`${example.label} for ${account.name}`} variant="confirmation" onClose={onClose}
     className="nx-preview-dialog nx-preview-dialog--confirmation admin-accounts__dialog admin-accounts__confirmation">
@@ -124,6 +175,7 @@ function AccountConfirmation({ account, action, onClose }) {
         ['Staff number', account.employeeNumber],
         ['Current invitation', <InvitationState invitation={account.invitation} />],
         ['Account access', <AccountState status={account.status} />],
+        ['Invited role', invitationRoleLabel(account)],
       ] : [
         ['Staff number', account.employeeNumber],
         ['Work email', account.email],
@@ -143,17 +195,18 @@ function AccountConfirmation({ account, action, onClose }) {
   </PreviewDialog>;
 }
 
-function AccountDetails({ account, permissions, onClose }) {
+function AccountDetails({ account, permissions, onClose, preview }) {
   const [action, setAction] = useState(null);
   const actions = eligibleActions(account, permissions);
 
   return <PreviewDialog title={account.name} onClose={onClose} className="nx-preview-dialog admin-accounts__dialog">
-    <span className="admin-sample">Sample data</span>
+    {preview && <span className="admin-sample">Sample data</span>}
     <LabeledRows rows={[
       ['Staff number', account.employeeNumber],
       ['Work email', account.email],
       ['Account access', <AccountState status={account.status} />],
       ['Invitation', <InvitationState invitation={account.invitation} />],
+      ['Invited role', invitationRoleLabel(account)],
     ]} />
     <InvitationHistory history={account.history} />
     {actions.length > 0 && <section className="admin-accounts__actions" aria-label="Eligible actions">
@@ -169,16 +222,46 @@ function AccountDetails({ account, permissions, onClose }) {
   </PreviewDialog>;
 }
 
-export function Accounts({ state = 'ready' }) {
-  const { permissions } = useAuth();
-  const [account, setAccount] = useState(null);
-  if (!canAccess(accountsRoute, permissions)) return null;
+const accountsPage = { title: 'Invitations & Accounts', className: 'admin-accounts', empty: 'There are no accounts to display.' };
 
-  const pageState = state === 'ready' && !accounts.length ? 'empty' : state;
-  return <AdminPage title="Invitations & Accounts" state={pageState} empty="There are no accounts to display."
-    className="admin-accounts">
-    <AccountsOverview />
-    <AccountDirectory onOpen={setAccount} />
-    {account && <AccountDetails account={account} permissions={permissions} onClose={() => setAccount(null)} />}
+function AccountsPage({ permissions }) {
+  const [directory, setDirectory] = useState({ state: 'loading' });
+  const [revision, setRevision] = useState(0);
+  const [selectedId, setSelectedId] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getAccountDirectory(controller.signal).then(rows => {
+      if (!controller.signal.aborted) setDirectory({ state: 'ready', accounts: rows?.map(directoryAccount) ?? null });
+    }).catch(() => {
+      if (!controller.signal.aborted) setDirectory({ state: 'error' });
+    });
+    return () => controller.abort();
+  }, [revision]);
+
+  const preview = directory.accounts === null;
+  const accounts = preview ? sampleAccounts : directory.accounts ?? [];
+  const account = selectedId && accounts.find(row => row.id === selectedId);
+  const summary = preview ? accountSummary : Object.fromEntries(accountMetrics.map(([, key]) => [
+    key, key === 'total' ? accounts.length : accounts.filter(row => row.status?.toLowerCase() === key).length,
+  ]));
+
+  function refresh() {
+    if (directory.state === 'error') setDirectory({ state: 'loading' });
+    setRevision(value => value + 1);
+  }
+
+  return <AdminPage {...accountsPage} context={preview ? undefined : null}>
+    {directory.state === 'ready' && <AccountsOverview summary={summary} />}
+    <AccountDirectory accounts={accounts} state={directory.state} onOpen={row => setSelectedId(row.id)}
+      canInvite={canAccess(inviteCapability, permissions)} onRefresh={refresh} />
+    {account && <AccountDetails account={account} permissions={permissions} preview={preview} onClose={() => setSelectedId(null)} />}
   </AdminPage>;
+}
+
+export function Accounts({ state = 'ready' }) {
+  const { permissions, user } = useAuth();
+  if (!canAccess(accountsRoute, permissions)) return null;
+  if (state !== 'ready') return <AdminPage {...accountsPage} state={state} />;
+  return <AccountsPage key={user?.id} permissions={permissions} />;
 }

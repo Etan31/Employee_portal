@@ -23,7 +23,42 @@
 .admin-accounts__metrics > [data-metric='total'] dt { color: inherit; }
 
 .admin-accounts .admin-accounts__directory { padding: 0; }
-.admin-accounts__directory > header { padding: clamp(16px, 3cqi, 24px); }
+.admin-accounts__directory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-3);
+  padding: clamp(16px, 3cqi, 24px);
+}
+.admin-accounts__directory-message { padding: 0 clamp(16px, 3cqi, 24px) var(--nx-sp-5); }
+.admin-accounts__directory-message button { margin-top: var(--nx-sp-3); }
+.admin-accounts .admin-accounts__primary {
+  min-height: 44px;
+  background: var(--nx-primary-600);
+  border-color: transparent;
+  color: var(--nx-surface);
+}
+.admin-accounts .admin-accounts__primary:enabled:hover { background: var(--nx-primary-700); }
+.admin-accounts .admin-accounts__primary:disabled { cursor: not-allowed; background: var(--nx-text-soft); }
+.admin-accounts .admin-accounts__primary[aria-busy='true'] { cursor: wait; }
+.admin-accounts__primary svg, .admin-accounts__requests svg { flex: none; }
+.admin-accounts__invite .nx-preview-status, .admin-accounts__invite .nx-account-alert { margin-bottom: var(--nx-sp-3); }
+.admin-accounts__invite .nx-preview-field input { font: inherit; background: var(--nx-surface); }
+.admin-accounts__requests {
+  display: grid;
+  gap: var(--nx-sp-2);
+  list-style: none;
+}
+.admin-accounts__requests .admin-button {
+  width: 100%;
+  padding: var(--nx-sp-3);
+  justify-content: space-between;
+  text-align: start;
+}
+.admin-accounts__requests strong { display: block; color: var(--nx-ink); }
+.admin-accounts__requests strong + span { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); font-weight: 400; }
+.admin-accounts__confirmation-footer > :only-child { grid-column: 1 / -1; }
 .admin-accounts__table { font-size: var(--nx-fs-sm); }
 .admin-accounts__table :is(th, td) { padding: var(--nx-sp-3) clamp(12px, 2.2cqi, 24px); }
 .admin-accounts__table thead th {
@@ -32,7 +67,7 @@
   color: var(--nx-text-soft);
   font-size: var(--nx-fs-xs);
 }
-.admin-accounts__table tbody th { width: 46%; text-align: start; }
+.admin-accounts__table tbody th { width: 34%; text-align: start; }
 .admin-accounts__table tbody tr:last-child > * { border-bottom: 0; }
 .admin-accounts__table td:last-child { text-align: end; }
 
@@ -78,6 +113,21 @@
 }
 .admin-accounts__dialog .nx-preview-labeled dd { margin: 0; text-align: start; font-weight: 600; }
 .admin-accounts__dialog h3 { font-size: var(--nx-fs-md); }
+.admin-accounts__role { margin-bottom: var(--nx-sp-1); }
+.admin-accounts__role select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--nx-sp-2) var(--nx-sp-3);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+  color: var(--nx-ink);
+  font: inherit;
+}
+.admin-accounts__role select:disabled { background: var(--nx-surface-2); opacity: 1; }
+.admin-accounts__role-hint { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
+.admin-accounts__role-hint[data-role='admin'] { color: var(--nx-warning-strong); font-weight: 600; }
 
 .admin-accounts__history, .admin-accounts__actions { margin-top: var(--nx-sp-5); }
 .admin-accounts__history h3 { display: flex; align-items: center; gap: var(--nx-sp-2); }
@@ -158,6 +208,7 @@
   }
   .admin-accounts__list-fields dt { color: var(--nx-text-soft); font-size: var(--nx-fs-xs); font-weight: 600; }
   .admin-accounts__list-fields dd { margin: var(--nx-sp-1) 0 0; }
+  .admin-accounts__list-role { grid-column: 1 / -1; }
   .admin-accounts__list .admin-accounts__row-button { justify-self: start; }
 }
 
@@ -166,6 +217,10 @@
   .admin-accounts__metrics > [data-metric='total'] { grid-column: 1 / -1; }
   .admin-accounts__metrics > [data-metric='suspended'] { border-inline-start: 0; }
   .admin-accounts__metrics > :nth-child(n + 4) { border-block-start: 1px solid var(--nx-border); }
+}
+
+@container admin (max-width: 25rem) {
+  .admin-accounts__directory-header .admin-accounts__primary { width: 100%; }
 }
 
 @media (max-width: 560px) {

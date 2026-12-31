@@ -32,18 +32,18 @@ const renDelivery = { label: 'Invitation sent', time: '18 Dec 2026 · 8:50 AM PH
 
 function accepted(id, person, roles, time) {
   return {
-    id, ...person, status: 'Active', invitation: 'Accepted', roles,
+    id, ...person, status: 'Active', invitation: 'Accepted', invitationRole: 'employee', roles,
     actions: ['suspend', 'deactivate'], history: [{ label: 'Invitation accepted', time }],
   };
 }
 
 export const accounts = [
   {
-    id: 'AC-1109', ...mateo, status: 'Pending', invitation: 'Requested', roles: [], actions: ['invite'],
+    id: 'AC-1109', ...mateo, status: 'Pending', invitation: 'Requested', invitationRole: 'employee', roles: [], actions: ['invite'],
     history: [mateoRequest],
   },
   {
-    id: 'AC-1107', ...ren, status: 'Pending', invitation: 'Sent', roles: [], actions: ['resend'],
+    id: 'AC-1107', ...ren, status: 'Pending', invitation: 'Sent', invitationRole: 'manager', roles: [], actions: ['resend'],
     history: [renDelivery, renRequest],
   },
   accepted('AC-1042', maya, ['Employee', 'HR Administrator'], '17 Apr 2023 · 9:15 AM PHT'),
@@ -53,11 +53,11 @@ export const accounts = [
   { ...accepted('AC-1012', tess, ['Employee', 'System Administrator'], '1 Feb 2021 · 9:40 AM PHT'), actions: [] },
   accepted('AC-1036', noah, ['Employee', 'Manager'], '10 Jan 2022 · 8:30 AM PHT'),
   {
-    id: 'AC-1056', ...iris, status: 'Suspended', invitation: 'Accepted', roles: [], actions: ['restore', 'deactivate'],
+    id: 'AC-1056', ...iris, status: 'Suspended', invitation: 'Accepted', invitationRole: 'employee', roles: [], actions: ['restore', 'deactivate'],
     history: [{ label: 'Invitation accepted', time: '19 Jun 2023 · 9:20 AM PHT' }],
   },
   {
-    id: 'AC-1048', ...kai, status: 'Deactivated', invitation: 'Accepted', roles: [], actions: [],
+    id: 'AC-1048', ...kai, status: 'Deactivated', invitation: 'Accepted', invitationRole: 'employee', roles: [], actions: [],
     history: [{ label: 'Invitation accepted', time: '8 May 2023 · 8:50 AM PHT' }],
   },
 ];

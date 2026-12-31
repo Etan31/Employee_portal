@@ -52,3 +52,32 @@ export async function setUndoCountdown(accountId, seconds, revision) {
   }
   return data;
 }
+
+const invitationsPath = '/api/protected/invitations';
+
+export async function getAccountDirectory(signal) {
+  const { data } = await api.get(`${invitationsPath}/directory`, {
+    headers: await sessionHeaders(), signal, timeout: 15000,
+  });
+  if (data?.configured === false) return null;
+  if (data?.configured !== true || !Array.isArray(data.accounts)) throw new Error('Invalid account directory.');
+  return data.accounts;
+}
+
+export async function getInvitationRequests(signal) {
+  const { data } = await api.get(invitationsPath, {
+    headers: await sessionHeaders(), signal, timeout: 15000,
+  });
+  if (data?.configured === false) return null;
+  if (data?.configured !== true || !Array.isArray(data.recipients)) throw new Error('Invalid invitation list.');
+  return data.recipients;
+}
+
+export async function sendStaffInvitation(staffId, role) {
+  const { data } = await api.post(`${invitationsPath}/${encodeURIComponent(staffId)}/send`, { role }, {
+    headers: await sessionHeaders(), timeout: 30000,
+  });
+  if (data?.sent === true && data.reconciled === false) return 'sent';
+  if (data?.sent === false && data.reconciled === true) return 'reconciled';
+  throw new Error('Invitation status unknown.');
+}
