@@ -2,7 +2,7 @@
 
 Nexus serves Employee, Manager, HR Administrator, Support Agent and System Administrator workspaces. Sign-in, password recovery, session refresh, invitation acceptance, access checks and navigation use the current account. The [route registry](client/src/data/nav.js) defines 40 protected routes. [App.jsx](client/src/App.jsx) handles `#/login`, `#/forgot-password`, `#/reset-password` and `#/accept-invitation` separately.
 
-Business pages use labeled sample data. Dashboard links open the matching view or record, including Task Box and Time Management. When invitation delivery is configured, Account directory shows the company’s account and invitation status, including each invited role, and **Invite user** opens [pending HR requests](docs/identity-foundation.md#operating-flow). See [product scope](PRODUCT.md), [design and accessibility](DESIGN.md) and the [review checklist](#frontend-review).
+Business pages keep tabs, filters, and form layouts visible while waiting for an authenticated data source. Record lists and charts show empty states, and disconnected write actions stay disabled. Dashboard links open the corresponding features, including Task Box and Time Management. When invitation delivery is configured, Account directory shows the company’s account and invitation status, including each invited role, and **Invite user** opens [pending HR requests](docs/identity-foundation.md#operating-flow). See [product scope](PRODUCT.md), [design and accessibility](DESIGN.md) and the [review checklist](#frontend-review).
 
 ## Workspaces and access
 
@@ -29,8 +29,8 @@ The portal picks up changes from other devices at sign-in, on window focus and d
 ### Frontend review
 
 - F01–F03 cover account access, invitation setup and navigation. Check permitted and denied deep links, a revoked grant, a missing route, recovery and logout. Recheck permissions before returning to a saved destination.
-- F04-F05 cover header search and notifications. The two panels and 45 workspace cards have [isolated preview states](tests/fixtures/preview-states.jsx). Inspect populated, empty, loading, error and unavailable views. Use local samples for temporary filters and details. Keep sample submissions, file selection, business requests and preview preferences disabled. Test the live Undo setting separately.
-- Verify dashboard links select the same record after navigation. Check keyboard and touch access, nested dialogs, Escape, focus return, text alternatives for charts, reduced motion, 200% zoom and short or narrow screens. Inspect browser requests, cookies and storage on entry, focus, reload and logout.
+- F04-F05 cover header search and notifications. The two panels and 45 workspace cards have [isolated preview states](tests/fixtures/preview-states.jsx). Inspect empty, loading, error and unavailable views. Verify disconnected forms keep submission and file pickers disabled. Test the live Undo setting separately.
+- Verify dashboard links and confirm that links to missing records open the feature without a record selected. Check keyboard and touch access, nested dialogs, Escape, focus return, text alternatives for charts, reduced motion, 200% zoom and short or narrow screens. Inspect browser requests, cookies and storage on entry, focus, reload and logout.
 - Record significant changes in the [activity log](docs/activity-log.md). The original blueprint, permission glossary, P1 audits, control inventory and page briefs are available in Git history at `a65bb85`. For example, use `git show a65bb85:docs/execution-roadmap.md` to inspect the earlier roadmap.
 
 ### Before connecting business operations
@@ -102,7 +102,7 @@ To run the services in separate terminals, use `pnpm dev:frontend` and `pnpm dev
 | `pnpm test:browser` | `tests/browser/` runs current suites serially. Run `pnpm build` first for production checks. Tests use temporary local servers and intercepted responses or a local identity provider. Install Edge on Windows or Playwright Chromium elsewhere |
 | `pnpm test:rbac:browser` and `pnpm test:identity:browser` | Run the access or identity suite individually |
 | `tests/helpers/` and `tests/fixtures/` | Shared browser harness, exported grants, isolated state renders and historical simulation inputs |
-| `tests/browser/legacy/` | Earlier live-page contracts, retained separately. Run `pnpm exec node tests/browser/legacy/<name>.browser.mjs` individually. Their old selectors and editable workflows conflict with the current sample views |
+| `tests/browser/legacy/` | Earlier live-page contracts, retained separately. Run `pnpm exec node tests/browser/legacy/<name>.browser.mjs` individually. They target earlier selectors and workflows |
 | `tests/artifacts/` | Ignored local diagnostics |
 
 Browser fixtures exercise the UI without sending credentials or invitations to a provider. Complete the [staging checks](docs/identity-foundation.md#verification-and-next-gate) before rollout.
@@ -120,7 +120,7 @@ Browser fixtures exercise the UI without sending credentials or invitations to a
 | GET | `/api/protected/profiles/:userId` | owner + profile.self | Fetch own profile |
 | PUT | `/api/protected/profiles/:userId` | owner + profile.self | Update display name/avatar only |
 | GET | `/api/protected/profiles` | account.read | Company account metadata only |
-| GET | `/api/protected/invitations` | account.read + account.invite | Pending HR requests for this company, or preview availability when delivery is unconfigured |
+| GET | `/api/protected/invitations` | account.read + account.invite | Pending HR requests for this company, or an unavailable status when delivery is unconfigured |
 | GET | `/api/protected/invitations/directory` | account.read | Company account directory with invitation status and invited role |
 | POST | `/api/protected/invitations/:staffId/send` | account.invite + role.assign for non-Employee roles | Deliver or reconcile an HR-requested invitation with one [initial role](docs/identity-foundation.md#data-and-api-ownership) |
 
@@ -135,7 +135,7 @@ Browser fixtures exercise the UI without sending credentials or invitations to a
 Login, account setup and Settings share the same public documents. Opening them does not record consent or change account activation.
 
 1. Configure [company.js](client/src/data/legal/company.js) for the employer served by this deployment. Use public contact details only. Confirm the legal name, address, privacy officer and email, security contact, grounds for processing, providers, processing locations, incident response and retention periods before rollout. The defaults refer questions to HR and leave unknown dates and periods unspecified.
-2. Edit [privacyNotice.js](client/src/data/legal/privacyNotice.js) or [termsOfUse.js](client/src/data/legal/termsOfUse.js). Each document has its own `version`, `updatedOn` and optional `effectiveOn` (YYYY-MM-DD). Update the version and dates of every affected document, including when shared company settings change. Review the sample workspace descriptions before enabling live business records.
+2. Edit [privacyNotice.js](client/src/data/legal/privacyNotice.js) or [termsOfUse.js](client/src/data/legal/termsOfUse.js). Each document has its own `version`, `updatedOn` and optional `effectiveOn` (YYYY-MM-DD). Update the version and dates of every affected document, including when shared company settings change.
 3. Keep earlier revisions in Git. Rebuild and redeploy the frontend to publish changes across all three entry points.
 
 ## Notes

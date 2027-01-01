@@ -30,14 +30,14 @@ Employee self-service and specialist workplace operations share one internal por
 
 ## Operating Context
 
-People with grants for multiple workspaces can switch between them from the shared dashboard. Dashboard links can open the matching sample record in its feature page.
+People with grants for multiple workspaces can switch between them from the shared dashboard. Dashboard links open the relevant feature page.
 
 ## Capabilities and Constraints
 
 - Sign-in, work email password recovery, session refresh, sign-out and invitation acceptance use the real work account. When delivery is configured, authorized administrators can use **Invite user** to send an invitation from a pending HR request.
 - Settings saves one undo countdown per account across roles and devices. People can choose 3, 5, 10 or 20 seconds. The default is 5 seconds. Only show Undo for completed actions that can be reversed.
-- Business records and workflows are previews. People can explore tabs, details, forms and confirmations. Changes to sample records, requests, notifications and date formats are unavailable. Show success only for actions that actually completed.
-- The header search shows fixed examples. Page filters that accept input narrow local sample data.
+- Business pages show empty states while their data sources are disconnected. People can explore workspace tabs and available controls. Show success only for actions that actually completed.
+- Header search is unavailable until connected to a data source. Page filters work on the records available to the current workspace.
 
 ## Brand Commitments
 
@@ -45,13 +45,13 @@ Preserve the Nexus name, logo and primary colors. See [DESIGN.md](DESIGN.md) for
 
 ## Evidence on Hand
 
-- Fictional records and prepared page states are available for review. [Sample data](client/src/data/) · [Preview fixtures](tests/fixtures/preview-states.jsx)
+- Prepared page states are available in the [browser test fixtures](tests/fixtures/preview-states.jsx).
 - The access source files show how account grants apply to routes. [Account access](client/src/hooks/auth.hooks.jsx) · [Route registry](client/src/data/nav.js)
 
 ## Product Principles
 
 - Give every number a unit, a period and enough context to interpret it.
-- Keep fictional examples consistent across related pages. Label them **Sample data** beside the content and keep the signed-in identity distinct from fictional records.
+- Keep test records in the test suite. Use the signed-in account for identity and the authorized data source for business records.
 - Apply real permission checks to preview routes and links. Explain unavailable actions where people encounter them.
 
 ## Accessibility & Inclusion
