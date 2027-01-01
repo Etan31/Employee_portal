@@ -66,17 +66,6 @@
   background: var(--nx-primary-100);
 }
 
-.admin-integrations__provider-icon[data-provider="relayfield"] {
-  color: var(--nx-ink);
-  background: var(--nx-violet-soft);
-}
-
-.admin-integrations__provider-icon[data-provider="leafframe"] {
-  color: var(--nx-text-soft);
-  background: var(--nx-surface-2);
-  border: 1px solid var(--nx-border);
-}
-
 .admin-integrations__provider-name {
   grid-area: name;
   display: grid;

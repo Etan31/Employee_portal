@@ -4,7 +4,7 @@ import {
   LabeledRows, PreviewDialog, PreviewFeedback, PreviewForm, PreviewStatus, PreviewTabs, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { historicalFallbackLeave, pendingFallbackLeave } from '../../data/sampleAdminFallbackLeave.js';
+import { historicalFallbackLeave, pendingFallbackLeave } from '../../data/workspace/admin.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { AdminPage } from './AdminPage.jsx';
@@ -100,7 +100,6 @@ function DialogContext({ request }) {
     <div className="fallback-leave__dialog-context"><RouteReason request={request} detail /></div>
     <div className="fallback-leave__dialog-identity">
       <RequestIdentity request={request} />
-      <span className="admin-sample">Sample data</span>
     </div>
   </>;
 }
@@ -118,7 +117,7 @@ function DecisionConfirmation({ request, action, onClose }) {
     ]} />
     <PreviewForm>
       <div className="fallback-leave__decision-reason">
-        <h3>Sample decision reason</h3>
+        <h3>Decision reason</h3>
         <p>{request.decisionReasons?.[action] ?? 'Reason unavailable'}</p>
       </div>
       <div className="fallback-leave__confirm-actions">

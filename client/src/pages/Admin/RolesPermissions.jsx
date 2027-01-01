@@ -3,11 +3,12 @@ import {
   Check, ChevronDown, ChevronRight, Contact, Headphones, LockKeyhole, Minus, ShieldCheck, UserRound, UsersRound,
 } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewForm, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
+import { invitationRoles } from '../../../../shared/invitationRoles.js';
 import { ROUTES } from '../../data/nav.js';
-import { accounts, roleDistribution } from '../../data/sampleAdmin.js';
-import { roleAssignmentAccountIds, roleAssignmentPreviews, roleCapabilityGroups, roleScopes } from '../../data/sampleAdminRoles.js';
+import { accounts, roleDistribution } from '../../data/workspace/admin.js';
+import { roleAssignmentAccountIds, roleAssignmentPreviews, roleCapabilityGroups, roleScopes } from '../../data/workspace/admin.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { AdminPage } from './AdminPage.jsx';
@@ -18,6 +19,7 @@ const assignmentAccounts = roleAssignmentAccountIds.flatMap(id => {
   const account = accounts.find(item => item.id === id);
   return account ? [account] : [];
 });
+const roleNames = Object.values(invitationRoles);
 const roleIcons = {
   Employee: UserRound,
   Manager: UsersRound,
@@ -38,21 +40,21 @@ function CapabilityGroup({ group, initiallyOpen }) {
     <summary><span>{group.label}</span><ChevronDown size={17} aria-hidden="true" /></summary>
     <div className="admin-roles__table-wrap" role="region" aria-label={group.label} tabIndex={0}>
       <table className="admin-roles__table">
-        <caption className="nx-sr-only">{group.label} capabilities by sample role</caption>
+        <caption className="nx-sr-only">{group.label} capabilities by role</caption>
         <thead><tr>
           <th scope="col">Capability</th>
-          {roleDistribution.map(({ role }) => <th key={role} scope="col">{role}</th>)}
+          {roleNames.map(role => <th key={role} scope="col">{role}</th>)}
         </tr></thead>
         <tbody>{group.capabilities.map(({ label, description, included }) => <tr key={label}>
           <th scope="row"><strong>{label}</strong><span>{description}</span></th>
-          {roleDistribution.map(({ role }) => <td key={role}>
+          {roleNames.map(role => <td key={role}>
             <CapabilityState included={!included || included.includes(role)} />
           </td>)}
         </tr>)}</tbody>
       </table>
     </div>
     <div className="admin-roles__mobile-comparison">
-      {roleDistribution.map(({ role }, index) => <details key={role} open={index === 0}>
+      {roleNames.map((role, index) => <details key={role} open={index === 0}>
         <summary>{role}<ChevronDown size={15} aria-hidden="true" /></summary>
         <dl>{group.capabilities.map(({ label, description, included }) => <div key={label}>
           <dt>{label}</dt><dd><CapabilityState included={!included || included.includes(role)} showLabel /></dd>
@@ -68,8 +70,8 @@ function PermissionMatrix() {
 
   return <section className="admin-panel admin-roles__matrix" aria-labelledby={headingId}>
     <SectionHeading icon={ShieldCheck} id={headingId} title="Permission matrix" />
-    <p className="admin-roles__intro">Compare what each role can do.</p>
-    <dl className="admin-roles__distribution" aria-label="Sample assignments by role">
+    <p className="admin-roles__intro">Built-in role capabilities. Account access depends on current grants.</p>
+    {roleDistribution.length > 0 && <dl className="admin-roles__distribution" aria-label="Assignments by role">
       {roleDistribution.map(({ role, count }) => {
         const Icon = roleIcons[role] ?? UserRound;
         return <div key={role}>
@@ -77,7 +79,7 @@ function PermissionMatrix() {
           <dt>{role}</dt><dd>{count ?? 'Unavailable'}</dd>
         </div>;
       })}
-    </dl>
+    </dl>}
     <div className="admin-roles__matrix-meta">
       <p>Accounts can hold more than one role.</p>
       <div className="admin-roles__legend"><CapabilityState included showLabel /><CapabilityState included={false} showLabel /></div>
@@ -92,8 +94,9 @@ function AccountIndex({ onOpen }) {
   const headingId = useId();
 
   return <section className="admin-panel admin-roles__index" aria-labelledby={headingId}>
-    <SectionHeading icon={UsersRound} id={headingId} title="Sample accounts" />
-    <p className="admin-roles__intro">Open an account to review its example role change.</p>
+    <SectionHeading icon={UsersRound} id={headingId} title="Accounts" />
+    {assignmentAccounts.length ? <p className="admin-roles__intro">Open an account to review its proposed role change.</p> :
+      <PreviewFeedback title="There are no role assignments to display." />}
     <ul className="admin-roles__accounts" role="list">
       {assignmentAccounts.map(account => {
         const preview = account.status === 'Active' && roleAssignmentPreviews[account.id];
@@ -121,7 +124,6 @@ function AccountIndex({ onOpen }) {
 
 function AssignmentReview({ account, preview, onClose }) {
   return <PreviewDialog title="Review role assignment" variant="confirmation" onClose={onClose}>
-    <span className="admin-sample">Sample data</span>
     <LabeledRows rows={[
       ['Account', account.name],
       ['Current roles', account.roles?.join(', ') || 'No roles assigned'],
@@ -141,16 +143,15 @@ function AssignmentPreview({ account, preview, onClose }) {
 
   return <>
     <PreviewDialog title="Role assignment preview" variant="form" onClose={onClose}>
-      <span className="admin-sample">Sample data</span>
       <PreviewForm>
         <LabeledRows rows={[
-          ['Sample account', <><strong>{account.name}</strong><br />{account.email}</>],
+          ['Account', <><strong>{account.name}</strong><br />{account.email}</>],
           ['Current roles', account.roles?.join(', ') || 'No roles assigned'],
         ]} />
         <fieldset className="admin-roles__choices" aria-describedby={hintId}>
           <legend>Proposed roles</legend>
-          <p id={hintId}>The example selections are read-only.</p>
-          {roleDistribution.map(({ role }) => <label key={role}>
+          <p id={hintId}>Role selections are read-only.</p>
+          {roleNames.map(role => <label key={role}>
             <input type="checkbox" checked={preview.roles.includes(role)} disabled />
             <span><strong>{role}</strong><small>{roleScopes[role]}</small></span>
           </label>)}
@@ -177,12 +178,10 @@ export function RolesPermissions({ state = 'ready' }) {
 
   if (!canAccess(rolesRoute, permissions)) return null;
 
-  const pageState = state === 'ready' && !assignmentAccounts.length ? 'empty' : state;
 
-  return <AdminPage title="Roles & Permissions" state={pageState} empty="There are no sample role assignments to display." className="admin-roles">
+  return <AdminPage title="Roles & Permissions" state={state} empty="There are no role assignments to display." className="admin-roles">
     <aside className="admin-roles__notice" aria-label="Preview information">
       <LockKeyhole size={18} aria-hidden="true" />
-      <p>These sample roles are separate from your signed-in account. Reviewing an assignment leaves your access unchanged.</p>
     </aside>
     <div className="admin-roles__layout">
       <PermissionMatrix />

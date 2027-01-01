@@ -1,4 +1,23 @@
-// These role descriptions are fictional display content, independent of the access resolver.
+export const asOf = null;
+export const accountSummary = {};
+export const roleDistribution = [];
+export const accounts = [];
+export const auditEvents = [];
+export const services = [];
+export const pendingFallbackLeave = [];
+export const historicalFallbackLeave = [];
+export const adminFlagGroups = [];
+export const adminIntegrations = [];
+export const organizationRoots = [];
+export const unassignedUnit = null;
+export const roleAssignmentAccountIds = [];
+export const roleAssignmentPreviews = {};
+export const availabilityPeriod = null;
+export const availabilityDates = [];
+export const healthServices = [];
+export const healthJobs = [];
+export const healthIncidents = [];
+
 export const roleScopes = {
   Employee: 'Personal workspace and shared resources',
   Manager: 'Team operations within a reporting scope',
@@ -55,29 +74,3 @@ export const roleCapabilityGroups = [
     ],
   },
 ];
-
-// Account IDs refer to the shared admin snapshot. The sole administrator has no proposed change.
-export const roleAssignmentAccountIds = ['AC-1042', 'AC-1021', 'AC-1018', 'AC-1051', 'AC-1012', 'AC-1036'];
-
-export const roleAssignmentPreviews = {
-  'AC-1042': {
-    roles: ['Employee', 'HR Administrator', 'Manager'],
-    reason: 'Add team review access for People & Culture.',
-  },
-  'AC-1021': {
-    roles: ['Employee'],
-    reason: 'Remove team review access after the reporting handover.',
-  },
-  'AC-1018': {
-    roles: ['Employee', 'Manager', 'Support Agent'],
-    reason: 'Add queue coverage access for the service desk rotation.',
-  },
-  'AC-1051': {
-    roles: ['Employee'],
-    reason: 'Remove support queue access after the service desk handover.',
-  },
-  'AC-1036': {
-    roles: ['Employee'],
-    reason: 'Remove team review access at the end of temporary coverage.',
-  },
-};

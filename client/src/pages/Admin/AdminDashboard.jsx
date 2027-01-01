@@ -5,7 +5,7 @@ import {
 } from '../../components/PreviewUI.jsx';
 import { WorkspaceChart } from '../../components/WorkspacePreview.jsx';
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
-import { accountSummary, asOf, auditEvents, roleDistribution, services } from '../../data/sampleAdmin.js';
+import { accountSummary, asOf, auditEvents, roleDistribution, services } from '../../data/workspace/admin.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
 import { formatAmount, isAmount, textOr } from '../Workspace/dashboardValues.js';
@@ -46,6 +46,7 @@ function DashboardPanel({ id, icon, title, route, children }) {
 
 function AccountPanel() {
   return <DashboardPanel id="adash-accounts" icon={Users} title="Account states" route={routes.accounts}>
+    {isAmount(accountSummary.total) ? <>
     <dl className="adash-account-total">
       <dt>Total accounts</dt>
       <dd>{formatAmount(accountSummary?.total)}</dd>
@@ -54,6 +55,7 @@ function AccountPanel() {
       {accountStates.map(({ key, label }) =>
         <MetricRow key={key} label={label} value={formatAmount(accountSummary?.[key])} />)}
     </dl>
+    </> : <PreviewFeedback title="No account totals to show." />}
   </DashboardPanel>;
 }
 
@@ -96,7 +98,7 @@ function AuditPanel({ onOpen }) {
 
 function HealthPanel() {
   return <DashboardPanel id="adash-health" icon={Activity} title="Service status" route={routes.health}>
-    <p className="adash-note">Sample snapshot · {asOf}</p>
+    {asOf && <p className="adash-note">As of {asOf}</p>}
     <DashboardList as="dl" items={services} className="adash-services" empty="No service statuses to show for this snapshot.">
       {({ id, name, status }, index) => <MetricRow key={id || index} label={textOr(name, 'Service unavailable')}
         value={<PreviewStatus tone={serviceTones[status]}>{textOr(status, 'Status unavailable')}</PreviewStatus>} />}
@@ -106,7 +108,6 @@ function HealthPanel() {
 
 function AuditDetail({ event, onClose }) {
   return <PreviewDialog title="Security event" onClose={onClose}>
-    <span className="admin-sample">Sample data</span>
     <LabeledRows rows={[
       ['Event', textOr(event.id)], ['Action', textOr(event.action)], ['Actor', textOr(event.actor)],
       ['Target', textOr(event.target)], ['Time', textOr(event.time, null) && <time dateTime={event.dateTime}>{event.time}</time>],
@@ -124,7 +125,7 @@ export function AdminDashboard({ permissions, state = 'ready' }) {
   const hasWidgets = showAccounts || showRoles || showAudit || showHealth;
   const permittedTools = tools.filter(route => canAccess(route, permissions));
 
-  return <AdminPage title={workspace.label} context={hasWidgets ? `As of ${asOf}` : null} className="adash"
+  return <AdminPage title={workspace.label} context={hasWidgets && asOf ? `As of ${asOf}` : null} className="adash"
     state={state} empty="No administration activity to show for this period.">
     {(showAccounts || showRoles) && <div className="adash-grid adash-grid--access">
       {showAccounts && <AccountPanel />}

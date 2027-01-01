@@ -1,14 +1,14 @@
 import { useId, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
-import { LabeledRows, PreviewDialog, PreviewOptions, SectionHeading } from '../../components/PreviewUI.jsx';
-import { auditEvents } from '../../data/sampleAdmin.js';
+import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewOptions, SectionHeading } from '../../components/PreviewUI.jsx';
+import { auditEvents } from '../../data/workspace/admin.js';
 import { dismissRecord } from '../../hooks/useNavigation.js';
 import { AdminPage } from './AdminPage.jsx';
 import './SecurityAudit.css';
 
 const filterOptions = [
   { label: 'Event type', value: 'All', options: ['All events', 'Access', 'Staff'] },
-  { label: 'Date range', value: '16–18 Dec 2026', options: ['16–18 Dec 2026', '18 Dec 2026', '17 Dec 2026', '16 Dec 2026'] },
+  { label: 'Date range', value: 'All dates', options: [] },
 ];
 
 // The fixtures are already in descending time order. Keep that order within each date.
@@ -76,7 +76,6 @@ function AuditDay({ date, events, onOpen, initialItemId }) {
 function EventDetails({ event, onClose }) {
   return <PreviewDialog title={event.action} onClose={onClose}
     className="nx-preview-dialog nx-preview-dialog--detail admin-audit__dialog">
-    <span className="admin-sample">Sample data</span>
     <LabeledRows rows={[
       ['Actor', event.actor], ['Action', event.action], ['Target', event.target],
       ['Time', <time dateTime={event.dateTime}>{event.time}</time>],
@@ -118,6 +117,7 @@ export function SecurityAudit({ state = 'ready', initialItemId }) {
       <div className="admin-audit__columns admin-audit__row" aria-hidden="true">
         <span>Actor</span><span>Action</span><span>Target</span><span>Time</span>
       </div>
+      {!eventDays.size && <PreviewFeedback title="No security events in this period." />}
       {[...eventDays].map(([date, events]) => <AuditDay key={date} date={date} events={events}
         onOpen={setSelectedEvent} initialItemId={initialItemId} />)}
     </section>
