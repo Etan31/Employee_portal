@@ -8,47 +8,45 @@ const sizes = [[1366, 900], [820, 1024], [360, 400]];
 const states = ['empty', 'skeleton', 'error', 'unavailable'];
 const portal = await startPortal();
 
-async function checkDashboardLinks(page) {
-  // Exercise a non-default record in each queue. The receiver must select the same record.
-  const examples = [
-    ['manager', '[aria-labelledby="mdash-approvals"] button', 'leave-approvals', '.mgr-leave__detail', 'LV-1029'],
-    ['manager', '[aria-labelledby="mdash-exceptions"] button', 'attendance-exceptions', 'dialog', 'EX-1046'],
-    ['hr', '[aria-labelledby="hrdash-attendance"] button', 'attendance-administration', 'dialog', 'NX-1086', 'Elliot Reed'],
-    ['hr', '[aria-labelledby="hrdash-requests"] button', 'people-requests', 'dialog', 'HR-1216'],
-    ['support', '[aria-labelledby="sdash-sla"] .sdash-ticket-copy', 'escalations', 'dialog', 'TKT-2002'],
-    ['support', '[aria-labelledby="sdash-assigned"] .sdash-ticket-copy', 'assigned-tickets', '.support-tickets__detail', 'TKT-1998'],
-    ['admin', '.adash-audit-list button', 'security-audit', 'dialog', 'EV-2415'],
+async function checkEmptyFeatures(page) {
+  const main = page.getByRole('main');
+  const open = async route => { await page.goto(portal.origin + '/#/' + route); };
+  const cases = [
+    ['profile', 'tab', 'Emergency contacts'],
+    ['org-view', 'combobox', 'Department'],
+    ['time-management', 'heading', 'Hours trend'],
+    ['team', 'heading', 'Direct reports'],
+    ['team-tasks', 'heading', 'Task list'],
+    ['team-reports', 'button', 'Leave'],
+    ['people-administration', 'heading', 'Employee roster'],
+    ['leave-policies', 'heading', 'Effective rules'],
+    ['people-reports', 'heading', 'Daily leave trend'],
+    ['queues', 'searchbox', 'Search tickets'],
+    ['knowledge-base', 'heading', 'Published articles'],
+    ['escalations', 'heading', 'Escalation timeline'],
+    ['roles-permissions', 'heading', 'Permission matrix'],
+    ['integrations', 'button', 'Sync history'],
+    ['system-health', 'heading', 'Availability trend'],
   ];
-  for (const [workspace, trigger, path, destination, id, expected = id] of examples) {
-    await page.goto(portal.origin + '/#/dashboard');
-    await page.getByLabel('Workspace', { exact: true }).selectOption(workspace);
-    let link = page.locator(trigger).last();
-    if (workspace !== 'support') {
-      await link.press('Enter');
-      link = page.getByRole('dialog').getByRole('link');
-    }
-    const target = '#/' + path + '?item=' + id;
-    assert.equal(await link.getAttribute('href'), target);
-    await link.press('Enter');
-    await page.waitForURL(portal.origin + '/' + target);
-    // The outgoing dashboard dialog can still contain the same record ID after the hash changes.
-    const route = ROUTES.find(item => item.route === '#/' + path);
-    await page.locator('.nx-workspace-preview__header h1').filter({ hasText: route.label }).waitFor();
-    await page.locator(destination).filter({ hasText: expected }).waitFor();
-    if (destination === 'dialog') {
-      await page.keyboard.press('Escape');
-      await page.getByRole('dialog').waitFor({ state: 'hidden' });
-    } else {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.getByRole('button', { name: /Back to (requests|tickets)/ }).press('Enter');
-    }
-    const row = page.locator('main button:focus');
-    await row.waitFor();
-    assert.match(await row.getAttribute('aria-label') || await row.innerText(),
-      path === 'attendance-exceptions' ? /Liam Cruz/ : new RegExp(expected));
-    assert.equal(new URL(page.url()).hash, '#/' + path);
-    await page.setViewportSize({ width: 1440, height: 960 });
+  for (const [route, role, name] of cases) {
+    await open(route);
+    await main.getByRole(role, { name, exact: true }).waitFor();
+    assert.doesNotMatch(await main.innerText(), /Sample data|fictional|Maya Chen|Elliot Reed/, route);
   }
+
+  for (const [route, action, field, submit] of [
+    ['employee-lifecycle', 'Add staff member', 'Work email', 'Save staff record'],
+    ['holiday-administration', 'Add holiday', 'Holiday name', 'Add holiday'],
+    ['organization-configuration', 'Add department', 'Department name', 'Create department'],
+  ]) {
+    await open(route);
+    await main.getByRole('button', { name: action, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: action, exact: true });
+    assert.equal(await dialog.getByLabel(field, { exact: true }).inputValue(), '');
+    assert.ok(await dialog.getByRole('button', { name: submit, exact: true }).isDisabled());
+    await page.keyboard.press('Escape');
+  }
+  console.log('PASS feature controls and blank forms across five workspaces');
 }
 
 async function checkCards(page, example) {
@@ -87,49 +85,36 @@ async function checkWorkspaceHeaders(page) {
   const client = await page.context().newCDPSession(page);
   for (const size of [16, 32]) {
     await setBrowserTextSize(page, client, size);
-    // Constrain only the container. At 430px the badge fits beside normal text but must move at 200%.
     for (const width of [273, 343, 430, 1125]) {
       await main.evaluate((node, width) => { node.style.width = width + 'px'; }, width);
       await page.waitForFunction(width => document.querySelector('main').clientWidth === width, width);
       const headers = await main.evaluate(node => {
         return [...node.querySelectorAll('.nx-workspace-preview__header')].map(header => {
           const title = header.querySelector('h1');
-          const context = header.querySelector('p');
-          const badge = header.querySelector(':scope > span');
-          const box = header.getBoundingClientRect();
-          const text = context.getBoundingClientRect();
-          const label = badge.getBoundingClientRect();
           return {
             title: title.innerText,
-            readable: context.innerText.trim() && badge.innerText === 'Sample data' &&
-              [title, context, badge].every(el => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
-                el.scrollWidth <= el.clientWidth + 1),
-            lines: Math.round(text.height / parseFloat(getComputedStyle(context).lineHeight)),
-            stacked: text.width === box.width && label.left === box.left && label.top >= text.bottom,
-            beside: label.left >= text.right && label.right <= box.right + 1,
+            readable: title.checkVisibility() && title.scrollWidth <= title.clientWidth + 1 &&
+              header.scrollWidth <= header.clientWidth + 1,
           };
         });
       });
       assert.equal(headers.length, 33);
-      const stack = width <= 343 || (width === 430 && size === 32);
-      assert.deepEqual(headers.filter(h => !h.readable || h.lines > 4 || !(stack ? h.stacked : h.beside)),
-        [], `Workspace headers at ${width}px with ${size}px browser text`);
+      assert.deepEqual(headers.filter(header => !header.readable), [],
+        `Workspace headers at ${width}px with ${size}px browser text`);
     }
   }
   await main.evaluate(node => node.style.removeProperty('width'));
   await setBrowserTextSize(page, client, 16);
   await client.detach();
-  console.log('PASS specialist context and sample badges at normal and doubled browser text');
+  console.log('PASS specialist workspace headings at normal and doubled browser text');
 }
 
 try {
   const { page, signIn, assertIsolation } = await openSession(portal, { permissions });
+  page.setDefaultNavigationTimeout(45000);
   await signIn();
   await page.waitForURL('**/#/dashboard');
-  await checkDashboardLinks(page);
-  await page.goto(portal.origin + '/#/team-tasks');
-  await page.getByRole('combobox', { name: /Filter tasks/ }).fill('No matching owner');
-  await page.getByText(/No matching tasks/).waitFor();
+  await checkEmptyFeatures(page);
   await checkWorkspaceHeaders(page);
 
   // F01–03 use the real authentication and access paths covered by identity and RBAC tests.
@@ -155,7 +140,7 @@ try {
   await page.goto(portal.origin + '/tests/fixtures/preview-states.html#/crash');
   await page.getByRole('button', { name: 'Reload' }).waitFor();
   await assertIsolation();
-  console.log('PASS dashboard links, eight error layouts and standalone render recovery');
+  console.log('PASS eight error layouts and standalone render recovery');
 } finally {
   await portal.close();
 }

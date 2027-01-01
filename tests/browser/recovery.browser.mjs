@@ -76,7 +76,7 @@ async function blockedDownload(role, path, chunk, title) {
   await button(page, 'Reload page').press('Enter');
   assert.ok((await restored).ok());
   await heading(page, title).waitFor();
-  await page.locator('main').getByText('Sample data', { exact: true }).first().waitFor();
+  assert.doesNotMatch(await page.locator('main').innerText(), /Sample data/);
   assert.equal(hash(page), route.route);
   assert.equal(await error(page).count(), 0);
   assert.equal(session.requests.filter(r => r.path === '/auth/v1/token').length, 1);
@@ -141,83 +141,6 @@ async function checkRenderingAndGrants() {
   console.log('PASS page render failure, same-route reset and grant revocation during recovery');
 }
 
-async function checkEscalations() {
-  const session = await sessionFor('support_agent');
-  const { page } = session;
-  await session.signIn();
-  const vpn = button(page, 'View ticket TKT-1991, VPN outage');
-  const next = page.getByRole('button', { name: /^View ticket TKT-2004/ });
-  const link = page.getByRole('region', { name: 'SLA risk' }).getByRole('link', { name: /VPN outage/ });
-  const dialog = page.getByRole('dialog', { name: 'VPN outage' });
-  const clean = '#/escalations';
-  const linked = clean + '?item=TKT-1991';
-
-  for (const [width, key] of [[1440, 'Escape'], [390, 'Enter']]) {
-    await page.setViewportSize({ width, height: 844 });
-    await link.press('Enter');
-    await dialog.waitFor();
-    assert.equal(hash(page), linked);
-    if (key === 'Enter') {
-      // Back while the dialog is open must keep the record for Forward.
-      await page.goBack();
-      await link.waitFor();
-      await page.goForward();
-      await dialog.waitFor();
-      assert.equal(hash(page), linked);
-    }
-    const entries = await page.evaluate(() => history.length);
-    const close = button(dialog, 'Close');
-    assert.ok(await focused(close));
-    await page.keyboard.press('Tab');
-    assert.ok(await focused(close));
-    await page.keyboard.press(key);
-    await dialog.waitFor({ state: 'hidden' });
-    assert.equal(hash(page), clean);
-    assert.equal(await page.evaluate(() => history.length), entries);
-    assert.ok(await focused(vpn));
-    assert.ok(await vpn.evaluate(el => {
-      const rect = el.getBoundingClientRect();
-      return rect.top >= 0 && rect.bottom <= innerHeight && el.matches(':focus-visible');
-    }));
-    await page.keyboard.press('Tab');
-    assert.ok(await focused(next));
-    await page.keyboard.press('Enter');
-    await button(page, 'Preview escalation').waitFor();
-    await page.keyboard.press('Escape');
-    await page.getByRole('dialog').waitFor({ state: 'hidden' });
-    assert.ok(await focused(next));
-    assert.equal(hash(page), clean);
-    await page.reload();
-    await vpn.waitFor();
-    assert.equal(await page.locator('main dialog').count(), 0);
-    await page.goBack();
-    await link.waitFor();
-    assert.equal(hash(page), '#/dashboard');
-    await page.goForward();
-    await vpn.waitFor();
-    assert.equal(hash(page), clean);
-    assert.equal(await page.locator('main dialog').count(), 0);
-    await page.goBack();
-    await link.waitFor();
-    console.log('PASS VPN outage, history, direct row and', key === 'Escape' ? 'Escape' : 'Close', width);
-  }
-
-  await page.goto(origin + '/#/escalations?item=TKT-2004');
-  const preview = button(page, 'Preview escalation');
-  await preview.press('Enter');
-  await page.getByRole('dialog', { name: 'Escalation preview' }).waitFor();
-  await page.keyboard.press('Escape');
-  await page.getByRole('dialog', { name: 'Escalation preview' }).waitFor({ state: 'hidden' });
-  assert.ok(await focused(preview));
-  assert.equal(hash(page), '#/escalations?item=TKT-2004');
-  await button(page, 'Close').click();
-  await next.waitFor();
-  assert.ok(await focused(next));
-  assert.equal(hash(page), clean);
-  await session.assertIsolation();
-  await session.context.close();
-  console.log('PASS nested confirmation, mouse close and direct escalation link');
-}
 
 try {
   browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
@@ -231,7 +154,6 @@ try {
   ]) await blockedDownload(...example);
   await checkSlowNavigation();
   await checkRenderingAndGrants();
-  await checkEscalations();
 } finally {
   await fixture?.db.close();
   await browser?.close();

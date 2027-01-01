@@ -10,7 +10,7 @@ async function checkPreview(path, permissions, check) {
   const { page } = session;
   await session.signIn(path);
   await page.waitForURL('**/#/' + path);
-  await page.getByText('Sample data', { exact: true }).first().waitFor();
+  await page.locator('main h1').waitFor();
   await check(page);
   assert.doesNotMatch(await page.locator('main').innerText(), /private@example.test|Secret emergency contact|Save demo changes/);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -71,13 +71,8 @@ async function inviteFromDirectory(page) {
     return route.fulfill(queue ? { json: queue } : { status: 503 });
   });
   await invite.press('Enter');
-  await button(picker, /Mateo Reyes/).click();
-  assert.deepEqual(await role.locator('option').allTextContents(),
-    ['Employee', 'Manager', 'HR Administrator', 'Support Agent', 'System Administrator']);
-  await role.selectOption('admin');
-  await review.getByText(/grant roles and change system settings/).waitFor();
-  assert.ok(await send.isDisabled());
-  await page.keyboard.press('Escape');
+  await picker.getByText('Invitation delivery is unavailable.').waitFor();
+  assert.equal(await picker.getByRole('list').count(), 0);
   await page.keyboard.press('Escape');
   assert.ok(await focused(invite));
 
@@ -115,7 +110,7 @@ async function inviteFromDirectory(page) {
   });
   await invite.click();
   const search = picker.getByRole('searchbox');
-  await search.fill('Mateo');
+  await search.fill('No matching request');
   await picker.getByText(/No pending requests match/).waitFor();
   await search.fill('NEW@');
   await button(picker, /New Staff/).press('Enter');
@@ -161,89 +156,27 @@ async function inviteFromDirectory(page) {
 try {
   await invitation();
   await checkPreview('employees', ['directory.read'], async page => {
-    const details = button(page, /^View contact for /).first();
-    await details.press('Enter');
-    const dialog = page.getByRole('dialog');
-    assert.doesNotMatch(await dialog.innerText(), /private@example.test|Emergency|Phone|Address/);
-    await page.keyboard.press('Escape');
-    assert.ok(await focused(details));
-    await page.setViewportSize({ width: 320, height: 640 });
-    await details.click();
-    const box = await dialog.boundingBox();
-    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 320 && box.y + box.height <= 640);
-    assert.ok(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
-    await page.keyboard.press('Escape');
+    await page.getByText('No people to show').waitFor();
+    assert.equal(await button(page, /^View contact for /).count(), 0);
   });
   await checkPreview('profile', ['profile.self'], async page => {
     await page.getByText('staff@example.test', { exact: true }).first().waitFor();
-    await button(page, 'Edit personal info').click();
-    assert.ok(await button(page, 'Save changes').isDisabled());
-    await page.keyboard.press('Escape');
+    await page.getByText('No work profile to display').waitFor();
+    assert.equal(await button(page, 'Edit personal info').count(), 0);
   });
   await checkPreview('team', ['manager.workspace', 'team.read'], async page => {
+    await page.getByText('There are no direct reports to show.').waitFor();
     assert.equal(await page.locator('main a[href="#/team-tasks"], main a[href="#/attendance-exceptions"]').count(), 0);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await button(page, /^View details for /).first().click();
-    assert.doesNotMatch(await page.getByRole('dialog').innerText(), /private@example.test|Secret emergency contact|Save demo changes/);
-    await page.keyboard.press('Escape');
-  });
-  await checkPreview('people-administration', ['hr.workspace', 'employee.read_private'], async page => {
-    await button(page, /^View work details for /).first().click();
-    await page.getByRole('dialog').waitFor();
-    assert.equal(await button(page, 'Edit employment').count(), 0);
-    await page.keyboard.press('Escape');
-  });
-  await checkPreview('employee-lifecycle', ['hr.workspace', 'employee.update_employment'], async page => {
-    await button(page, 'Add staff member').click();
-    const field = page.getByLabel('Staff number', { exact: true });
-    assert.equal(await field.isEditable(), false);
-    await field.press('Enter');
-    assert.ok(await button(page, 'Save staff record').isDisabled());
-    await page.keyboard.press('Escape');
-  });
-  await checkPreview('knowledge-base', ['support.workspace', 'knowledge.read'], async page => {
-    await page.getByRole('article').waitFor();
-    assert.equal(await button(page, 'Edit article preview').count(), 0);
-  });
-  await checkPreview('accounts', ['admin.workspace', 'account.read', 'account.invite'], async page => {
-    await button(page, /^View account for Mateo /).click();
-    await button(page, 'Send invitation').click();
-    const role = page.getByRole('combobox', { name: 'Access role' });
-    assert.ok(await role.isDisabled());
-    assert.deepEqual(await role.locator('option').allTextContents(), ['Employee']);
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
   });
   for (const elevated of [false, true]) {
-    await checkPreview('accounts', ['admin.workspace', 'account.read', ...(elevated ? ['account.invite', 'role.assign', 'account.deactivate'] : [])], async page => {
-      if (!elevated) assert.equal(await button(page, 'Invite user').count(), 0);
-      for (const [account, action] of [[/^View account for Mateo /, 'Send invitation'], ['View account for Maya Chen', 'Suspend access']]) {
-        await button(page, account).click();
-        await page.getByRole('dialog').waitFor();
-        if (elevated) {
-          await button(page, action).click();
-          const confirmation = page.getByRole('dialog', { name: new RegExp('^' + action) });
-          if (action === 'Send invitation') await confirmation.getByLabel('Access role').selectOption('hr_administrator');
-          assert.ok(await button(confirmation, action).isDisabled());
-          await page.keyboard.press('Escape');
-        } else assert.equal(await button(page, action).count(), 0);
-        await page.keyboard.press('Escape');
-      }
+    const grants = ['admin.workspace', 'account.read', ...(elevated ? ['account.invite', 'role.assign', 'account.deactivate'] : [])];
+    await checkPreview('accounts', grants, async page => {
+      await page.getByText('The account directory is unavailable.').waitFor();
+      assert.equal(await button(page, /^View account for /).count(), 0);
+      assert.equal(await button(page, 'Invite user').count(), Number(elevated));
       if (elevated) await inviteFromDirectory(page);
     });
   }
-  await checkPreview('roles-permissions', ['admin.workspace', 'role.assign'], async page => {
-    const opener = button(page, /^Preview role assignment for /).first();
-    await opener.press('Enter');
-    assert.equal(await page.getByLabel('Reason for change').isEditable(), false);
-    const review = button(page, 'Review assignment');
-    await review.press('Enter');
-    assert.ok(await button(page, 'Confirm role assignment').isDisabled());
-    await page.keyboard.press('Escape');
-    assert.ok(await focused(review));
-    await page.keyboard.press('Escape');
-    assert.ok(await focused(opener));
-  });
 } finally {
   await portal.close();
 }

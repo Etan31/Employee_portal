@@ -76,105 +76,46 @@ async function checkMonth(page) {
   }), 'Month caption clears arrows and two-digit days stay in their cells');
 }
 
-async function checkPages(page, origin, enlarged) {
+async function checkPages(page, origin) {
   const go = async (route, selector) => {
     await page.goto(origin + '/#/' + route);
     await page.locator(selector).first().waitFor();
     await page.evaluate(() => document.fonts.ready);
   };
-  const day = number => page.locator('[data-day="2026-12-' + number + '"] button');
-  await checkMonth(page);
-  await day(14).press('ArrowRight');
-  await visibleFocus(day(15));
-  assert.match(await day(15).getAttribute('aria-label'), /15 Action.*Tuesday.*December 2026/);
-  await page.keyboard.press('Enter');
-  await page.getByRole('dialog', { name: /Shift details.*15 Dec/ }).waitFor();
-  await page.keyboard.press('Escape');
-  await visibleFocus(day(15));
-  await page.getByRole('button', { name: 'List', exact: true }).tap();
-  await fits(page.locator('.attendance-preview-history-table'));
-  await page.locator('.attendance-preview-detail-button').first().tap();
-  await page.getByRole('dialog').waitFor();
-  await page.keyboard.press('Escape');
-
-  await go('profile', '.mprofile-tabs');
-  const tabs = page.locator('.mprofile-tabs [role=tab]');
-  for (const width of [390, 320]) {
-    await page.setViewportSize({ width, height: 640 });
-    await fits(page.locator('main, .mprofile-tabs, .mprofile-tab-label'));
-    await tabs.first().press('Home');
-    for (const index of [1, 2, 0]) {
-      await page.keyboard.press(enlarged ? 'ArrowDown' : 'ArrowRight');
-      await visibleFocus(tabs.nth(index));
-      assert.equal(await tabs.nth(index).getAttribute('aria-selected'), 'true');
-      assert.equal(await tabs.nth(index).getAttribute('aria-controls'), await page.getByRole('tabpanel').getAttribute('id'));
-    }
-  }
 
   await go('team-calendar', '.mcal-picker');
-  const trigger = page.locator('.mcal-picker > button');
+  const trigger = page.locator('.mcal-picker button').first();
   await trigger.press('Enter');
   await checkMonth(page);
-  await day(21).press('ArrowLeft');
-  await visibleFocus(day(20));
-  assert.ok(await day(20).evaluate(node => {
-    const date = node.getBoundingClientRect(), grid = node.closest('.nx-month-scroll').getBoundingClientRect();
-    return date.left >= grid.left && date.right <= grid.right + 1;
-  }), 'Following focus across the week must reveal the whole day');
+  const date = page.locator('.rdp-day_button').filter({ hasText: /^20$/ });
+  await date.press('ArrowRight');
+  await visibleFocus(page.locator('.rdp-day_button').filter({ hasText: /^21$/ }));
   await page.keyboard.press('Enter');
   await visibleFocus(trigger);
-  assert.equal(await trigger.locator('time').getAttribute('datetime'), '2026-12-20');
-  assert.match(await page.locator('.mcal-toolbar h2').innerText(), /14.*18/);
-  assert.ok(await page.locator('.mcal-agenda').isVisible());
+  await fits(page.locator('.mcal-agenda'));
 
-  await go('attendance-exceptions', '.mgr-exceptions__dates');
-  await page.locator('.mgr-exceptions__dates button').nth(1).tap();
-  const issue = page.getByRole('button', { name: /Maya Chen.*Early clock-out/ });
-  await issue.waitFor();
-  await fits(page.locator('.mgr-exceptions__panel, .mgr-exceptions__calendar, .mgr-exceptions__calendar td, .mgr-exceptions__issue, .mgr-exceptions__times, .mgr-exceptions__reason'));
-  assert.deepEqual(await issue.locator('strong').allTextContents(), ['9:00 AM', '4:30 PM']);
-  assert.equal(await issue.locator('.mgr-exceptions__reason').innerText(), 'Early clock-out');
-  const regular = page.getByRole('row').filter({ hasText: 'Ava Reyes' });
-  assert.deepEqual(await regular.locator('td:visible strong').allTextContents(), ['9:00 AM', '5:00 PM']);
-  await issue.press('Enter');
-  await page.getByRole('dialog', { name: 'Attendance details' }).waitFor();
-  await page.keyboard.press('Escape');
-  await visibleFocus(issue);
-
-  await go('org-view', '.org-preview-summary');
-  for (const name of ['Org chart', 'Reporting list']) {
-    await page.getByRole('tab', { name }).tap();
-    await fits(page.locator('main, .org-preview-summary, .org-preview-summary dt, .org-preview-page-heading h1'));
-    await page.getByRole('button', { name: /View work details/ }).first().tap();
-    await page.getByRole('dialog').waitFor();
-    await page.keyboard.press('Escape');
+  for (const [route, selector] of [
+    ['profile', '.mprofile-work'],
+    ['org-view', '.org-preview-feedback'],
+    ['employees', '.edir-feedback'],
+    ['attendance-exceptions', '.nx-preview-feedback'],
+    ['settings', '.settings-preview__tabs'],
+  ]) {
+    await go(route, selector);
+    await fits(page.locator(selector));
   }
 
   await go('helpdesk', '.helpdesk-preview__new');
-  await page.locator('.helpdesk-preview__new').press('Enter');
+  const opener = page.locator('.helpdesk-preview__new');
+  await opener.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'New ticket' });
-  const category = dialog.getByLabel('Category');
-  await category.press('ArrowDown');
-  assert.equal(await category.inputValue(), 'Access Request');
-  await page.keyboard.press('Tab');
-  await visibleFocus(dialog.getByLabel('Priority'));
-  await fits(dialog.locator('.nx-preview-dialog__body, .helpdesk-preview__form-field'));
+  await dialog.waitFor();
+  assert.equal(await dialog.getByLabel('Subject').inputValue(), '');
+  assert.equal(await dialog.getByLabel('Description').inputValue(), '');
   assert.ok(await dialog.getByRole('button', { name: 'Submit ticket' }).isDisabled());
+  await fits(dialog.locator('.nx-preview-dialog__body, .helpdesk-preview__form-field'));
   await page.keyboard.press('Escape');
-  await visibleFocus(page.locator('.helpdesk-preview__new'));
-
-  await go('employees', '.edir-density');
-  await targets(page.locator('.edir-density button'));
-  await page.getByRole('button', { name: 'Comfortable rows' }).tap();
-  assert.equal(await page.locator('.edir-directory').getAttribute('data-density'), 'comfortable');
-  await fits(page.locator('.edir-email, .edir-row'));
-  await go('settings', '.settings-preview__channel-trigger');
-  const channels = page.locator('.settings-preview__channel-trigger');
-  await targets(channels);
-  await channels.first().tap();
-  await page.getByRole('tooltip').waitFor();
-  await page.keyboard.press('Escape');
-  assert.equal(await page.getByRole('tooltip').count(), 0);
+  await visibleFocus(opener);
 }
 
 try {

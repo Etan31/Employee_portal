@@ -25,7 +25,8 @@ async function verifyRoute(session, item, access, home) {
     assert.equal(await page.getByText('Sample data', { exact: true }).count(), 0);
   } else {
     await heading(page, title).waitFor();
-    await page.getByRole('main').getByText('Sample data', { exact: true }).first().waitFor();
+    assert.doesNotMatch(await page.getByRole('main').innerText(),
+      /Sample data|fictional|Maya Chen|TKT-200[0-9]/i, item.route);
     assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
     for (const link of await page.locator('a[href^="#/"]').evaluateAll(links => links.map(link => link.hash))) {
       assert.doesNotMatch(link, /^#\/(admin|manager|hr|support)(\/|$)/);
