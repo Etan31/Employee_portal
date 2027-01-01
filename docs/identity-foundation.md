@@ -7,7 +7,7 @@ acceptance and lifecycle enforcement. It preserves 006/007 grants. System admini
 never receive private HR access implicitly.
 
 The portal connects sign-in, session management, access checks and invitation acceptance
-through the [identity gateway](../README.md#environment). Business pages use sample data.
+through the [identity gateway](../README.md#environment). Business pages start empty until their data sources are connected.
 The [workspace guide](../README.md#workspaces-and-access) summarizes current boundaries.
 
 ## Deploy in order
@@ -65,8 +65,7 @@ Administrators can review and send invitations. Invitees can complete setup in t
   With `INVITATION_REDIRECT_URL` set on the API host, administrators with `account.read`
   and `account.invite` can search their company's pending HR requests by name or work
   email, review the recipient, choose **Access role** and select **Send invitation**. Without that setting, the
-  dialog shows sample requests and disables delivery. The directory shows sample data
-  in that mode. With live delivery configured, the directory and account details show
+  invitation dialog and account directory display an unavailable status. With live delivery configured, the directory and account details show
   the stored invitation status and role for each account.
 - Each new account receives one initial role. Employee is the default. Choosing Manager,
   HR Administrator, Support Agent or System Administrator also requires `role.assign`.

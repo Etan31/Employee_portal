@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { ChevronRight, MailPlus } from 'lucide-react';
 import { invitationRoles } from '../../../../shared/invitationRoles.js';
 import { getInvitationRequests, sendStaffInvitation } from '../../api/auth.api.js';
-import { LabeledRows, PreviewAction, PreviewDialog, PreviewStatus } from '../../components/PreviewUI.jsx';
+import { LabeledRows, PreviewDialog } from '../../components/PreviewUI.jsx';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 
 const roleHints = {
@@ -20,7 +20,7 @@ const deliveryMessages = {
   reconciled: 'The existing invitation is now linked to this account. No new email was sent.',
 };
 
-export function InvitationReview({ recipient, preview, onBack, onDone, onDelivered, title = 'Review invitation' }) {
+function InvitationReview({ recipient, onBack, onDone, onDelivered }) {
   const { permissions } = useAuth();
   const canAssign = permissions.includes('role.assign');
   const hintId = useId();
@@ -33,7 +33,7 @@ export function InvitationReview({ recipient, preview, onBack, onDone, onDeliver
   const close = status === 'ready' ? onBack : onDone;
 
   async function send() {
-    if (preview || !allowed || status !== 'ready') return;
+    if (!allowed || status !== 'ready') return;
     setStatus('sending');
     setError('');
     try {
@@ -53,10 +53,9 @@ export function InvitationReview({ recipient, preview, onBack, onDone, onDeliver
     }
   }
 
-  return <PreviewDialog title={title} variant="confirmation"
+  return <PreviewDialog title="Review invitation" variant="confirmation"
     className="nx-preview-dialog nx-preview-dialog--confirmation admin-accounts__dialog admin-accounts__confirmation"
     onClose={close}>
-    {preview ? <span className="admin-sample">Sample data</span> : <PreviewStatus tone="positive">Live invitation</PreviewStatus>}
     <LabeledRows rows={[
       ['Staff member', recipient.name],
       ...(recipient.employeeNumber ? [['Staff number', recipient.employeeNumber]] : []),
@@ -78,11 +77,10 @@ export function InvitationReview({ recipient, preview, onBack, onDone, onDeliver
     {error ? <p role="alert" className="nx-account-alert">{error}</p> :
       <p className="admin-accounts__impact" role="status">{deliveryMessages[status]}</p>}
     <div className="admin-accounts__confirmation-footer">
-      {preview ? <PreviewAction explanation="Sample accounts can’t receive invitations.">Send invitation</PreviewAction> :
-        (status === 'ready' || sending) && <button type="button" className="admin-button admin-accounts__primary"
-          onClick={send} disabled={sending || !allowed} aria-busy={sending}>
-          <MailPlus size={17} aria-hidden="true" /> Send invitation
-        </button>}
+      {(status === 'ready' || sending) && <button type="button" className="admin-button admin-accounts__primary"
+        onClick={send} disabled={sending || !allowed} aria-busy={sending}>
+        <MailPlus size={17} aria-hidden="true" /> Send invitation
+      </button>}
       {!sending && <button type="button" className="admin-button" onClick={close}>
         {complete ? 'Done' : status === 'ready' ? 'Cancel' : 'Back to accounts'}
       </button>}
@@ -90,7 +88,7 @@ export function InvitationReview({ recipient, preview, onBack, onDone, onDeliver
   </PreviewDialog>;
 }
 
-function InvitationRequests({ examples, onClose, onRetry, onDelivered }) {
+function InvitationRequests({ onClose, onRetry, onDelivered }) {
   const [requests, setRequests] = useState();
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
@@ -109,19 +107,15 @@ function InvitationRequests({ examples, onClose, onRetry, onDelivered }) {
     <button type="button" className="admin-button" onClick={onRetry}>Try again</button>
   </>;
   if (requests === undefined) return <p role="status">Loading invitation requests…</p>;
-  if (requests?.length === 0) return <p role="status">No pending invitations. HR must request an account before you can invite a staff member.</p>;
+  if (requests === null) return <p role="status">Invitation delivery is unavailable.</p>;
+  if (requests.length === 0) return <p role="status">No pending invitations. HR must request an account before you can invite a staff member.</p>;
 
-  // Only an explicit unconfigured response permits examples. Never substitute
-  // examples for an empty queue, an expired session or a failed request.
-  const preview = requests === null;
   const term = query.trim().toLowerCase();
-  const matches = (requests ?? examples).filter(({ name, email }) =>
+  const matches = requests.filter(({ name, email }) =>
     name.toLowerCase().includes(term) || email.toLowerCase().includes(term));
 
   return <>
-    {preview ? <span className="admin-sample">Sample data</span> : <PreviewStatus tone="positive">Live invitations</PreviewStatus>}
-    <p>{preview ? 'Email delivery isn’t configured. Choose a sample request to preview role selection.' :
-      'Choose a pending request from HR to review the invitation.'}</p>
+    <p>Choose a pending request from HR to review the invitation.</p>
     <label className="nx-preview-field">
       <span>Find a staff member</span>
       <input type="search" value={query} onChange={event => setQuery(event.target.value)}
@@ -135,15 +129,15 @@ function InvitationRequests({ examples, onClose, onRetry, onDelivered }) {
         </button>
       </li>)}
     </ul> : <p role="status">No pending requests match your search.</p>}
-    {recipient && <InvitationReview recipient={recipient} preview={preview} onBack={() => setRecipient(null)}
+    {recipient && <InvitationReview recipient={recipient} onBack={() => setRecipient(null)}
       onDone={onClose} onDelivered={onDelivered} />}
   </>;
 }
 
-export function InviteUserDialog({ examples, onClose, onDelivered }) {
+export function InviteUserDialog({ onClose, onDelivered }) {
   const [attempt, setAttempt] = useState(0);
   return <PreviewDialog title="Invite user" className="nx-preview-dialog admin-accounts__invite" onClose={onClose}>
-    <InvitationRequests key={attempt} examples={examples} onClose={onClose} onDelivered={onDelivered}
+    <InvitationRequests key={attempt} onClose={onClose} onDelivered={onDelivered}
       onRetry={() => setAttempt(attempt + 1)} />
   </PreviewDialog>;
 }
