@@ -4,7 +4,7 @@ import {
   LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES, WORKSPACES } from '../../data/nav.js';
-import { attendanceTrend, coverage, exceptions, pendingLeave, reportPeriod, snapshot, team, workload } from '../../data/sampleManager.js';
+import { attendanceTrend, coverage, exceptions, pendingLeave, reportPeriod, snapshot, team, workload } from '../../data/workspace/manager.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
 import { formatAmount, hasBreakdown, isAmount, textOr } from '../Workspace/dashboardValues.js';
@@ -162,7 +162,7 @@ export function ManagerDashboard({ permissions, state }) {
   const hasWidgets = showTeam || showApprovals || showExceptions || showTasks || showReports;
   const openDetail = (record, route) => setDetail({ record, route });
 
-  return <ManagerPage className="mdash" title={workspace.label} context={hasWidgets ? `As of ${snapshot}` : null}
+  return <ManagerPage className="mdash" title={workspace.label} context={hasWidgets && snapshot ? `As of ${snapshot}` : null}
     state={state} empty="No team activity for this period.">
     {hasWidgets ? <div className="mdash-grid">
       {showTeam && <CoveragePanel showCalendar={canAccess(routes.calendar, permissions)} />}
@@ -183,7 +183,6 @@ export function ManagerDashboard({ permissions, state }) {
     </footer>}
     {detail && canAccess(detail.route, permissions) && <PreviewDialog
       title={detail.record.title} onClose={() => setDetail(null)}>
-      <span className="mgr-sample">Sample data</span>
       <LabeledRows rows={detail.record.fields} />
       <RecordLink className="mdash-link" route={detail.route} itemId={detail.record.id} />
     </PreviewDialog>}

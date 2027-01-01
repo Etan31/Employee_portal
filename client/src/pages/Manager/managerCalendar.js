@@ -1,24 +1,12 @@
-import { calendarMonths } from './sampleCalendar.js';
-import { approvedLeaveOn, team } from './sampleManager.js';
+import { shiftDate } from '../../data/workspace/calendar.js';
+import { approvedLeave as workspaceLeave, team as workspaceTeam } from '../../data/workspace/manager.js';
+import { holidays as workspaceHolidays } from '../../data/workspace/time.js';
 
-const holidays = Object.values(calendarMonths)
-  .flatMap(month => month.weeks.flat())
-  .map(day => day?.event)
-  .filter(event => event?.category === 'holiday');
-
-// Calendar dates are PHT civil dates. Use UTC arithmetic to keep the date
-// unchanged across browser time zones and daylight saving transitions.
 const rangeLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
 const agendaLabel = new Intl.DateTimeFormat('en-GB', {
   weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
 });
-
-export function shiftDate(isoDate, days) {
-  const date = new Date(isoDate);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
 
 function leaveLane(member, days) {
   const cells = [];
@@ -31,7 +19,7 @@ function leaveLane(member, days) {
   return cells;
 }
 
-export function managerCalendarWeek(selectedDate) {
+export function managerCalendarWeek(selectedDate, { team = workspaceTeam, approvedLeave = workspaceLeave, holidays = workspaceHolidays } = {}) {
   const offset = (new Date(selectedDate).getUTCDay() + 6) % 7;
   const monday = shiftDate(selectedDate, -offset);
   const days = Array.from({ length: 5 }, (_, index) => {
@@ -40,7 +28,7 @@ export function managerCalendarWeek(selectedDate) {
     return {
       date, number: value.getUTCDate(), weekday: weekday.format(value),
       label: agendaLabel.format(value), selected: date === selectedDate,
-      absences: approvedLeaveOn(date), holiday: holidays.find(item => item.date === date),
+      absences: approvedLeave.filter(item => date >= item.start && date <= item.end), holiday: holidays.find(item => item.date === date),
     };
   });
   return {

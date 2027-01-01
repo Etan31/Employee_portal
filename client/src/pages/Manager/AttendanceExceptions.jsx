@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { PreviewFeedback } from '../../components/PreviewUI.jsx';
-import { managerAttendanceWeeks } from '../../data/sampleManagerAttendance.js';
-import { sampleAttendanceWeek } from '../../data/sampleAttendance.js';
-import { snapshot } from '../../data/sampleManager.js';
+import { managerAttendanceWeeks } from '../../data/workspace/manager.js';
+import { attendanceWeek } from '../../data/workspace/time.js';
+import { snapshot } from '../../data/workspace/manager.js';
 import { dismissRecord } from '../../hooks/useNavigation.js';
 import { AttendanceDetails } from './AttendanceDetails.jsx';
 import { ManagerPage } from './ManagerPage.jsx';
@@ -62,7 +62,7 @@ function CalendarGrid({ week, onlyExceptions, onOpen, initialRecord }) {
         <tr>
           <th scope="col">Team member</th>
           {days.map(day => <th key={day.date} scope="col" data-active={day.date === activeDate}>
-            <time dateTime={day.date} data-snapshot={day.date === sampleAttendanceWeek.businessDate}>
+            <time dateTime={day.date} data-snapshot={day.date === attendanceWeek?.businessDate}>
               {day.weekday} <strong>{day.number}</strong>
             </time>
           </th>)}
@@ -119,16 +119,16 @@ export function AttendanceExceptions({ state, initialItemId }) {
     setDetail(null);
   }
 
-  return <ManagerPage title="Attendance Calendar" context={`As of ${snapshot}`}
+  return <ManagerPage title="Attendance Calendar" context={snapshot}
     state={state} empty="No attendance records for this period." className="mgr-exceptions">
     <section className="mgr-panel mgr-exceptions__panel" aria-label="Weekly attendance">
       <div className="mgr-exceptions__toolbar">
         <div className="mgr-exceptions__period">
-          <button type="button" aria-label="Previous week" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+          <button type="button" aria-label="Previous week" disabled={!week || index === 0} onClick={() => setIndex(index - 1)}>
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
-          <h2 aria-live="polite">{week.label}</h2>
-          <button type="button" aria-label="Next week" disabled={index === managerAttendanceWeeks.length - 1}
+          <h2 aria-live="polite">{week?.label ?? 'Attendance week'}</h2>
+          <button type="button" aria-label="Next week" disabled={!week || index === managerAttendanceWeeks.length - 1}
             onClick={() => setIndex(index + 1)}>
             <ChevronRight size={18} aria-hidden="true" />
           </button>
@@ -136,12 +136,13 @@ export function AttendanceExceptions({ state, initialItemId }) {
         <div className="mgr-exceptions__filter" role="group" aria-label="Team members this week">
           <button type="button" aria-pressed={!onlyExceptions} onClick={() => setOnlyExceptions(false)}>All members</button>
           <button type="button" aria-pressed={onlyExceptions} onClick={() => setOnlyExceptions(true)}>
-            Exceptions <span>{week.exceptionCount}</span>
+            Exceptions {week && <span>{week.exceptionCount}</span>}
           </button>
         </div>
       </div>
-      <CalendarGrid key={week.label} week={week} onlyExceptions={onlyExceptions} onOpen={setDetail}
-        initialRecord={index === initial?.weekIndex ? initial.record : undefined} />
+      {week ? <CalendarGrid key={week.label} week={week} onlyExceptions={onlyExceptions} onOpen={setDetail}
+        initialRecord={index === initial?.weekIndex ? initial.record : undefined} /> :
+        <PreviewFeedback title="No attendance records for this period." />}
     </section>
     {detail && <AttendanceDetails {...detail} onClose={closeDetail} />}
   </ManagerPage>;

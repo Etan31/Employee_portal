@@ -2,8 +2,8 @@ import { useId, useRef, useState } from 'react';
 import { CalendarOff, ChevronRight, CircleCheck, Clock3, Flag, Search, Users, X } from 'lucide-react';
 import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewOptions, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { coverage, team } from '../../data/sampleManager.js';
-import { managerAttendanceWeeks } from '../../data/sampleManagerAttendance.js';
+import { coverage, team } from '../../data/workspace/manager.js';
+import { managerAttendanceWeeks } from '../../data/workspace/manager.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { AttendanceDetails } from './AttendanceDetails.jsx';
@@ -13,7 +13,7 @@ import './TeamOverview.css';
 const taskRoute = ROUTES.find(({ id }) => id === 'manager/tasks');
 const attendanceRoute = ROUTES.find(({ id }) => id === 'manager/attendance-exceptions');
 const currentWeek = managerAttendanceWeeks.at(-1);
-const punchIssues = currentWeek.rows.flatMap(({ member, flags }) =>
+const punchIssues = (currentWeek?.rows ?? []).flatMap(({ member, flags }) =>
   flags.map(record => ({ member, record })));
 const attendanceTotals = [
   { label: 'Direct reports', value: coverage.total, icon: Users, tone: 'team' },
@@ -31,7 +31,7 @@ function AttendanceSummary() {
       {attendanceTotals.map(({ label, value, icon: Icon, tone }) => <div key={label} className={`mgr-team-overview__total mgr-team-overview__total--${tone}`}>
         <Icon size={19} aria-hidden="true" />
         <dt>{label}</dt>
-        <dd>{value}</dd>
+        <dd>{value ?? 'Unavailable'}</dd>
       </div>)}
     </dl>
   </section>;
@@ -55,7 +55,7 @@ function PunchIssues() {
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </li>)}
-    </ul> : <p className="mgr-team-overview__role">No punch issues this week.</p>}
+    </ul> : <p className="mgr-team-overview__role">No punch issues to display.</p>}
     {detail && <AttendanceDetails {...detail} onClose={() => setDetail(null)} />}
   </section>;
 }
@@ -89,7 +89,7 @@ export function TeamOverview({ state }) {
   const [selected, setSelected] = useState(team[0]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const noResults = state === 'no-results';
-  const pageState = noResults ? 'ready' : state ?? (team.length ? 'ready' : 'empty');
+  const pageState = noResults ? 'ready' : state;
   const showTasks = canAccess(taskRoute, permissions);
   const showIssues = canAccess(attendanceRoute, permissions);
 
@@ -116,14 +116,14 @@ export function TeamOverview({ state }) {
             <span>Search direct reports</span>
             <span className="mgr-team-overview__search-field">
               <Search size={16} aria-hidden="true" />
-              <input type="search" readOnly value={noResults ? 'Taylor Green' : ''} placeholder="Search by name" aria-describedby={searchHint} />
+              <input type="search" readOnly value="" placeholder="Search by name" aria-describedby={searchHint} />
             </span>
           </label>
           <PreviewOptions label="Attendance options" options={['All statuses', 'On shift', 'On leave', 'Away']} />
         </div>
         <p className="mgr-team-overview__hint" id={searchHint}>Search and filters are unavailable in this preview.</p>
         {noResults ? <PreviewFeedback kind="no-results" title="No direct reports match this search." /> :
-          <ul className="mgr-team-overview__roster" aria-label="Direct reports and attendance">
+          !team.length ? <PreviewFeedback title="There are no direct reports to show." /> : <ul className="mgr-team-overview__roster" aria-label="Direct reports and attendance">
             {team.map(member => {
               const statusId = `${rosterHeading}-${member.id}-status`;
               return <li key={member.id}>
@@ -160,7 +160,6 @@ export function TeamOverview({ state }) {
     </div>
     {!noResults && sheetOpen && selected && <PreviewDialog title={selected.name} onClose={() => setSheetOpen(false)}
       className="nx-preview-dialog mgr-team-overview__sheet">
-      <span className="mgr-sample">Sample data</span>
       <MemberDetails member={selected} showTasks={showTasks} />
     </PreviewDialog>}
   </ManagerPage>;

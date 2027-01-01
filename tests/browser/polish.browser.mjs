@@ -75,18 +75,17 @@ async function checkWorkload() {
   const { page, context } = session;
   const cdp = await context.newCDPSession(page);
   const longName = 'Willow ' + 'Westbrook'.repeat(5);
-  await page.route('**/data/sampleManager.js*', async route => {
+  await page.route('**/data/workspace/manager.js*', async route => {
     const response = await route.fetch();
     await route.fulfill({ response, body: await response.text() + `
-      team[1] = { ...team[1], name: 'Ada', initials: 'A' };
-      team[2] = { ...team[2], name: ${JSON.stringify(longName)}, initials: 'WW' };
+      team.push({ id: 'a', name: 'Ada', initials: 'A' }, { id: 'b', name: ${JSON.stringify(longName)}, initials: 'WW' });
     ` });
   });
   await session.signIn();
   const rows = page.locator('.mdash-workload li');
   await rows.first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await rows.nth(2).locator('.mdash-workload-name').innerText(), longName);
+  assert.equal(await rows.nth(1).locator('.mdash-workload-name').innerText(), longName);
   for (const standard of [16, 32]) {
     await setBrowserTextSize(page, cdp, standard);
     for (const [width, height] of viewports) {

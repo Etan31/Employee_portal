@@ -26,7 +26,7 @@ function CorrectionReview({ request }) {
         <PreviewAction explanation="Applying changes is unavailable in this preview.">
           Approve correction
         </PreviewAction>
-        <PreviewAction explanation="Decisions are unavailable for sample requests.">
+        <PreviewAction explanation="Submitting a decision is unavailable.">
           Reject correction
         </PreviewAction>
       </div>
@@ -42,7 +42,6 @@ export function AttendanceDetails({ member, record, onClose }) {
           <strong>{member.name}</strong>
           <span><time dateTime={record.date}>{record.dateLabel} {record.date.slice(0, 4)}</time> · PHT</span>
         </div>
-        <span className="mgr-sample">Sample data</span>
       </div>
       <LabeledRows rows={[
         ['Punch issue', <PreviewStatus tone="warning">{record.status}</PreviewStatus>],
