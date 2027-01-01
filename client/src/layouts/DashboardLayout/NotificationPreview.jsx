@@ -2,7 +2,6 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import { useHeaderDisclosure } from './useHeaderDisclosure.js';
 import { ArrowRight, Bell, CalendarDays, Clock3, ListChecks, Settings, X } from 'lucide-react';
 import { ROUTES } from '../../data/nav.js';
-import { sampleNotifications, sampleNotificationSummary } from '../../data/sampleNotifications.js';
 import { canAccess } from '../../utils/access.js';
 import { PreviewAction, PreviewFeedback } from '../../components/PreviewUI.jsx';
 import './NotificationPreview.css';
@@ -11,7 +10,7 @@ const ICONS = { task: ListChecks, leave: CalendarDays, attendance: Clock3, syste
 const settingsRoute = ROUTES.find(route => route.id === 'settings');
 
 // Exceptional variants are isolated review renders, never product switches.
-export function NotificationPreviewPanel({ permissions = [], onClose, onNavigate, variant = 'populated', id }) {
+export function NotificationPreviewPanel({ permissions = [], onClose, onNavigate, notifications = [], variant = notifications.length ? 'populated' : 'empty', id }) {
   const titleId = useId();
   const panel = useRef(null);
   const permitted = permissions.includes('notification.read');
@@ -31,16 +30,15 @@ export function NotificationPreviewPanel({ permissions = [], onClose, onNavigate
   if (!permitted) return null;
   return <section ref={panel} id={id} tabIndex={-1} className="nx-notification-preview__panel" aria-labelledby={titleId}>
     <header className="nx-notification-preview__heading">
-      <div><h2 id={titleId}>Notifications</h2><span className="nx-notification-preview__sample">Sample data</span></div>
+      <div><h2 id={titleId}>Notifications</h2></div>
       <button type="button" className="nx-notification-preview__close" onClick={onClose} aria-label="Close notifications"><X size={20} aria-hidden="true" /></button>
     </header>
     <div className="nx-notification-preview__body">
-      <p className="nx-notification-preview__date">As of <time dateTime={sampleNotificationSummary.dateTime}>{sampleNotificationSummary.asOf}</time></p>
       {variant === 'populated' ? <>
-        <div className="nx-notification-preview__summary"><strong>{sampleNotificationSummary.unreadCount} unread examples</strong>
-          <PreviewAction explanation="Read status is fixed in this preview.">Mark all read</PreviewAction>
+        <div className="nx-notification-preview__summary"><strong>{notifications.filter(notification => notification.unread).length} unread</strong>
+          <PreviewAction explanation="Marking notifications as read is unavailable.">Mark all read</PreviewAction>
         </div>
-        <ul className="nx-notification-preview__rows">{sampleNotifications.map(notification => {
+        <ul className="nx-notification-preview__rows">{notifications.map(notification => {
           const RowIcon = ICONS[notification.type] || Bell;
           return <li key={notification.id} className={notification.unread ? undefined : 'nx-notification-preview__row--read'}>
             <RowIcon size={18} aria-hidden="true" />
@@ -48,10 +46,10 @@ export function NotificationPreviewPanel({ permissions = [], onClose, onNavigate
           </li>;
         })}</ul>
       </> : <>
-        {variant === 'empty' && <PreviewFeedback title="No notifications">There are no messages in this prepared empty example.</PreviewFeedback>}
-        {variant === 'skeleton' && <div><PreviewFeedback title="Loading layout example">Static placeholders. No notifications are being loaded.</PreviewFeedback><div className="nx-notification-preview__skeleton" aria-hidden="true" /><div className="nx-notification-preview__skeleton" aria-hidden="true" /></div>}
-        {variant === 'error' && <PreviewFeedback kind="error" title="Notifications could not be shown">Example error layout. Close this panel to return to your workspace.</PreviewFeedback>}
-        {variant === 'unavailable' && <PreviewFeedback kind="unavailable" title="Notifications unavailable">Notifications are unavailable in this prepared example. Your permitted workspace tools remain accessible.</PreviewFeedback>}
+        {variant === 'empty' && <PreviewFeedback title="No notifications" />}
+        {variant === 'skeleton' && <div><PreviewFeedback title="Loading notifications" /><div className="nx-notification-preview__skeleton" aria-hidden="true" /><div className="nx-notification-preview__skeleton" aria-hidden="true" /></div>}
+        {variant === 'error' && <PreviewFeedback kind="error" title="Notifications could not be shown" />}
+        {variant === 'unavailable' && <PreviewFeedback kind="unavailable" title="Notifications unavailable" />}
       </>}
       {canAccess(settingsRoute, permissions) && <a className="nx-notification-preview__settings" href={settingsRoute.route} onClick={event => {
         if (onNavigate) { event.preventDefault(); onNavigate(settingsRoute.route); }
@@ -65,8 +63,8 @@ export function NotificationPreview({ permissions, open, onOpenChange, onNavigat
   const { panelId, trigger, close, containerProps } = useHeaderDisclosure(open && permitted, onOpenChange);
   if (!permitted) return null;
   return <div className="nx-notification-preview" {...containerProps}>
-    <button ref={trigger} type="button" className="nx-notification-preview__trigger" aria-label={`Notifications, ${sampleNotificationSummary.unreadCount} unread examples`} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => onOpenChange(!open)}>
-      <Bell size={20} aria-hidden="true" /><span className="nx-notification-preview__badge" aria-hidden="true">{sampleNotificationSummary.unreadCount}</span>
+    <button ref={trigger} type="button" className="nx-notification-preview__trigger" aria-label="Notifications" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => onOpenChange(!open)}>
+      <Bell size={20} aria-hidden="true" />
     </button>
     {open && <NotificationPreviewPanel id={panelId} permissions={permissions} onNavigate={onNavigate} onClose={close} />}
   </div>;

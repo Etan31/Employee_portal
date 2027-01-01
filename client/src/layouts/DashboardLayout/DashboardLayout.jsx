@@ -219,7 +219,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
     <div className="nx-main-area">
       <header className="nx-header">
         {mobile && <button type="button" className="nx-header__menu-btn" onClick={() => { closePopovers(); setDrawerOpen(true); }} aria-label="Open menu" aria-controls="nx-sidebar" aria-expanded={mobileNavOpen}><Menu size={22} aria-hidden="true" /></button>}
-        <SearchPreview permissions={permissions} open={searchOpen} onOpenChange={open => { setSearchOpen(open); if (open) { setProfileOpen(false); setNotifyOpen(false); } }} />
+        <SearchPreview open={searchOpen} onOpenChange={open => { setSearchOpen(open); if (open) { setProfileOpen(false); setNotifyOpen(false); } }} />
         <div className="nx-header__actions">
           <NotificationPreview permissions={permissions} open={notifyOpen} onOpenChange={open => { setNotifyOpen(open); if (open) { setProfileOpen(false); setSearchOpen(false); } }} onNavigate={navigateTo} />
           <div className="nx-header__profile-container" ref={dropdownRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false); }}>

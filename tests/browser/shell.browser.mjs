@@ -84,15 +84,13 @@ async function verifyShell() {
   await button(page, 'Expand sidebar').click();
   const search = button(page, 'Search pages and people');
   const results = await checkDisclosure(page, search, 'Search pages and people', 'Close search preview');
-  assert.equal(await results.getByLabel('Search example').isEditable(), false);
-  assert.equal(await results.getByText('Accounts', { exact: true }).count(), 0);
-  await results.getByText('Maya Chen', { exact: true }).waitFor();
+  await results.getByText('Search unavailable').waitFor();
   await button(page, 'Close search preview').click();
   assert.ok(await focused(search));
-  const bell = button(page, /^Notifications,/);
+  const bell = button(page, 'Notifications');
   await checkEnlargedHeader(page, search, bell);
   const notices = await checkDisclosure(page, bell, 'Notifications', 'Close notifications');
-  assert.ok(await button(notices, 'Mark all read').isDisabled());
+  await notices.getByText('No notifications').waitFor();
   await notices.getByRole('link', { name: 'Notification settings' }).click();
   await heading(page, 'Settings').waitFor();
   assert.equal(await notices.count(), 0);
@@ -174,7 +172,7 @@ async function verifyPartialAccess() {
   await session.signIn();
   await heading(page, 'System Administration').waitFor();
   assert.equal(await page.getByRole('region', { name: 'Isolated demo session' }).count(), 0);
-  const bell = button(page, /^Notifications,/);
+  const bell = button(page, 'Notifications');
   assert.equal(await bell.count(), 0);
   await button(page, 'Search pages and people').click();
   const results = page.getByRole('region', { name: 'Search pages and people' });
@@ -188,7 +186,7 @@ async function verifyPartialAccess() {
   session.setAccess({ permissions: [...permissions, 'notification.read'] });
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await bell.click();
-  assert.ok(await button(page, 'Mark all read').isDisabled());
+  await page.getByText('No notifications').waitFor();
   assert.equal(await page.getByRole('link', { name: 'Notification settings' }).count(), 0);
   await session.assertIsolation();
   await session.context.close();
