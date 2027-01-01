@@ -60,7 +60,8 @@ export function PreviewOptions({ label, options, overlay = false, scrollable = f
   return <details className="nx-preview-options" onKeyDown={dismiss} onBlur={overlay ? leaveOverlay : undefined}>
     <summary>{label}</summary>
     <ul tabIndex={scrollable ? 0 : undefined}>
-      {options.map(option => <li key={option}><button type="button" disabled>{option}</button></li>)}
+      {options.length ? options.map(option => <li key={option}><button type="button" disabled>{option}</button></li>) :
+        <li><button type="button" disabled>No options available</button></li>}
     </ul>
   </details>;
 }
