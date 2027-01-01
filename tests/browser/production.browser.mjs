@@ -68,7 +68,7 @@ try {
   await page.getByLabel('Email', { exact: true }).fill(user.email);
   await page.getByLabel('Password', { exact: true }).fill('fixture-password');
   await page.getByRole('button', { name: 'Log In' }).click();
-  const summary = page.getByRole('definition').first();
+  const summary = page.getByRole('status').filter({ hasText: 'No reporting lines to show' });
   await summary.waitFor();
 
   const sessionKey = await page.evaluate(() => Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k)));
@@ -91,7 +91,7 @@ try {
 
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-    [...document.querySelectorAll('.org-preview-summary dt')].every(el => el.scrollWidth <= el.clientWidth + 1)), true);
+    [...document.querySelectorAll('.org-preview-feedback')].every(el => el.scrollWidth <= el.clientWidth + 1)), true);
   await checkStorage();
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Logout' }).click();
