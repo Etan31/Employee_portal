@@ -5,7 +5,7 @@ import {
   PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { POLICY_PREVIEW_CATEGORIES, PUBLISHED_POLICY_EXAMPLES } from '../../data/policies.js';
+import { POLICY_CATEGORIES, publishedPolicies } from '../../data/workspace/policies.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import './HRPoliciesPreview.css';
@@ -14,10 +14,10 @@ const policyRoute = ROUTES.find(item => item.id === 'hr-policies');
 
 const libraryFeedback = {
   empty: { title: 'No published policies', description: 'Published policies would appear here.' },
-  'no-results': { title: 'No matching policies', description: 'The sample search has no matching policy titles.' },
+  'no-results': { title: 'No matching policies', description: 'No policy titles match your search.' },
   skeleton: { title: 'Loading policies' },
   error: { title: 'Policies could not be displayed', description: 'The policy library is unavailable in this view.' },
-  unavailable: { title: 'Policy library unavailable', description: 'There are no policy examples to display in this view.' },
+  unavailable: { title: 'Policy library unavailable', description: 'No policies are available.' },
 };
 
 const acknowledgmentTone = { Pending: 'warning', Acknowledged: 'positive' };
@@ -75,7 +75,7 @@ function PolicyCategoryDropdown({ hintId }) {
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       <ul className="policy-preview__category-options" id={`${id}-options`} aria-labelledby={`${id}-label`} hidden={!open}>
-        {POLICY_PREVIEW_CATEGORIES.map(category => (
+        {POLICY_CATEGORIES.map(category => (
           <li key={category}><button type="button" disabled>{category}</button></li>
         ))}
       </ul>
@@ -83,14 +83,14 @@ function PolicyCategoryDropdown({ hintId }) {
   );
 }
 
-function PolicyToolbar({ noResults }) {
+function PolicyToolbar() {
   const hintId = useId();
 
   return (
     <div className="policy-preview__toolbar">
       <PreviewForm>
         <div className="policy-preview__controls">
-          <PreviewField label="Search policies" value={noResults ? 'Visitor parking' : 'Code of Conduct'} />
+          <PreviewField label="Search policies" />
           <PolicyCategoryDropdown hintId={hintId} />
         </div>
         <p className="policy-preview__hint" id={hintId}>Search and category selections are unavailable in this preview.</p>
@@ -135,7 +135,7 @@ function PolicyLibrary({ state, onOpen }) {
           {state === 'skeleton' && <div className="policy-preview__skeleton" aria-hidden="true"><span /><span /></div>}
         </div>
       ) : (
-        <ul>{PUBLISHED_POLICY_EXAMPLES.map(policy => <PolicyRow key={policy.id} policy={policy} onOpen={onOpen} />)}</ul>
+        <ul>{publishedPolicies.map(policy => <PolicyRow key={policy.id} policy={policy} onOpen={onOpen} />)}</ul>
       )}
     </section>
   );
@@ -144,7 +144,6 @@ function PolicyLibrary({ state, onOpen }) {
 function AcknowledgmentDialog({ policy, onClose }) {
   return (
     <PreviewDialog title="Review acknowledgment" onClose={onClose} className="nx-preview-dialog nx-preview-dialog--confirmation policy-preview__dialog">
-      <PreviewStatus>Sample data</PreviewStatus>
       <p className="policy-preview__ack-description">Acknowledging a policy records that you’ve read this version.</p>
       <LabeledRows rows={[
         ['Policy', policy.title],
@@ -168,7 +167,6 @@ function PolicyArticle({ policy, onClose }) {
       <PreviewDialog title={policy.title} onClose={onClose} className="nx-preview-dialog nx-preview-dialog--drawer policy-preview__dialog policy-preview__reader">
         <div className="policy-preview__article-labels">
           <span>{policy.category ?? 'Category unavailable'}</span>
-          <PreviewStatus>Sample data</PreviewStatus>
         </div>
         <p className="policy-preview__article-intro">{policy.summary ?? 'Summary unavailable.'}</p>
         <LabeledRows rows={[
@@ -199,8 +197,8 @@ function PolicyArticle({ policy, onClose }) {
   );
 }
 
-// Review states are rendered in isolation. The route always uses the populated view.
-export function HRPoliciesPreviewView({ state = 'populated' }) {
+// Review states can be rendered in isolation.
+export function HRPoliciesPreviewView({ state = publishedPolicies.length ? 'populated' : 'empty' }) {
   const [policy, setPolicy] = useState(null);
 
   return (
@@ -209,10 +207,9 @@ export function HRPoliciesPreviewView({ state = 'populated' }) {
         <h1>HR Policies</h1>
         <div>
           <p>Read published policies and review acknowledgment status.</p>
-          <PreviewStatus>Sample data</PreviewStatus>
         </div>
       </header>
-      <PolicyToolbar noResults={state === 'no-results'} />
+      <PolicyToolbar />
       <PolicyLibrary state={state} onOpen={setPolicy} />
       {policy && <PolicyArticle policy={policy} onClose={() => setPolicy(null)} />}
     </div>
