@@ -35,7 +35,7 @@ export function isRecordId(id) {
   return typeof id === 'string' && /^[A-Z]{2,8}-[0-9]{1,8}$/.test(id);
 }
 
-/** Keep navigation state limited to sample record IDs and known sections. */
+/** Keep navigation state limited to record IDs and known sections. */
 export function parseDestination(destination) {
   const [active, query] = (destination ?? '').split('?', 2);
   const params = new URLSearchParams(query);

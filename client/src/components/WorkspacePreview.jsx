@@ -31,7 +31,7 @@ export class WorkspaceChart extends Component {
 }
 
 export function WorkspacePreview({
-  title, context, state = 'ready', empty, feedback, children, className, sampleClass,
+  title, context, state = 'ready', empty, feedback, children, className,
 }) {
   const message = state === 'empty' ? empty : feedback[state];
   return <section className={`nx-workspace-preview ${className}`}>
@@ -40,7 +40,6 @@ export function WorkspacePreview({
         <h1>{title}</h1>
         {context && <p><CalendarDays size={16} aria-hidden="true" />{context}</p>}
       </div>
-      {context && <span className={sampleClass}>Sample data</span>}
     </header>
     {message ? <PreviewFeedback kind={state} title={message} /> : children}
   </section>;
