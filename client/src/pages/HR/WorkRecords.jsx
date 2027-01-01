@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { BriefcaseBusiness, Building2, ChevronDown, ChevronRight, ContactRound, Network, UsersRound } from 'lucide-react';
-import { LabeledRows, PreviewDialog, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
-import { workforce } from '../../data/sampleHR.js';
+import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
+import { workforce } from '../../data/workspace/hr.js';
 import { HRPage } from './HRPage.jsx';
 import './WorkRecords.css';
 
@@ -51,21 +51,21 @@ export function WorkRecords({ state = 'ready' }) {
   const inlineSummary = useRef(null);
   const [selected, setSelected] = useState(workforce[0]);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const pageState = state === 'ready' && !selected ? 'empty' : state;
 
   function openRecord(person) {
     setSelected(person);
     if (!inlineSummary.current?.getClientRects().length) setSheetOpen(true);
   }
 
-  return <HRPage title="Employee Records" state={pageState}
+  return <HRPage title="Employee Records" state={state}
     empty="There are no employee work records to show." className="hr-work-records">
-    {selected && <div className="hr-work-records__layout">
+    <div className="hr-work-records__layout">
       <section className="hr-panel hr-work-records__index" aria-labelledby={indexId}>
         <div className="hr-work-records__index-heading">
           <SectionHeading id={indexId} icon={UsersRound} title="Employee index" />
           <span>{workforce.length} employees</span>
         </div>
+        {!workforce.length && <PreviewFeedback title="There are no employee work records to show." />}
         <ul className="hr-work-records__roster">
           {workforce.map(person => <li key={person.id}>
             <button className="hr-work-records__person" type="button"
@@ -83,12 +83,11 @@ export function WorkRecords({ state = 'ready' }) {
       </section>
       <section className="hr-panel hr-work-records__detail" ref={inlineSummary} aria-labelledby={summaryId}>
         <SectionHeading id={summaryId} icon={ContactRound} title="Work record" />
-        <WorkSummary person={selected} />
+        {selected ? <WorkSummary person={selected} /> : <PreviewFeedback title="No employee selected." />}
       </section>
-    </div>}
+    </div>
     {sheetOpen && selected && <PreviewDialog title={selected.name} onClose={() => setSheetOpen(false)}
       className="nx-preview-dialog hr-work-records__sheet">
-      <span className="hr-sample">Sample data</span>
       <WorkSummary person={selected} showName={false} />
     </PreviewDialog>}
   </HRPage>;

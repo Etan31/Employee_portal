@@ -1,4 +1,4 @@
-import { departments, leaveDistribution } from '../../data/sampleHR.js';
+import { departments, leaveDistribution } from '../../data/workspace/hr.js';
 import { isAmount, textOr } from '../Workspace/dashboardValues.js';
 
 export const departmentValues = (departments ?? []).map(item => ({

@@ -1,5 +1,4 @@
 import { WorkspacePreview } from '../../components/WorkspacePreview.jsx';
-import { asOf } from '../../data/sampleHR.js';
 
 export { WorkspaceChart as HRChart } from '../../components/WorkspacePreview.jsx';
 
@@ -10,7 +9,7 @@ const feedback = {
   'no-results': 'No records match these options.',
 };
 
-export function HRPage({ context = `As of ${asOf}`, className = '', empty = 'No records to show.', ...props }) {
+export function HRPage({ context, className = '', empty = 'No records to show.', ...props }) {
   return <WorkspacePreview {...props} className={`hr-page ${className}`}
-    context={context} empty={empty} feedback={feedback} sampleClass="hr-sample" />;
+    context={context} empty={empty} feedback={feedback} />;
 }

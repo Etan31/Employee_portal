@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
 import { ArrowRight, BookOpen, FileText, UsersRound } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewForm, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { sampleHRPolicyVersions } from '../../data/sampleHRPolicies.js';
+import { hrPolicyVersions } from '../../data/workspace/hr.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { HRPage } from './HRPage.jsx';
@@ -40,8 +40,9 @@ function PolicyVersions({ onOpen }) {
 
   return <section className="hr-panel" aria-labelledby={heading}>
     <SectionHeading id={heading} title="Policy versions" icon={BookOpen} />
+    {!hrPolicyVersions.length && <PreviewFeedback title="No policy versions to display." />}
     <ul className="hr-policy-admin__list" role="list">
-      {sampleHRPolicyVersions.map(policy => (
+      {hrPolicyVersions.map(policy => (
         <li key={policy.id} className="hr-policy-admin__version">
           <div className="hr-policy-admin__record">
             <span className="hr-policy-admin__file"><FileText size={18} aria-hidden="true" /></span>
@@ -66,9 +67,10 @@ function AcknowledgmentSummary() {
 
   return <section className="hr-panel" aria-labelledby={heading}>
     <SectionHeading id={heading} title="Audience and acknowledgments" icon={UsersRound} />
-    <p className="hr-policy-admin__scope">Eligible totals reflect each policy’s audience at publication.</p>
+    {hrPolicyVersions.length ? <p className="hr-policy-admin__scope">Eligible totals reflect each policy’s audience at publication.</p> :
+      <PreviewFeedback title="No acknowledgments to display." />}
     <ul className="hr-policy-admin__list" role="list">
-      {sampleHRPolicyVersions.map(policy => (
+      {hrPolicyVersions.map(policy => (
         <li key={policy.id} className="hr-policy-admin__audience">
           <div>
             <h3>{policy.title} <span className="hr-policy-admin__version-label">{policy.version}</span></h3>
@@ -86,7 +88,6 @@ function AcknowledgmentSummary() {
 
 function PublicationConfirmation({ policy, preview, onClose }) {
   return <PreviewDialog title={preview.title} onClose={onClose} variant="confirmation">
-    <span className="hr-sample">Sample data</span>
     <p>{preview.description}</p>
     <LabeledRows rows={[
       ['Policy', policy.title],
@@ -108,7 +109,6 @@ function PolicyDetail({ policy, onClose }) {
 
   return <>
     <PreviewDialog title={`${policy.title} ${policy.version}`} onClose={onClose} variant="drawer">
-      <span className="hr-sample">Sample data</span>
       <p>{policy.summary}</p>
       <LabeledRows rows={[
         ['Status', <PolicyStatus status={policy.status} />],

@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
 import { Building2, ChevronRight, CircleCheck, Pencil, UsersRound } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewField, PreviewForm, PreviewOptions, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewOptions, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { activeHeadcount, departments, workforce } from '../../data/sampleHR.js';
+import { activeHeadcount, departments, workforce } from '../../data/workspace/hr.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { HRPage } from './HRPage.jsx';
@@ -28,7 +28,7 @@ function WorkforceSummary() {
       <dl className="hr-directory__totals">
         {staffingTotals.map(({ label, value, icon: Icon }) => <div key={label}>
           <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dd>{value ?? 'Unavailable'}</dd>
           <Icon size={18} aria-hidden="true" />
         </div>)}
       </dl>
@@ -74,8 +74,9 @@ function DirectoryRoster({ onOpen }) {
       <PreviewOptions overlay label="Status · All" options={statusOptions} />
     </div>
     <p className="hr-directory__hint" id={hintId}>Filtering is unavailable in this preview.</p>
+    {!workforce.length && <PreviewFeedback title="No employees to display." />}
     <table className="nx-preview-table hr-directory__table">
-      <caption className="nx-sr-only">Sample employee roster</caption>
+      <caption className="nx-sr-only">Employee roster</caption>
       <thead><tr>
         <th scope="col">Employee</th>
         <th scope="col">Department</th>
@@ -93,7 +94,7 @@ function DirectoryRoster({ onOpen }) {
         <td><DetailsButton person={person} onOpen={onOpen} /></td>
       </tr>)}</tbody>
     </table>
-    <ul className="hr-directory__list" aria-label="Sample employee roster">
+    <ul className="hr-directory__list" aria-label="Employee roster">
       {workforce.map(person => <li key={person.id}>
         <PersonIdentity person={person} />
         <dl className="hr-directory__list-fields">
@@ -109,7 +110,6 @@ function DirectoryRoster({ onOpen }) {
 function WorkDetailsDialog({ person, canEdit, onClose }) {
   const [editing, setEditing] = useState(false);
   return <PreviewDialog title={person.name} onClose={onClose} className="nx-preview-dialog hr-directory__dialog">
-    <span className="hr-sample">Sample data</span>
     <h3>Work details</h3>
     <LabeledRows rows={[
       ['Employee ID', person.employeeNumber],
@@ -133,13 +133,12 @@ function WorkDetailsDialog({ person, canEdit, onClose }) {
 
 function EmploymentEditDialog({ person, onClose }) {
   return <PreviewDialog title="Edit employment" onClose={onClose} className="nx-preview-dialog hr-directory__dialog">
-    <span className="hr-sample">Sample data</span>
     <p className="hr-directory__edit-person">{person.name}</p>
     <PreviewForm>
       <PreviewField label="Job title" value={person.title ?? 'Unavailable'} />
       <PreviewField label="Department" value={person.department ?? 'Unavailable'} />
       <PreviewField label="Reporting manager" value={person.managerName ?? 'Manager not assigned'} />
-      <PreviewField label="Reason for change" value="Example: update the reporting structure." />
+      <PreviewField label="Reason for change" />
       <PreviewAction explanation="Employment updates are unavailable in this preview.">Save employment</PreviewAction>
     </PreviewForm>
     <button className="hr-button" type="button" onClick={onClose}>Back to work details</button>

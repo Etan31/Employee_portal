@@ -1,20 +1,25 @@
 import { useId, useState } from 'react';
 import { Building2, ChevronRight, LogOut, UserPlus, UsersRound } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewField, PreviewForm, PreviewOptions,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewOptions,
   PreviewStatus, PreviewTabs, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { departmentOptions, lifecycleGroups, managerOptions, newStaff } from '../../data/sampleHRLifecycle.js';
+import { departmentOptions, lifecycleGroups, managerOptions } from '../../data/workspace/hr.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { HRPage } from './HRPage.jsx';
 import './EmployeeLifecycle.css';
 
 const lifecycleRoute = ROUTES.find(({ id }) => id === 'hr/lifecycle');
+const groupsByStage = lifecycleGroups.length ? lifecycleGroups : [
+  { id: 'preboarding', label: 'Preboarding', people: [] },
+  { id: 'onboarding', label: 'Onboarding', people: [] },
+  { id: 'offboarding', label: 'Offboarding', people: [] },
+];
 const stageTabs = [
   { id: 'all', label: 'All stages' },
-  ...lifecycleGroups.map(({ id, label }) => ({ id, label })),
+  ...groupsByStage.map(({ id, label }) => ({ id, label })),
 ];
 
 function StaffCard({ person, onOpen }) {
@@ -39,7 +44,7 @@ function StaffCard({ person, onOpen }) {
 function StaffBoard({ onAdd, onOpen }) {
   const headingId = useId();
   const [stage, setStage] = useState('all');
-  const groups = stage === 'all' ? lifecycleGroups : [lifecycleGroups.find(group => group.id === stage)];
+  const groups = stage === 'all' ? groupsByStage : groupsByStage.filter(group => group.id === stage);
 
   return <section className="hr-panel hr-lifecycle__board" aria-labelledby={headingId}>
     <div className="hr-lifecycle__section-top">
@@ -60,17 +65,16 @@ function StaffBoard({ onAdd, onOpen }) {
 function StageGroup({ group, onOpen }) {
   const headingId = useId();
   return <section className="hr-lifecycle__group" aria-labelledby={headingId}>
-    <h3 id={headingId}>{group.label} <span>{group.count}<span className="nx-sr-only"> cases</span></span></h3>
-    <ul>
+    <h3 id={headingId}>{group.label}{group.count != null && <span>{group.count}<span className="nx-sr-only"> cases</span></span>}</h3>
+    {group.people.length ? <ul>
       {group.people.map(person => <StaffCard key={person.id} person={person}
         onOpen={() => onOpen({ person, stage: group.label })} />)}
-    </ul>
+    </ul> : <PreviewFeedback title="No cases in this stage." />}
   </section>;
 }
 
 function LifecycleDialog({ title, onClose, variant, children }) {
   return <PreviewDialog title={title} onClose={onClose} variant={variant}>
-    <span className="hr-sample">Sample data</span>
     {children}
   </PreviewDialog>;
 }
@@ -80,25 +84,24 @@ function CancelButton({ onClose }) {
 }
 
 function StaffForm({ person, onClose }) {
-  const record = person ?? newStaff;
   return <LifecycleDialog title={person ? 'Edit staff record' : 'Add staff member'} variant="form" onClose={onClose}>
     <PreviewForm>
       <fieldset className="hr-lifecycle__fields">
         <legend>Employment details</legend>
         <div className="hr-lifecycle__field-grid">
-          <PreviewField label="Staff number" value={record.employeeNumber} />
-          <PreviewField label="Full name" value={record.name} />
-          <PreviewField label="Job title" value={record.title} />
-          <PreviewField label="Start date" value={record.startDateLabel} />
+          <PreviewField label="Staff number" value={person?.employeeNumber} />
+          <PreviewField label="Full name" value={person?.name} />
+          <PreviewField label="Job title" value={person?.title} />
+          <PreviewField label="Start date" value={person?.startDateLabel} />
         </div>
-        <PreviewField label="Work email" value={record.email} />
+        <PreviewField label="Work email" value={person?.email} />
       </fieldset>
       <fieldset className="hr-lifecycle__fields">
         <legend>Reporting line</legend>
-        <PreviewOptions label={`Department · ${record.department}`} options={departmentOptions} />
-        <PreviewOptions label={`Reporting manager · ${record.managerName ?? 'No assigned manager'}`} options={managerOptions} />
+        <PreviewOptions label={person?.department ? `Department · ${person.department}` : 'Department'} options={departmentOptions} />
+        <PreviewOptions label={person?.managerName ? `Reporting manager · ${person.managerName}` : 'Reporting manager'} options={managerOptions} />
       </fieldset>
-      <PreviewField label="Reason for change" value={record.reason} />
+      <PreviewField label="Reason for change" value={person?.reason} />
       <PreviewAction explanation="Saving staff records is unavailable in this preview.">Save staff record</PreviewAction>
       <CancelButton onClose={onClose} />
     </PreviewForm>
@@ -107,6 +110,7 @@ function StaffForm({ person, onClose }) {
 
 function DepartmentDialog({ onClose }) {
   return <LifecycleDialog title="Departments" onClose={onClose}>
+    {!departmentOptions.length && <PreviewFeedback title="No departments to display." />}
     <ul className="hr-lifecycle__department-list">
       {departmentOptions.map(department => <li key={department}>{department}</li>)}
     </ul>

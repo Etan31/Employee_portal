@@ -1,11 +1,11 @@
 import { useId, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, ClipboardList, FilePenLine, Wallet } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewField, PreviewForm, PreviewOptions,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewOptions,
   PreviewStatus, PreviewTable, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { sampleHRLeaveAdjustments as ledger } from '../../data/sampleHRLeaveAdjustments.js';
+import { hrLeaveAdjustments as ledger } from '../../data/workspace/hr.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { HRPage } from './HRPage.jsx';
@@ -25,27 +25,27 @@ function hoursLabel(hours) {
 
 function BalanceSummary({ openingHours }) {
   const id = useId();
-  const { date, dateLabel, opening, person, personOptions, type, typeOptions } = ledger;
+  const { date, dateLabel, opening, person, personOptions = [], type, typeOptions = [] } = ledger ?? {};
 
   return <section className="hr-panel hr-leave-adjustments__summary" aria-labelledby={id}>
     <div className="hr-leave-adjustments__section-header">
       <SectionHeading id={id} icon={Wallet} title="Leave balance" />
-      <p>{ledger.period} · As of <time dateTime={date}>{dateLabel}</time></p>
+      {date && <p>{ledger?.period} · As of <time dateTime={date}>{dateLabel}</time></p>}
     </div>
     <div className="hr-leave-adjustments__summary-grid">
       <div className="hr-leave-adjustments__options">
-        <PreviewOptions label={<>Employee <strong>{person.name}</strong></>} options={personOptions} />
-        <PreviewOptions label={<>Leave type <strong>{type.label}</strong></>} options={typeOptions} />
+        <PreviewOptions label={<>Employee <strong>{person?.name}</strong></>} options={personOptions} />
+        <PreviewOptions label={<>Leave type <strong>{type?.label}</strong></>} options={typeOptions} />
       </div>
       <dl className="hr-leave-adjustments__balances">
         <div>
           <dt>Available balance</dt>
-          <dd>{hoursLabel(type.hours)}</dd>
+          <dd>{hoursLabel(type?.hours)}</dd>
         </div>
         <div>
           <dt>Opening balance</dt>
           <dd>{hoursLabel(openingHours)}
-            <span>As of <time dateTime={opening.date}>{opening.dateLabel}</time></span>
+            {opening && <span>As of <time dateTime={opening.date}>{opening.dateLabel}</time></span>}
           </dd>
         </div>
       </dl>
@@ -80,7 +80,7 @@ function MovementDetailsButton({ movement, onOpen }) {
 
 function Ledger({ onOpen }) {
   const id = useId();
-  const rows = ledger.movements.map(movement => ({
+  const rows = (ledger?.movements ?? []).map(movement => ({
     id: movement.id,
     movement: <MovementIdentity movement={movement} />,
     change: <MovementAmount direction={movement.direction} amount={movement.amount} />,
@@ -91,11 +91,12 @@ function Ledger({ onOpen }) {
   return <section className="hr-panel hr-leave-adjustments__ledger" aria-labelledby={id}>
     <div className="hr-leave-adjustments__section-header">
       <SectionHeading id={id} icon={ClipboardList} title="Leave ledger" />
-      <p>{ledger.person.name} · {ledger.type.label}</p>
+      {ledger && <p>{ledger.person.name} · {ledger.type.label}</p>}
     </div>
-    <div className="hr-leave-adjustments__ledger-table">
+    {!rows.length && <PreviewFeedback title="No leave movements to display." />}
+    {rows.length > 0 && <div className="hr-leave-adjustments__ledger-table">
       <PreviewTable caption="Recorded leave movements" columns={columns} rows={rows} />
-    </div>
+    </div>}
     <ul className="hr-leave-adjustments__ledger-list" role="list">
       {rows.map(row => <li key={row.id}>
         {row.movement}
@@ -111,24 +112,25 @@ function Ledger({ onOpen }) {
 
 function AdjustmentPanel({ onOpen }) {
   const id = useId();
-  const { proposal } = ledger;
+  const proposal = ledger?.proposal;
 
   return <section className="hr-panel hr-leave-adjustments__proposal" aria-labelledby={id}>
     <SectionHeading id={id} icon={FilePenLine} title="Proposed adjustment" />
-    <LabeledRows rows={[
-      ['Available balance', hoursLabel(proposal.before)],
-      ['Adjustment', <MovementAmount direction={proposal.direction} amount={proposal.amount} />],
-      ['Proposed balance', hoursLabel(proposal.after)],
-    ]} />
-    <button type="button" className="hr-button" aria-haspopup="dialog" onClick={onOpen}>
-      Review adjustment
-    </button>
+    {proposal ? <>
+      <LabeledRows rows={[
+        ['Available balance', hoursLabel(proposal.before)],
+        ['Adjustment', <MovementAmount direction={proposal.direction} amount={proposal.amount} />],
+        ['Proposed balance', hoursLabel(proposal.after)],
+      ]} />
+      <button type="button" className="hr-button" aria-haspopup="dialog" onClick={onOpen}>
+        Review adjustment
+      </button>
+    </> : <PreviewAction explanation="A leave balance is needed to review an adjustment.">Review adjustment</PreviewAction>}
   </section>;
 }
 
 function MovementDialog({ movement, onClose }) {
   return <PreviewDialog title="Leave movement" onClose={onClose}>
-    <span className="hr-sample">Sample data</span>
     <LabeledRows rows={[
       ['Employee', ledger.person.name],
       ['Leave type', ledger.type.label],
@@ -146,7 +148,6 @@ function AdjustmentDialog({ onClose }) {
   const { person, type, proposal } = ledger;
 
   return <PreviewDialog title="Confirm leave adjustment" onClose={onClose}>
-    <span className="hr-sample">Sample data</span>
     <PreviewForm>
       <div className="hr-leave-adjustments__form-grid">
         <PreviewField label="Employee" value={person.name} />
@@ -172,7 +173,7 @@ export function LeaveAdjustments({ state = 'ready' }) {
   const { permissions } = useAuth();
   const [movement, setMovement] = useState(null);
   const [reviewing, setReviewing] = useState(false);
-  const openingHours = state === 'missing-opening' ? null : ledger.opening.hours;
+  const openingHours = state === 'missing-opening' ? null : ledger?.opening?.hours;
 
   if (!canAccess(leaveAdjustmentsRoute, permissions)) return null;
 

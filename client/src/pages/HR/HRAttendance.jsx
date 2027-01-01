@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { CalendarClock, ChevronRight, CircleCheck, Flag, Users } from 'lucide-react';
 import {
-  LabeledRows, PreviewDialog, PreviewOptions, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewDialog, PreviewFeedback, PreviewOptions, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { attendanceSummary } from '../../data/sampleHR.js';
+import { attendanceSummary } from '../../data/workspace/hr.js';
 import { dismissRecord } from '../../hooks/useNavigation.js';
 import {
   attendanceDate, attendanceEmployeeOptions, attendanceIssues, attendanceRoster, attendanceTimeZone,
-} from '../../data/sampleHRAttendance.js';
+} from '../../data/workspace/hr.js';
 import { HRPage } from './HRPage.jsx';
 import './HRAttendance.css';
 
@@ -28,7 +28,7 @@ function AttendanceCoverage({ onOpen }) {
       <dl className="hr-attendance__metrics">
         {metrics.map(({ label, value, icon: Icon, tone }) => <div key={label} data-tone={tone}>
           <dt><Icon size={16} aria-hidden="true" />{label}</dt>
-          <dd>{value}</dd>
+          <dd>{value ?? 'Unavailable'}</dd>
         </div>)}
       </dl>
     </div>
@@ -76,6 +76,9 @@ function RosterTable({ onOpen, initialItemId }) {
       </tr>
     </thead>
     <tbody role="rowgroup">
+      {!attendanceRoster.length && <tr role="row"><td role="cell" colSpan={6}>
+        <PreviewFeedback title="No attendance records for this date." />
+      </td></tr>}
       {attendanceRoster.map(row => <tr key={row.employee.id} role="row">
         <th role="rowheader" scope="row"><AttendancePerson employee={row.employee} /></th>
         <td role="cell" className="hr-attendance__schedule">
@@ -109,7 +112,7 @@ function AttendanceRoster({ onOpen, initialItemId }) {
     <div className="hr-attendance__roster-header">
       <SectionHeading id="hr-attendance-roster" title="Attendance roster" icon={Users} />
       <div className="hr-attendance__options" role="group" aria-label="Attendance options">
-        <PreviewOptions overlay label="Date options" options={[attendanceSummary.date]} />
+        <PreviewOptions overlay label="Date options" options={[attendanceSummary.date].filter(Boolean)} />
         <PreviewOptions overlay scrollable label="Employee options" options={attendanceEmployeeOptions} />
       </div>
     </div>
@@ -123,7 +126,6 @@ function AttendanceDetail({ row, onClose }) {
   return <PreviewDialog title="Punch details" onClose={onClose}>
     <div className="hr-attendance__detail-header">
       <AttendancePerson employee={row.employee} />
-      <span className="hr-sample">Sample data</span>
     </div>
     <p className="hr-attendance__detail-date">
       <time dateTime={attendanceDate}>{attendanceSummary.date}</time> · {attendanceTimeZone}
@@ -147,7 +149,7 @@ export function HRAttendance({ state = 'ready', initialItemId }) {
     setDetail(null);
   }
 
-  return <HRPage title="Attendance" context={`${attendanceSummary.date} · ${attendanceTimeZone}`}
+  return <HRPage title="Attendance" context={[attendanceSummary.date, attendanceTimeZone].filter(Boolean).join(' · ')}
     className="hr-attendance" state={state} empty="No attendance records for this date.">
     <AttendanceCoverage onOpen={setDetail} />
     <AttendanceRoster onOpen={setDetail} initialItemId={initialItemId} />
