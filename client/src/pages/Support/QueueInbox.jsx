@@ -3,7 +3,7 @@ import { ChevronDown, CircleAlert, Inbox, Search, UserPlus, UserRound } from 'lu
 import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewOptions,
 } from '../../components/PreviewUI.jsx';
-import { queues, queueTickets, summary } from '../../data/sampleSupport.js';
+import { queues, queueTickets, summary } from '../../data/workspace/support.js';
 import { SupportPage } from './SupportPage.jsx';
 import { TicketWorkspace } from './TicketWorkspace.jsx';
 import './QueueInbox.css';
@@ -21,11 +21,12 @@ function QueueOverview() {
     <dl className="support-queue__totals">
       {totals.map(({ label, value, icon: Icon }) => <div key={label}>
         <dt>{label}</dt>
-        <dd>{value}<Icon size={18} aria-hidden="true" /></dd>
+        <dd>{value ?? 'Unavailable'}<Icon size={18} aria-hidden="true" /></dd>
       </div>)}
     </dl>
     <div className="support-queue__queue-counts">
       <h2>Open by queue</h2>
+      {!queues.length && <p>No queues to display.</p>}
       <dl>{queues.map(({ name, open }) => <div key={name}>
         <dt>{name}</dt><dd>{open}</dd>
       </div>)}</dl>
@@ -33,7 +34,7 @@ function QueueOverview() {
   </section>;
 }
 
-function QueueControls({ noResults }) {
+function QueueControls() {
   const hintId = useId();
 
   return <div role="group" aria-label="Ticket search and filters" aria-describedby={hintId}>
@@ -41,7 +42,7 @@ function QueueControls({ noResults }) {
       <label className="support-queue__search">
         <span className="nx-sr-only">Search tickets</span>
         <Search size={18} aria-hidden="true" />
-        <input type="search" value={noResults ? 'TKT-0000' : ''} placeholder="Search tickets" readOnly aria-describedby={hintId} />
+        <input type="search" value="" placeholder="Search tickets" readOnly aria-describedby={hintId} />
       </label>
       <PreviewOptions label={<>Queue · All <ChevronDown size={16} aria-hidden="true" /></>} options={queueOptions} overlay />
       <PreviewOptions label={<>Assignment · All <ChevronDown size={16} aria-hidden="true" /></>} options={assignmentOptions} overlay />
@@ -60,7 +61,6 @@ function ClaimPreview({ ticket }) {
       <UserPlus size={16} aria-hidden="true" /> Claim ticket
     </button>
     {open && <PreviewDialog title="Claim ticket" variant="confirmation" onClose={() => setOpen(false)}>
-      <span className="support-sample">Sample data</span>
       <p className="support-queue__claim-description">Claiming this ticket would assign it to you.</p>
       <LabeledRows rows={[
         ['Ticket', ticket.id],
@@ -78,7 +78,7 @@ export function QueueInbox({ state = 'ready' }) {
   const noResults = state === 'no-results';
   return <SupportPage title="Queue Inbox" className="support-queue" state={noResults ? 'ready' : state} empty="No tickets in these queues.">
     <QueueOverview />
-    <QueueControls noResults={noResults} />
+    <QueueControls />
     {noResults ? <PreviewFeedback kind="no-results" title="No tickets match this search." /> :
       <TicketWorkspace tickets={queueTickets} title="Open tickets">
       {ticket => <ClaimPreview key={ticket.id} ticket={ticket} />}

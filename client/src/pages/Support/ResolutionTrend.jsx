@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { PreviewFeedback } from '../../components/PreviewUI.jsx';
 import { WorkspaceChart } from '../../components/WorkspacePreview.jsx';
-import { trend as dailyValues } from '../../data/sampleSupport.js';
+import { trend as dailyValues } from '../../data/workspace/support.js';
 import { formatAmount, isAmount, textOr } from '../Workspace/dashboardValues.js';
 import './ResolutionTrend.css';
 

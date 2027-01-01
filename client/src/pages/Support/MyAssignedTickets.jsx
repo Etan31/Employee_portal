@@ -3,8 +3,8 @@ import { ListChecks, LockKeyhole, MessageSquare, Users } from 'lucide-react';
 import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewForm, PreviewTabs,
 } from '../../components/PreviewUI.jsx';
-import { agentName, assignedTickets } from '../../data/sampleSupport.js';
-import { responseExamples, responsePanels } from '../../data/sampleSupportResponses.js';
+import { agentName, assignedTickets } from '../../data/workspace/support.js';
+import { responseFields, responsePanels } from '../../data/workspace/support.js';
 import { SupportPage } from './SupportPage.jsx';
 import { TicketWorkspace } from './TicketWorkspace.jsx';
 import './MyAssignedTickets.css';
@@ -12,7 +12,6 @@ import './MyAssignedTickets.css';
 function TicketContext({ ticket }) {
   return <div className="support-assigned__context">
     <p>{ticket.subject}</p>
-    <span className="support-sample">Sample data</span>
   </div>;
 }
 
@@ -21,7 +20,7 @@ function ResponsePreview({ ticket, onClose }) {
   const audienceId = useId();
   const internal = panel === 'note';
   const AudienceIcon = internal ? LockKeyhole : Users;
-  const example = responseExamples[panel];
+  const field = responseFields[panel];
 
   return <PreviewDialog title={`Respond to ${ticket.id}`} onClose={onClose}
     className="nx-preview-dialog support-assigned__sheet">
@@ -38,11 +37,11 @@ function ResponsePreview({ ticket, onClose }) {
         </div>
       </div>
       <label className="support-assigned__field" key={panel}>
-        <span>{example.field}</span>
-        <textarea rows={3} readOnly value={example.text} aria-describedby={audienceId} />
+        <span>{field.field}</span>
+        <textarea rows={3} readOnly value="" aria-describedby={audienceId} />
       </label>
       <div className="support-assigned__footer">
-        <PreviewAction explanation={example.explanation}>{example.command}</PreviewAction>
+        <PreviewAction explanation={field.explanation}>{field.command}</PreviewAction>
         <button type="button" className="support-button" onClick={onClose}>Cancel</button>
       </div>
     </PreviewForm>
@@ -86,11 +85,10 @@ function ResponseActions({ ticket }) {
 }
 
 export function MyAssignedTickets({ state = 'ready', initialItemId }) {
-  const pageState = state === 'ready' && !assignedTickets.length ? 'empty' : state;
 
-  return <SupportPage title="My Assigned Tickets" state={pageState} empty="There are no assigned tickets to show."
+  return <SupportPage title="My Assigned Tickets" state={state} empty="There are no assigned tickets to show."
     className="support-assigned">
-    <TicketWorkspace tickets={assignedTickets} title={`Assigned to ${agentName}`} initialItemId={initialItemId}>
+    <TicketWorkspace tickets={assignedTickets} title={agentName ? `Assigned to ${agentName}` : 'Assigned tickets'} initialItemId={initialItemId}>
       {ticket => <ResponseActions key={ticket.id} ticket={ticket} />}
     </TicketWorkspace>
   </SupportPage>;
