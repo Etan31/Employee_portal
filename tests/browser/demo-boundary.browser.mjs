@@ -59,7 +59,7 @@ try {
   await page.getByRole('button', { name: 'Log In', exact: true }).waitFor();
   assert.equal(await page.getByLabel('Demo role').count(), 0);
   assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoRole')), null);
-  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), 'old fictional data');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), null);
   assert.equal(await page.evaluate(() => localStorage.getItem('unrelated-preference')), 'keep');
   assert.equal(requests.filter(item => item.path.endsWith('/get_access_context')).length, 0, 'a stored role cannot resolve grants');
 
@@ -95,7 +95,7 @@ try {
   await page.goto(`${origin}/#/accounts`);
   await page.getByRole('heading', { name: "You don't have access to this page" }).waitFor();
   assert.equal(await page.getByRole('heading', { name: 'Invitations & Accounts' }).count(), 0);
-  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), 'old fictional data');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), null);
   assert.equal(await page.evaluate(() => localStorage.getItem('unrelated-preference')), 'keep');
   assert.equal(requests.some(item => /demo-(?:emp|user)/.test(item.body || '')), false, 'fictional identifiers never reach live services');
   assert.deepEqual(pageErrors, []);
