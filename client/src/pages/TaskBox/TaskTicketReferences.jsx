@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { ChevronDown, Link2 } from 'lucide-react';
 import { PreviewDialog, PreviewStatus } from '../../components/PreviewUI.jsx';
-import { sampleTaskReferences } from '../../data/sampleTasks.js';
+import { taskReferences } from '../../data/workspace/tasks.js';
 
 function TicketReference({ ticket, children, linked }) {
   return <details className="taskbox-preview__ticket-reference">
@@ -31,7 +31,7 @@ export function TaskReferenceDialog({ onClose, linkedIds = [], onToggleLink }) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = sampleTaskReferences.filter(ticket => {
+  const results = taskReferences.filter(ticket => {
     if (status && ticket.status !== status) return false;
     const searchableText = [ticket.id, ticket.title, ticket.assignee, ticket.status, ticket.summary, ticket.outcome].join(' ').toLowerCase();
     return terms.every(term => searchableText.includes(term));
@@ -39,7 +39,6 @@ export function TaskReferenceDialog({ onClose, linkedIds = [], onToggleLink }) {
 
   return <PreviewDialog title={onToggleLink ? 'Link similar tickets' : 'Past tickets'}
     className="nx-preview-dialog taskbox-preview__dialog" onClose={onClose}>
-    <p className="taskbox-preview__muted">Browse shared sample summaries from resolved and archived tickets.</p>
     <div className="taskbox-preview__ticket-filters">
       <label className="nx-preview-field">
         <span>Search past tickets</span>
@@ -56,7 +55,7 @@ export function TaskReferenceDialog({ onClose, linkedIds = [], onToggleLink }) {
       </div>
     </div>
     <p className="taskbox-preview__muted" role="status">
-      {results.length === 0 ? 'No matching tickets. Try a different search or status.' : `${results.length} ${results.length === 1 ? 'ticket' : 'tickets'}`}
+      {!taskReferences.length ? 'No past tickets to display.' : results.length === 0 ? 'No matching tickets.' : `${results.length} ${results.length === 1 ? 'ticket' : 'tickets'}`}
     </p>
     <ul className="taskbox-preview__ticket-list">
       {results.map(ticket => {
@@ -78,7 +77,7 @@ export function TaskReferenceDialog({ onClose, linkedIds = [], onToggleLink }) {
 export function TaskLinkedReferences({ linkedIds, onChange }) {
   const [showPicker, setShowPicker] = useState(false);
   const pickerButton = useRef(null);
-  const tickets = sampleTaskReferences.filter(ticket => linkedIds.includes(ticket.id));
+  const tickets = taskReferences.filter(ticket => linkedIds.includes(ticket.id));
 
   function toggleLink(ticketId) {
     const nextIds = linkedIds.includes(ticketId) ? linkedIds.filter(id => id !== ticketId) : [...linkedIds, ticketId];
