@@ -13,6 +13,20 @@ async function select(page, id) {
   await dashboard(page).getByRole('heading', { level: 1, name: label, exact: true }).waitFor();
 }
 
+// Inject records only into the browser test that exercises populated rendering.
+async function serveRecords(page, name, update) {
+  await page.route('**/data/workspace/' + name + '.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: update((await response.text()) + '\n') });
+  });
+}
+
+const supportTrend = `
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((day, i) => trend.push({
+    day, date: day, received: [8, 7, 10, 9, 4][i], resolved: [6, 8, 9, 10, 3][i],
+  }));
+`;
+
 async function checkLoading() {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   let release;
@@ -36,7 +50,7 @@ async function checkLoading() {
   assert.equal(await dashboard(page).count(), 0);
   assert.ok(await switcher(page).isEnabled());
   await page.getByRole('button', { name: 'Reload page' }).press('Enter');
-  await page.locator('.hrdash-review').first().waitFor();
+  await page.getByText('No HR requests to show.').waitFor();
   assert.equal(await switcher(page).inputValue(), 'hr');
   await assertIsolation();
   await context.close();
@@ -46,6 +60,9 @@ async function checkLoading() {
 async function checkAccessChanges() {
   const session = await openSession(portal, { permissions });
   const { page } = session;
+  await serveRecords(page, 'manager', source => source + `
+    pendingLeave.push({ id: 'LV-100', name: 'Test Employee', type: 'Annual leave', status: 'Pending' });
+  `);
   await session.signIn();
   await page.setViewportSize({ width: 320, height: 400 });
   for (const { id } of WORKSPACES) {
@@ -89,6 +106,16 @@ async function checkAccessChanges() {
 
 async function checkChartTypography() {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
+  await serveRecords(page, 'time', source => source.replace(/export const attendanceWeek = null;/, `
+    export const attendanceWeek = {
+      period: 'This week', recordedHours: 8, scheduledHours: 8,
+      days: [{ date: '2026-01-05', dateLabel: 'Monday', day: 'Mon', label: 'Mon', recorded: 8, scheduled: 8 }],
+    };
+  `));
+  await serveRecords(page, 'manager', source => source + "attendanceTrend.push({ day: 'Mon', value: 2 });");
+  await serveRecords(page, 'hr', source => source + "departments.push({ name: 'Operations', count: 2 });");
+  await serveRecords(page, 'support', source => source + supportTrend);
+  await serveRecords(page, 'admin', source => source + "roleDistribution.push({ role: 'Employee', count: 2 });");
   // Computed CSS alone doesn't tell us the font Chart.js passes to canvas.
   await page.addInitScript(() => {
     const draw = CanvasRenderingContext2D.prototype.fillText;
@@ -110,7 +137,8 @@ async function checkChartTypography() {
       await switcher(page).selectOption(id);
       const title = WORKSPACES.find(item => item.id === id)?.label ?? 'Employee dashboard';
       await page.getByRole('heading', { name: title, level: 1, exact: true }).waitFor();
-      await page.waitForFunction(() => document.querySelector('main canvas')?.drawnFonts?.size);
+      await page.waitForFunction(() => document.querySelector('main canvas')?.drawnFonts?.size)
+        .catch(async error => { throw new Error(`Chart for ${id} at ${scale * 100}%: ${await dashboard(page).innerText()}`, { cause: error }); });
       await page.evaluate(() => document.fonts.ready);
       const fonts = await page.locator('main canvas').evaluate(el => [...el.drawnFonts]);
       assert.ok(fonts.length, id + ' chart is missing labels');
@@ -128,7 +156,7 @@ async function checkChartTypography() {
 async function checkDashboardNavigation() {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await signIn();
-  await page.setViewportSize({ width: 1366, height: 720 });
+  await page.setViewportSize({ width: 1366, height: 370 });
   const sidebar = page.getByLabel('Sidebar workspace');
   const main = page.getByRole('main');
   const employee = page.getByRole('heading', { level: 1, name: 'Employee dashboard' });
@@ -177,6 +205,7 @@ async function checkDashboardNavigation() {
 
 async function checkSupportTrendText() {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
+  await serveRecords(page, 'support', source => source + supportTrend);
   await signIn();
   await page.addStyleTag({ content: 'html { font-size: 200% }' });
   const trend = page.getByRole('region', { name: 'Daily tickets received and resolved' });
@@ -220,51 +249,40 @@ async function checkSupportTrendText() {
 
 // Alter only the modules served to this test tab. The portal has no runtime state switch.
 const longName = 'علی‌رضا 👩🏽‍💻 ' + '非常に長い名前'.repeat(20) + 'A'.repeat(120);
-const samples = {
-  Manager: `
-    coverage.away = null;
-    workload.scaleMax = 0;
-    team[0].openTasks = null;
-    team[1] = { ...team[1], initials: null };
-    pendingLeave[0].name = ${JSON.stringify(longName)};
-    pendingLeave[0].dates = null;
-    pendingLeave[0].id = 'invalid';
+const records = {
+  manager: `
+    Object.assign(coverage, { total: 2, onShift: 1, onLeave: 0, away: null });
+    team.push({ id: '1', name: 'Test Employee', openTasks: null });
+    pendingLeave.push({ id: 'invalid', name: ${JSON.stringify(longName)}, dates: null });
+    attendanceTrend.push({ day: 'Mon', value: 1 });
   `,
-  HR: `
-    leaveDistribution[0].hours = -1;
-    departments[0].count = 0;
+  hr: `
+    leaveDistribution.push({ label: 'Annual leave', hours: -1 });
+    departments.push({ name: 'Operations', count: 0 });
     requestSummary.cases = Array.from({ length: 1001 }, (_, i) => ({
       id: 'HR-' + i, subject: i === 0 ? '  ' : ${JSON.stringify(longName)}, status: 'New',
     }));
     requestSummary.total = requestSummary.open = 1001;
-    attendanceSummary.exceptions = [];
   `,
-  Support: `
+  support: supportTrend + `
     summary.open = 1234567890;
     summary.urgent = null;
-    queues[0].assigned = null;
-    flaggedTickets[0].subject = ${JSON.stringify(longName)};
-    flaggedTickets[0].id = null;
-    flaggedTickets[0].deadline = null;
+    queues.push({ name: 'Primary', open: 2, assigned: null }, { name: 'Secondary', open: 2, assigned: 1, unassigned: 1 });
+    flaggedTickets.push({ subject: ${JSON.stringify(longName)}, id: null, deadline: null });
     trend[0].received = NaN;
   `,
-  Admin: `
-    accountSummary.total = null;
-    auditEvents[0].target = ${JSON.stringify(longName)};
-    services[0].status = ' ';
-    services.push(null);
-    roleDistribution[0].count = null;
+  admin: `
+    auditEvents.push({ id: 'EV-100', target: ${JSON.stringify(longName)} });
+    services.push({ name: 'Notification service', status: ' ' }, null);
+    roleDistribution.push({ role: 'Employee', count: null }, { role: 'Manager', count: 1 });
   `,
 };
 
 async function checkPartialRecords() {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-  for (const [name, script] of Object.entries(samples)) {
-    await page.route('**/data/sample' + name + '.js*', async route => {
-      const response = await route.fetch();
-      await route.fulfill({ response, body: await response.text() + '\n' + script });
-    });
+  for (const [name, script] of Object.entries(records)) {
+    await serveRecords(page, name, source => source + '\n' + script);
   }
   await signIn();
   await page.setViewportSize({ width: 320, height: 400 });
