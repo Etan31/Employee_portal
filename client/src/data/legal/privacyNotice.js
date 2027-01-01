@@ -8,7 +8,7 @@ export function createPrivacyNotice(company) {
   return {
     title: 'Privacy Policy',
     fullTitle: 'Employee Privacy Notice',
-    version: '1.0',
+    version: '1.1',
     updatedOn: '2026-12-31',
     effectiveOn: null,
     overview: [
@@ -40,10 +40,6 @@ export function createPrivacyNotice(company) {
           'Nexus checks your account status, roles and permissions to determine which pages and actions are available.',
           'Audit records can include who sent or accepted an invitation, changed access or updated an account, when it happened and the reason for the change.',
         ],
-      },
-      {
-        heading: 'Sample workspaces',
-        text: 'Pages marked “Sample data” use examples for attendance, leave, HR requests and support tickets. Your sign-in is real. Keep personal details and medical documents out of sample forms.',
       },
       {
         heading: 'Legal grounds for use',

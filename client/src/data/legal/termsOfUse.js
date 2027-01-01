@@ -1,7 +1,7 @@
 export function createTermsOfUse(company) {
   return {
     title: 'Terms of Use',
-    version: '1.0',
+    version: '1.1',
     updatedOn: '2026-12-31',
     effectiveOn: null,
     sections: [
@@ -19,7 +19,7 @@ export function createTermsOfUse(company) {
       },
       {
         heading: 'Keep records accurate',
-        text: 'Submit accurate information and report mistakes to HR. Never falsify records, impersonate a colleague or approve a request outside your authority. Pages marked “Sample data” are for practice. Use fictional details there and follow your employer’s usual process for real requests.',
+        text: 'Submit accurate information and report mistakes to HR. Never falsify records, impersonate a colleague or approve a request outside your authority.',
       },
       {
         heading: 'Keep the service safe',
