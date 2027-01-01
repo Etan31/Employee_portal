@@ -31,7 +31,7 @@ const labels = {
   labelDayButton(date, modifiers, options, dateLib) {
     // Available buttons prepend the visible day number and status to this context.
     return modifiers.disabled
-      ? `${dateLib.format(date, 'EEEE, MMMM d, yyyy')}, no sample attendance`
+      ? `${dateLib.format(date, 'EEEE, MMMM d, yyyy')}, no attendance records`
       : dateLib.format(date, 'EEEE, MMMM yyyy');
   },
 };
@@ -55,7 +55,7 @@ export default function AttendanceHistoryCalendar({ month, onMonthChange, today,
       month={month} onMonthChange={onMonthChange} today={today} timeZone={timeZone}
       components={components} labels={labels} modifiers={modifiers} disabled={date => !getRecord(date)}
       onDayClick={date => { const record = getRecord(date); if (record) onOpen(record); }}
-      footer={!days.length ? 'No sample attendance for this month.' : undefined} />
+      footer={!days.length ? 'No attendance records for this month.' : undefined} />
     <dl className="attendance-calendar-legend" aria-label="Attendance status legend">
       {Object.entries(statuses).map(([status, { label, description, icon: Icon }]) => <div key={status} data-status={status}>
         <dt><Icon size={16} aria-hidden="true" />{label}</dt><dd>{description}</dd>
