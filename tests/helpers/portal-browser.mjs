@@ -3,21 +3,25 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
 /** Own a loopback-only Vite server per suite with an isolated session namespace. */
-export async function startPortal() {
+export async function startPortal(runnerBrowser) {
   const server = await createServer({
     envDir: false,
     define: { 'import.meta.env.AUTH_STORAGE_KEY': JSON.stringify('sb-nexus-auth-token') },
     server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false, watch: null },
     logLevel: 'error',
   });
-  let browser;
+  let browser = runnerBrowser;
   const close = async () => {
-    try { await browser?.close(); } finally { await server.close(); }
+    try {
+      if (!runnerBrowser) await browser?.close();
+    } finally {
+      await server.close();
+    }
   };
   try {
     await server.listen();
     const origin = new URL(server.resolvedUrls.local[0]).origin;
-    browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+    browser ??= await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
     return { browser, origin, close };
   } catch (error) {
     await close();
@@ -52,6 +56,7 @@ export async function openSession({ browser, origin }, initialAccess, options = 
   const requests = [], errors = [], violations = [];
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
+  page.setDefaultNavigationTimeout(45000);
   page.on('pageerror', error => errors.push(error.message));
   page.on('filechooser', () => violations.push('Unexpected file picker'));
   await context.route('**/*', async route => {
@@ -94,7 +99,7 @@ export async function openSession({ browser, origin }, initialAccess, options = 
     return route.abort();
   });
   const signIn = async (target = 'login') => {
-    await page.goto(origin + '/#/' + target);
+    await page.goto(origin + '/#/' + target, { waitUntil: 'domcontentloaded' });
     await page.getByLabel('Email', { exact: true }).fill(user.email);
     await page.getByLabel('Password', { exact: true }).fill('fixture-password');
     await page.getByRole('button', { name: 'Log In', exact: true }).click();

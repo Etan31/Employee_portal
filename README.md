@@ -95,17 +95,21 @@ To run the services in separate terminals, use `pnpm dev:frontend` and `pnpm dev
 
 ## Verification
 
+Browser and end-to-end tests use Playwright Test. Unit and integration tests currently use Node's built-in `node:test` runner. Jest is the planned runner for a future unit-test migration.
+
 | Command or directory | Coverage |
 |---|---|
 | `pnpm lint` and `pnpm build` | Source checks and production frontend |
 | `pnpm test:rbac` | `tests/unit/` contains authorization, PGlite migrations and policies, API, identity and domain checks |
-| `pnpm test:browser` | `tests/browser/` runs current suites serially. Run `pnpm build` first for production checks. Tests use temporary local servers and intercepted responses or a local identity provider. Install Edge on Windows or Playwright Chromium elsewhere |
+| `pnpm test:browser` | Runs the current Playwright Test suites serially, streams logs and results to the terminal, and saves an HTML report. Run `pnpm build` first for production checks. Tests use temporary local servers and intercepted responses or a local identity provider. Install Edge on Windows or run `pnpm exec playwright install chromium` elsewhere |
+| `pnpm test:browser:report` | Opens the latest Playwright HTML report from `tests/artifacts/playwright-report/`. Review test steps, logs, and failure details. Press Ctrl+C to stop the local report server |
+| `pnpm test:report` | Runs the unit suite, streams results to the terminal, and opens an HTML report under `tests/artifacts/test-reports/`. Pass a path such as `tests/unit/rbac.test.mjs` for one file. Pass `browser` or an active browser test path to run Playwright and open its report when finished. Use `--no-open` to save the report for later |
 | `pnpm test:rbac:browser` and `pnpm test:identity:browser` | Run the access or identity suite individually |
 | `tests/helpers/` and `tests/fixtures/` | Shared browser harness, exported grants, isolated state renders and historical simulation inputs |
 | `tests/browser/legacy/` | Earlier live-page contracts, retained separately. Run `pnpm exec node tests/browser/legacy/<name>.browser.mjs` individually. They target earlier selectors and workflows |
 | `tests/artifacts/` | Ignored local diagnostics |
 
-Browser fixtures exercise the UI without sending credentials or invitations to a provider. Complete the [staging checks](docs/identity-foundation.md#verification-and-next-gate) before rollout.
+Browser fixtures exercise the UI without sending credentials or invitations to a provider. To capture traces for failures, run `pnpm test:browser --trace retain-on-failure`. Complete the [staging checks](docs/identity-foundation.md#verification-and-next-gate) before rollout.
 
 ## API endpoints
 

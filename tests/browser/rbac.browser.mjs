@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
 import { canAccess } from '../../client/src/utils/access.js';
-import { exportedAuthorizationFixture } from '../helpers/exported-authorization.mjs';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
+import { openSession } from '../helpers/portal-browser.mjs';
 
-const portal = await startPortal();
-const visited = new Set();
 const titles = {
   'my-dashboard': 'Employee dashboard', employees: 'Employee directory', profile: 'My profile',
   'org-view': 'Organization', 'admin/accounts': 'Invitations & Accounts', 'hr/lifecycle': 'Employee Lifecycle',
@@ -14,7 +12,7 @@ const heading = (page, name) => page.getByRole('heading', { level: 1, name, exac
 const focus = page => page.evaluate(() => window.dispatchEvent(new Event('focus')));
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-async function verifyRoute(session, item, access, home) {
+async function verifyRoute(portal, visited, session, item, access, home) {
   const { page, assertIsolation } = session;
   await page.goto(portal.origin + '/' + item.route);
   const title = item.id === 'dashboard' ? home : titles[item.id] ?? item.label;
@@ -52,7 +50,7 @@ async function verifyRoute(session, item, access, home) {
   await assertIsolation();
 }
 
-async function reviewAccount(access, home) {
+async function reviewAccount(portal, visited, access, home) {
   const session = await openSession(portal, access);
   const { page, context, requests } = session;
   await session.signIn();
@@ -62,7 +60,7 @@ async function reviewAccount(access, home) {
   for (const route of ROUTES.filter(route => !route.hidden || route.workspace)) {
     assert.equal(links.includes(route.route), canAccess(route, access.permissions), route.route + ' sidebar visibility');
   }
-  for (const item of ROUTES) await verifyRoute(session, item, access, home);
+  for (const item of ROUTES) await verifyRoute(portal, visited, session, item, access, home);
   await page.goto(portal.origin + '/#/not-a-route');
   await heading(page, "We couldn't find that page").waitFor();
   await page.getByRole('button', { name: 'Go to workspace', exact: true }).click();
@@ -82,7 +80,7 @@ async function reviewAccount(access, home) {
   console.log('PASS', home, 'all registered hashes, unknown hash, reload, focus revocation and sign-out');
 }
 
-async function verifyReturn(access, requested, expected, slow = false) {
+async function verifyReturn(portal, access, requested, expected, slow = false) {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   const session = await openSession(portal, access, {
@@ -100,7 +98,7 @@ async function verifyReturn(access, requested, expected, slow = false) {
   await session.context.close();
 }
 
-async function verifyRecovery(access, failed) {
+async function verifyRecovery(portal, access, failed) {
   let unavailable = failed;
   const session = await openSession(portal, { ...access, active: false }, {
     respond({ path }) {
@@ -119,32 +117,34 @@ async function verifyRecovery(access, failed) {
   await session.context.close();
 }
 
-let fixture;
-try {
-  fixture = await exportedAuthorizationFixture();
-  const employee = await fixture.accessFor('employee');
-  const admin = await fixture.accessFor('admin');
-  await reviewAccount(employee, 'Employee dashboard');
+test('Workspace routes enforce role grants and recover from access failures', async ({ portal, authorization }) => {
+  const visited = new Set();
+  const employee = await authorization.accessFor('employee');
+  const admin = await authorization.accessFor('admin');
+  await test.step('Review Employee dashboard access', () => reviewAccount(portal, visited, employee, 'Employee dashboard'));
   for (const workspace of WORKSPACES) {
     const code = ({ hr: 'hr_administrator', support: 'support_agent' })[workspace.id] ?? workspace.id;
-    await reviewAccount(await fixture.accessFor(code), workspace.label);
+    await test.step(`Review ${workspace.label} access`, async () => {
+      await reviewAccount(portal, visited, await authorization.accessFor(code), workspace.label);
+    });
   }
   // The original authorization export predates the fallback grant. Exercise it separately.
   const fallback = { ...admin, permissions: [...admin.permissions, 'leave.approve_fallback'] };
   const session = await openSession(portal, fallback);
   await session.signIn();
   await heading(session.page, 'System Administration').waitFor();
-  await verifyRoute(session, ROUTES.find(route => route.id === 'admin/fallback-approvals'), fallback);
+  await verifyRoute(portal, visited, session, ROUTES.find(route => route.id === 'admin/fallback-approvals'), fallback);
   await session.context.close();
   assert.equal(ROUTES.length, 40);
   assert.equal(visited.size, 40);
-  await verifyReturn(employee, 'settings', 'settings', true);
-  await verifyReturn(employee, 'accounts', 'dashboard');
-  await verifyReturn(admin, 'accounts', 'accounts');
-  await verifyRecovery(employee, false);
-  await verifyRecovery(employee, true);
+  await test.step('Return to a permitted route after sign-in', async () => {
+    await verifyReturn(portal, employee, 'settings', 'settings', true);
+    await verifyReturn(portal, employee, 'accounts', 'dashboard');
+    await verifyReturn(portal, admin, 'accounts', 'accounts');
+  });
+  await test.step('Recover after a 403 or 503 access response', async () => {
+    await verifyRecovery(portal, employee, false);
+    await verifyRecovery(portal, employee, true);
+  });
   console.log('PASS 40 permitted destinations, fallback grant fixture, return destinations and 403/503 recovery');
-} finally {
-  await fixture?.db.close();
-  await portal.close();
-}
+});

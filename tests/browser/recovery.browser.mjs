@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { preview } from 'vite';
 import { ROUTES } from '../../client/src/data/nav.js';
-import { exportedAuthorizationFixture } from '../helpers/exported-authorization.mjs';
+import { test } from '../helpers/browser-test.mjs';
 import { openSession } from '../helpers/portal-browser.mjs';
 
 // Exercise actual hashed route chunks from pnpm build, with only identity and
 // the selected network failure intercepted. All guards run in the compiled SPA.
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
-const origin = new URL(server.resolvedUrls.local[0]).origin;
-let browser, fixture;
 const heading = (page, name) => page.getByRole('heading', { level: 1, name, exact: true });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const sidebar = (page, path) => page.locator(`nav a[href="#/${path}"]`);
@@ -17,11 +12,7 @@ const hash = page => new URL(page.url()).hash;
 const error = page => page.getByRole('alert').filter({ hasText: 'This page could not load.' });
 const focused = target => target.evaluate(node => document.activeElement === node);
 
-async function sessionFor(role) {
-  return openSession({ browser, origin }, await fixture.accessFor(role));
-}
-
-async function blockedDownload(role, path, chunk, title) {
+async function blockedDownload(sessionFor, role, path, chunk, title) {
   const session = await sessionFor(role);
   const { page } = session;
   const route = ROUTES.find(item => item.route === '#/' + path);
@@ -85,7 +76,7 @@ async function blockedDownload(role, path, chunk, title) {
   console.log('PASS delayed, blocked, healthy navigation, Back and restored bundle', role, title);
 }
 
-async function checkSlowNavigation() {
+async function checkSlowNavigation(sessionFor) {
   const session = await sessionFor('employee');
   const { page } = session;
   await session.signIn();
@@ -110,7 +101,7 @@ async function checkSlowNavigation() {
   console.log('PASS navigation while a feature download is pending and successful return');
 }
 
-async function checkRenderingAndGrants() {
+async function checkRenderingAndGrants(sessionFor) {
   const session = await sessionFor('employee');
   const { page } = session;
   const failure = '#/task-box?item=TSK-1151';
@@ -142,20 +133,17 @@ async function checkRenderingAndGrants() {
 }
 
 
-try {
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
-  fixture = await exportedAuthorizationFixture();
+test('Production navigation recovers from chunk and render failures', async ({ builtPortal, authorization }) => {
+  const sessionFor = async role => openSession(builtPortal, await authorization.accessFor(role));
   for (const example of [
     ['employee', 'task-box', 'TaskBoxPreview', 'Task Box'],
     ['manager', 'team', 'TeamOverview', 'Team Overview'],
     ['hr_administrator', 'employee-lifecycle', 'EmployeeLifecycle', 'Employee Lifecycle'],
     ['support_agent', 'queues', 'QueueInbox', 'Queue Inbox'],
     ['admin', 'accounts', 'Accounts', 'Invitations & Accounts'],
-  ]) await blockedDownload(...example);
-  await checkSlowNavigation();
-  await checkRenderingAndGrants();
-} finally {
-  await fixture?.db.close();
-  await browser?.close();
-  await server.close();
-}
+  ]) {
+    await test.step(`Recover a blocked ${example[3]} download`, () => blockedDownload(sessionFor, ...example));
+  }
+  await test.step('Navigate away from a pending download and return', () => checkSlowNavigation(sessionFor));
+  await test.step('Recover from a render failure and handle grant revocation', () => checkRenderingAndGrants(sessionFor));
+});

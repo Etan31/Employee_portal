@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const permissions = [...new Set(ROUTES.flatMap(route => route.permissions))];
 const switcher = page => page.getByLabel('Workspace', { exact: true });
 const dashboard = page => page.locator('.nx-workspace-preview');
@@ -27,7 +27,7 @@ const supportTrend = `
   }));
 `;
 
-async function checkLoading() {
+async function checkLoading(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   let release;
   const gate = new Promise(resolve => { release = resolve; });
@@ -57,7 +57,7 @@ async function checkLoading() {
   console.log('PASS delayed and failed dashboard loads, switching during a load and reload recovery');
 }
 
-async function checkAccessChanges() {
+async function checkAccessChanges(portal) {
   const session = await openSession(portal, { permissions });
   const { page } = session;
   await serveRecords(page, 'manager', source => source + `
@@ -104,7 +104,7 @@ async function checkAccessChanges() {
   console.log('PASS phone layout, sidebar switching, revoked and restored detail access and workspace-only grants');
 }
 
-async function checkChartTypography() {
+async function checkChartTypography(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await serveRecords(page, 'time', source => source.replace(/export const attendanceWeek = null;/, `
     export const attendanceWeek = {
@@ -153,7 +153,7 @@ async function checkChartTypography() {
   console.log('PASS canvas text on all five dashboards at 100% and 200%');
 }
 
-async function checkDashboardNavigation() {
+async function checkDashboardNavigation(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await signIn();
   await page.setViewportSize({ width: 1366, height: 370 });
@@ -203,7 +203,7 @@ async function checkDashboardNavigation() {
   console.log('PASS cached workspace changes, Employee shortcuts and browser Back in all four specialist roles');
 }
 
-async function checkSupportTrendText() {
+async function checkSupportTrendText(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await serveRecords(page, 'support', source => source + supportTrend);
   await signIn();
@@ -278,7 +278,7 @@ const records = {
   `,
 };
 
-async function checkPartialRecords() {
+async function checkPartialRecords(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   for (const [name, script] of Object.entries(records)) {
@@ -331,13 +331,11 @@ async function checkPartialRecords() {
   console.log('PASS partial records, 1,001 cases, unavailable charts, mixed scripts, forced colors and 200% text');
 }
 
-try {
-  await checkSupportTrendText();
-  await checkDashboardNavigation();
-  await checkChartTypography();
-  await checkLoading();
-  await checkAccessChanges();
-  await checkPartialRecords();
-} finally {
-  await portal.close();
-}
+test('Dashboard loading, permissions, navigation and chart layouts', async ({ portal }) => {
+  await test.step('Read the Support trend at narrow widths and enlarged text', () => checkSupportTrendText(portal));
+  await test.step('Switch dashboards and navigate back', () => checkDashboardNavigation(portal));
+  await test.step('Check chart text across all five workspaces', () => checkChartTypography(portal));
+  await test.step('Recover from delayed and failed dashboard loads', () => checkLoading(portal));
+  await test.step('Revoke and restore access at phone size', () => checkAccessChanges(portal));
+  await test.step('Render partial records, large counts and unavailable charts', () => checkPartialRecords(portal));
+});

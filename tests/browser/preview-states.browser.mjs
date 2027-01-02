@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { ROUTES } from '../../client/src/data/nav.js';
 import { ERROR_CONTENT } from '../../client/src/pages/ErrorPage/errorContent.js';
-import { openSession, setBrowserTextSize, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, setBrowserTextSize } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
 const permissions = [...new Set([...ROUTES.flatMap(route => route.permissions), 'notification.read'])];
 const sizes = [[1366, 900], [820, 1024], [360, 400]];
 const states = ['empty', 'skeleton', 'error', 'unavailable'];
-const portal = await startPortal();
 
-async function checkEmptyFeatures(page) {
+async function checkEmptyFeatures(portal, page) {
   const main = page.getByRole('main');
   const open = async route => { await page.goto(portal.origin + '/#/' + route); };
   const cases = [
@@ -49,7 +49,7 @@ async function checkEmptyFeatures(page) {
   console.log('PASS feature controls and blank forms across five workspaces');
 }
 
-async function checkCards(page, example) {
+async function checkCards(portal, page, example) {
   await page.goto(portal.origin + '/tests/fixtures/preview-states.html#/' + example);
   const fixture = page.locator('[data-example="' + example + '"]');
   await fixture.waitFor({ state: 'attached' });
@@ -77,10 +77,10 @@ async function checkCards(page, example) {
     result.role !== (state === 'error' ? 'alert' : 'status')), [], example);
 }
 
-async function checkWorkspaceHeaders(page) {
+async function checkWorkspaceHeaders(portal, page) {
   // The empty fixtures render all four specialist dashboards and all 29 feature headers together.
   await page.setViewportSize({ width: 1440, height: 900 });
-  await checkCards(page, 'cards/empty');
+  await checkCards(portal, page, 'cards/empty');
   const main = page.getByRole('main');
   const client = await page.context().newCDPSession(page);
   for (const size of [16, 32]) {
@@ -109,22 +109,22 @@ async function checkWorkspaceHeaders(page) {
   console.log('PASS specialist workspace headings at normal and doubled browser text');
 }
 
-try {
+test('Workspace previews, empty states and recovery layouts', async ({ portal }) => {
   const { page, signIn, assertIsolation } = await openSession(portal, { permissions });
   page.setDefaultNavigationTimeout(45000);
   await signIn();
   await page.waitForURL('**/#/dashboard');
-  await checkEmptyFeatures(page);
-  await checkWorkspaceHeaders(page);
+  await checkEmptyFeatures(portal, page);
+  await checkWorkspaceHeaders(portal, page);
 
   // F01–03 use the real authentication and access paths covered by identity and RBAC tests.
   // F04–05 are overlays. Business pages without a search field need no search-result variant.
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     for (const group of ['cards', 'F04', 'F05']) {
-      for (const state of states) await checkCards(page, group + '/' + state);
+      for (const state of states) await checkCards(portal, page, group + '/' + state);
     }
-    await checkCards(page, 'cards/no-results');
+    await checkCards(portal, page, 'cards/no-results');
     console.log(`PASS 47 preview cards and search examples at ${width} × ${height}`);
   }
 
@@ -141,6 +141,4 @@ try {
   await page.getByRole('button', { name: 'Reload' }).waitFor();
   await assertIsolation();
   console.log('PASS eight error layouts and standalone render recovery');
-} finally {
-  await portal.close();
-}
+});

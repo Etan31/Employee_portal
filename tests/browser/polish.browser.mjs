@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { openSession, setBrowserTextSize, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, setBrowserTextSize } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const viewports = [[1440, 900], [820, 1024], [390, 844], [320, 640], [568, 320]];
 
 async function setLayoutViewport(page, width, height) {
@@ -10,7 +10,7 @@ async function setLayoutViewport(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-async function checkAccount() {
+async function checkAccount(portal) {
   let release;
   const pending = new Promise(resolve => { release = resolve; });
   const session = await openSession(portal, { active: false }, {
@@ -23,7 +23,7 @@ async function checkAccount() {
   });
   const { page, context } = session;
   const cdp = await context.newCDPSession(page);
-  await page.goto(portal.origin + '/#/login');
+  await page.goto(portal.origin + '/#/login', { waitUntil: 'domcontentloaded', timeout: 45_000 });
   const email = page.getByLabel('Email', { exact: true });
   const password = page.getByLabel('Password', { exact: true });
   await email.waitFor();
@@ -67,7 +67,7 @@ async function checkAccount() {
   await context.close();
 }
 
-async function checkWorkload() {
+async function checkWorkload(portal) {
   const session = await openSession(portal, {
     profile: { first_name: 'Wendy', last_name: 'West' },
     permissions: ['dashboard.read', 'manager.workspace', 'task.assign_team', 'notification.read'],
@@ -108,10 +108,8 @@ async function checkWorkload() {
   await context.close();
 }
 
-try {
-  await checkAccount();
-  await checkWorkload();
+test('Sign-in states and workload layout at enlarged text sizes', async ({ portal }) => {
+  await checkAccount(portal);
+  await checkWorkload(portal);
   console.log('PASS sign-in focus, pending and error states, and workload initials at 100% and 200% text');
-} finally {
-  await portal.close();
-}
+});

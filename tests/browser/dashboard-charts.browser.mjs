@@ -1,22 +1,21 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { chromium } from 'playwright';
-import { preview } from 'vite';
 import { WORKSPACES } from '../../client/src/data/nav.js';
-import { exportedAuthorizationFixture } from '../helpers/exported-authorization.mjs';
+import { test } from '../helpers/browser-test.mjs';
 import { openSession } from '../helpers/portal-browser.mjs';
 
 // Vite names the shared library chunk "dist-<hash>". Identify its contents so
 // a change in chunk names or an eager import in a different bundle can't hide it.
-const assets = readdirSync('client/dist/assets').filter(file => file.endsWith('.js'))
-  .map(file => ({ path: '/assets/' + file, source: readFileSync('client/dist/assets/' + file, 'utf8') }));
-function assetContaining(marker) {
-  const matches = assets.filter(asset => asset.source.includes(marker));
-  assert.equal(matches.length, 1, 'expected one production chunk containing ' + marker);
-  return matches[0].path;
+function readChartAssets() {
+  const assets = readdirSync('client/dist/assets').filter(file => file.endsWith('.js'))
+    .map(file => ({ path: '/assets/' + file, source: readFileSync('client/dist/assets/' + file, 'utf8') }));
+  const markers = ['Canvas is already in use', 'datasetIdKey', 'nexusDashboardTypography'];
+  return new Set(markers.map(marker => {
+    const matches = assets.filter(asset => asset.source.includes(marker));
+    assert.equal(matches.length, 1, 'expected one production chunk containing ' + marker);
+    return matches[0].path;
+  }));
 }
-const chartJS = assetContaining('Canvas is already in use');
-const chartAssets = new Set([chartJS, assetContaining('datasetIdKey'), assetContaining('nexusDashboardTypography')]);
 
 const cases = [
   { id: 'manager', role: 'manager', grant: 'team.report.read', panel: 'mdash-trend' },
@@ -25,15 +24,11 @@ const cases = [
   { id: 'admin', role: 'admin', grant: 'role.assign', panel: 'adash-roles' },
 ];
 
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
-const origin = new URL(server.resolvedUrls.local[0]).origin;
-let browser, fixture;
-
-async function checkGrants(example, access) {
+async function checkGrants(portal, example, access, chartAssets) {
   const { id, grant } = example;
   assert.ok(access.permissions.includes(grant));
   const limited = { ...access, permissions: access.permissions.filter(code => code !== grant) };
-  const session = await openSession({ browser, origin }, limited);
+  const session = await openSession(portal, limited);
   const { page, context } = session;
   const panel = page.locator('[aria-labelledby="' + example.panel + '"]');
   const requests = [];
@@ -71,16 +66,12 @@ async function checkGrants(example, access) {
   }
 }
 
-
-try {
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
-  fixture = await exportedAuthorizationFixture();
+test('Empty dashboards avoid chart downloads across grant changes', async ({ builtPortal, authorization }) => {
+  const chartAssets = readChartAssets();
   for (const example of cases) {
-    const access = await fixture.accessFor(example.role);
-    await checkGrants(example, access);
+    await test.step(`Revoke and restore chart access for ${example.id}`, async () => {
+      const access = await authorization.accessFor(example.role);
+      await checkGrants(builtPortal, example, access, chartAssets);
+    });
   }
-} finally {
-  await fixture?.db.close();
-  await browser?.close();
-  await server.close();
-}
+});

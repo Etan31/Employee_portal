@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T12:57:50.097Z",
+  "generatedAt": "2027-01-02T02:37:52.069Z",
   "title": "Design System: Nexus Employee Portal",
   "extensions": {
     "colorMeta": {
@@ -384,7 +384,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Short status labels, sample notices and quiet annotations."
+        "purpose": "Short status labels and quiet annotations."
       },
       "chart-label": {
         "displayName": "Chart label",
@@ -523,24 +523,24 @@
       "name": "Notification icon button",
       "kind": "button",
       "refersTo": "button-icon",
-      "description": "Quiet 44px header utility with a compact unread count.",
-      "html": "<button type=\"button\" class=\"ds-bell\" aria-label=\"Notifications, 3 unread examples\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></svg><span aria-hidden=\"true\" class=\"ds-count\">3</span></button>",
-      "css": ".ds-bell {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 44px;\n  height: 44px;\n  padding: 0;\n  border: 0;\n  border-radius: var(--nx-radius-sm, 8px);\n  background: transparent;\n  color: var(--nx-text-soft, #475569);\n  cursor: pointer;\n}\n.ds-bell:hover, .ds-bell:active { background: var(--nx-primary-50, #eff6ff); color: var(--nx-primary-700, #1e40af); }\n.ds-bell:focus-visible { outline: 2px solid var(--nx-primary-700, #1e40af); outline-offset: 2px; }\n.ds-count {\n  position: absolute;\n  inset: 0 0 auto auto;\n  box-sizing: border-box;\n  min-width: 18px;\n  padding: 0 4px;\n  border-radius: var(--nx-radius, 12px);\n  background: var(--nx-danger-strong, #b91c1c);\n  color: var(--nx-surface, #fff);\n  font: 600 12px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}"
+      "description": "Quiet 44px header control for opening Notifications.",
+      "html": "<button type=\"button\" class=\"ds-bell\" aria-label=\"Notifications\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></svg></button>",
+      "css": ".ds-bell {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 44px;\n  height: 44px;\n  padding: 0;\n  border: 0;\n  border-radius: var(--nx-radius-sm, 8px);\n  background: transparent;\n  color: var(--nx-text-soft, #475569);\n  cursor: pointer;\n}\n.ds-bell:hover, .ds-bell:active { background: var(--nx-primary-50, #eff6ff); color: var(--nx-primary-700, #1e40af); }\n.ds-bell:focus-visible { outline: 2px solid var(--nx-primary-700, #1e40af); outline-offset: 2px; }"
     },
     {
       "name": "Unavailable command",
       "kind": "button",
       "refersTo": "button-disabled",
-      "description": "Disabled mark-all button with nearby guidance.",
-      "html": "<div class=\"ds-unavailable\"><button type=\"button\" disabled aria-describedby=\"ds-mark-all-hint\">Mark all read</button><small id=\"ds-mark-all-hint\">Marking notifications as read is unavailable in this preview.</small></div>",
+      "description": "Disabled final command with a nearby explanation from Attendance Corrections.",
+      "html": "<div class=\"ds-unavailable\"><button type=\"button\" disabled aria-describedby=\"ds-correction-hint\">Submit correction</button><small id=\"ds-correction-hint\">Submitting a correction is unavailable in this preview.</small></div>",
       "css": ".ds-unavailable {\n  display: grid;\n  gap: 4px;\n  width: min(160px, 100%);\n  color: var(--nx-text-soft, #475569);\n  font: 400 13px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}\n.ds-unavailable button:disabled {\n  min-height: 32px;\n  padding: 4px 8px;\n  border: 1px solid var(--nx-border-strong, #d3dde9);\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-surface-2, #f8fafc);\n  color: var(--nx-text-soft, #475569);\n  opacity: 1;\n  font: inherit;\n  cursor: not-allowed;\n}"
     },
     {
       "name": "Read-only field",
       "kind": "input",
       "refersTo": "field-readonly",
-      "description": "Labeled example value from the search disclosure.",
-      "html": "<label class=\"ds-readonly\">Search example<input readonly value=\"Pages and people\" aria-describedby=\"ds-search-hint\"><small id=\"ds-search-hint\">Fixed example. Typing, searching and opening results are unavailable.</small></label>",
+      "description": "Read-only date format field from date and time preferences.",
+      "html": "<label class=\"ds-readonly\"><span id=\"ds-date-format-label\">Date format</span><input readonly aria-labelledby=\"ds-date-format-label\" aria-describedby=\"ds-date-format-hint\"><small id=\"ds-date-format-hint\">No format loaded</small></label>",
       "css": ".ds-readonly {\n  display: grid;\n  gap: 8px;\n  width: min(360px, 100%);\n  color: var(--nx-text, #1e293b);\n  font: 400 16px/1.5 \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}\n.ds-readonly input {\n  box-sizing: border-box;\n  width: 100%;\n  min-width: 0;\n  padding: 12px;\n  border: 1px solid var(--nx-border-strong, #d3dde9);\n  border-radius: var(--nx-radius-sm, 8px);\n  background: var(--nx-surface-2, #f8fafc);\n  color: var(--nx-text, #1e293b);\n  font: 400 13.3333px/normal \"Plus Jakarta Sans Variable\", system-ui, -apple-system, sans-serif;\n}\n.ds-readonly input:focus-visible { outline: 2px solid var(--nx-focus-ring, #2563eb); outline-offset: 2px; }\n.ds-readonly small { color: var(--nx-text-soft, #475569); }"
     },
     {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { openSession, setBrowserTextSize, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, setBrowserTextSize } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 
 async function readDocuments({ page, requests }) {
@@ -46,7 +46,7 @@ async function readDocuments({ page, requests }) {
   return { overview, notice, rules };
 }
 
-try {
+test('Privacy and terms across sign-in, settings and account setup', async ({ portal }) => {
   const session = await openSession(portal, { permissions: ['dashboard.read', 'preferences.self'] });
   const { page, context } = session;
   await page.goto(portal.origin + '/#/login');
@@ -82,6 +82,4 @@ try {
   await invitation.assertIsolation();
   await invitation.context.close();
   console.log('PASS shared privacy and terms on login, Settings and activation');
-} finally {
-  await portal.close();
-}
+});

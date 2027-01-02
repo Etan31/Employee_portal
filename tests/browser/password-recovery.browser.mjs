@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const allowed = ['POST /auth/v1/recover', 'PUT /auth/v1/user'];
 const callback = '#access_token=reset-test&refresh_token=not-saved&type=recovery&token_type=bearer&expires_in=3600';
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -17,7 +17,7 @@ async function checkLayout(page) {
   }
 }
 
-async function requestLink() {
+async function requestLink(portal) {
   let count = 0;
   const session = await openSession(portal, {}, {
     allowed,
@@ -58,7 +58,7 @@ async function requestLink() {
   await session.context.close();
 }
 
-async function changePassword() {
+async function changePassword(portal) {
   let saves = 0, logouts = 0;
   const session = await openSession(portal, { permissions: ['dashboard.read'] }, {
     allowed,
@@ -104,7 +104,7 @@ async function changePassword() {
   await session.context.close();
 }
 
-async function invalidLinks() {
+async function invalidLinks(portal) {
   const session = await openSession(portal, { permissions: ['dashboard.read'] }, {
     allowed,
     respond({ path }) {
@@ -130,11 +130,9 @@ async function invalidLinks() {
   await session.context.close();
 }
 
-try {
-  await requestLink();
-  await changePassword();
-  await invalidLinks();
+test('Password recovery, validation and expired links', async ({ portal }) => {
+  await test.step('Request a password reset link', () => requestLink(portal));
+  await test.step('Reset the password and sign in again', () => changePassword(portal));
+  await test.step('Reject invalid and expired links', () => invalidLinks(portal));
   console.log('PASS work email, retry, scoped recovery, password validation, sign out and expired links');
-} finally {
-  await portal.close();
-}
+});

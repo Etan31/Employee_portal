@@ -55,7 +55,7 @@ New roles require a unique `roles.code`, `role_permissions` rows, and `user_role
 ## Validation
 
 - `pnpm run test:rbac`: real PostgreSQL migration/RLS tests using PGlite, plus API middleware tests.
-- `pnpm run test:rbac:browser` uses Playwright and intercepted identity responses on a temporary local Vite port. See the [full test guide](../README.md#verification).
+- `pnpm run test:rbac:browser` uses Playwright Test and intercepted identity responses on a temporary local Vite port. Review the terminal output or open the HTML report with `pnpm test:browser:report`. See the [full test guide](../README.md#verification).
 - `pnpm run build`: production client build.
 
 Check the deployed migration level against the [deployment checklist](identity-foundation.md#deploy-in-order). Local tests do not confirm deployed provider settings.

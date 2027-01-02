@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const permissions = [
   'dashboard.read', 'time.self', 'profile.self', 'directory.read', 'preferences.self', 'org.read',
   'ticket.self', 'manager.workspace', 'team.read', 'attendance.review',
@@ -118,7 +118,7 @@ async function checkPages(page, origin) {
   await visibleFocus(opener);
 }
 
-try {
+test('Responsive layouts, focus and touch targets', async ({ portal }) => {
   for (const enlarged of [false, true]) {
     const session = await openSession(portal, { permissions }, { hasTouch: true });
     const { page, context } = session;
@@ -136,6 +136,4 @@ try {
     await context.close();
     console.log('PASS responsive layouts, keyboard focus and touch targets at ' + (enlarged ? '200%' : '100%') + ' text');
   }
-} finally {
-  await portal.close();
-}
+});

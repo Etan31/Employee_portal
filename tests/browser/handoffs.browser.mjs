@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const permissions = ['dashboard.read', 'task.self', 'time.self'];
 
-try {
+test('Dashboard links, permission revocation and unavailable record links', async ({ portal }) => {
   const session = await openSession(portal, { permissions });
   const { page } = session;
   await session.signIn('task-box?item=TSK-1151');
@@ -36,6 +36,4 @@ try {
   await page.getByText("You don't have access to this page").waitFor();
   await session.assertIsolation();
   console.log('PASS dashboard links, removed record links, reload and permission revocation');
-} finally {
-  await portal.close();
-}
+});

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const focused = element => element.evaluate(node => node === document.activeElement);
 
-async function checkPreview(path, permissions, check) {
+async function checkPreview(portal, path, permissions, check) {
   const session = await openSession(portal, { permissions: ['dashboard.read', ...permissions] });
   const { page } = session;
   await session.signIn(path);
@@ -20,7 +20,7 @@ async function checkPreview(path, permissions, check) {
   console.log('PASS restricted ' + path + ' preview');
 }
 
-async function invitation() {
+async function invitation(portal) {
   let accepted = 0, passwords = 0;
   const session = await openSession(portal, { active: false, onboarding: true }, {
     allowed: ['PUT /auth/v1/user', 'POST /rest/v1/rpc/accept_staff_invitation'],
@@ -153,30 +153,28 @@ async function inviteFromDirectory(page) {
   assert.equal(attempts, 3);
 }
 
-try {
-  await invitation();
-  await checkPreview('employees', ['directory.read'], async page => {
+test('Invitation setup and restricted workspace previews', async ({ portal }) => {
+  await invitation(portal);
+  await checkPreview(portal, 'employees', ['directory.read'], async page => {
     await page.getByText('No people to show').waitFor();
     assert.equal(await button(page, /^View contact for /).count(), 0);
   });
-  await checkPreview('profile', ['profile.self'], async page => {
+  await checkPreview(portal, 'profile', ['profile.self'], async page => {
     await page.getByText('staff@example.test', { exact: true }).first().waitFor();
     await page.getByText('No work profile to display').waitFor();
     assert.equal(await button(page, 'Edit personal info').count(), 0);
   });
-  await checkPreview('team', ['manager.workspace', 'team.read'], async page => {
+  await checkPreview(portal, 'team', ['manager.workspace', 'team.read'], async page => {
     await page.getByText('There are no direct reports to show.').waitFor();
     assert.equal(await page.locator('main a[href="#/team-tasks"], main a[href="#/attendance-exceptions"]').count(), 0);
   });
   for (const elevated of [false, true]) {
     const grants = ['admin.workspace', 'account.read', ...(elevated ? ['account.invite', 'role.assign', 'account.deactivate'] : [])];
-    await checkPreview('accounts', grants, async page => {
+    await checkPreview(portal, 'accounts', grants, async page => {
       await page.getByText('The account directory is unavailable.').waitFor();
       assert.equal(await button(page, /^View account for /).count(), 0);
       assert.equal(await button(page, 'Invite user').count(), Number(elevated));
       if (elevated) await inviteFromDirectory(page);
     });
   }
-} finally {
-  await portal.close();
-}
+});
