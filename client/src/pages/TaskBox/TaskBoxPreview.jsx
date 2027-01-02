@@ -289,13 +289,12 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
     onLinkChange={linkedIds => updateTaskLinks(task.id, linkedIds)} />;
 
   return <section className="taskbox-preview">
-    <header className="taskbox-preview__header">
-      <h1>Task Box</h1>
-      {showCreate && <button type="button" className="taskbox-preview__create"
+    {showCreate && <header className="taskbox-preview__header">
+      <button type="button" className="taskbox-preview__create"
         aria-haspopup="dialog" onClick={openCreation}>
         <Plus size={18} aria-hidden="true" />Create
-      </button>}
-    </header>
+      </button>
+    </header>}
 
     <div className="taskbox-preview__layout">
       <div className="taskbox-preview__card">

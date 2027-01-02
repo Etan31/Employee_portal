@@ -177,16 +177,11 @@ export default function EmployeeDashboard({ state = 'ready' }) {
   const hasContent = canViewTime || canViewTasks;
 
   return <div className="edash">
-    <header className="edash-header">
-      <div>
-        <h1 className="nx-welcome-card__title">Employee dashboard</h1>
-        {canViewTime && attendanceWeek && <p className="edash-date">
-          <CalendarDays size={16} aria-hidden="true" />
-          <time dateTime={attendanceWeek.businessDate}>{attendanceWeek.dateLabel}</time>
-          <span aria-hidden="true">·</span><span>{attendanceWeek.timeZoneLabel}</span>
-        </p>}
-      </div>
-    </header>
+    {canViewTime && attendanceWeek && <p className="edash-date">
+      <CalendarDays size={16} aria-hidden="true" />
+      <time dateTime={attendanceWeek.businessDate}>{attendanceWeek.dateLabel}</time>
+      <span aria-hidden="true">·</span><span>{attendanceWeek.timeZoneLabel}</span>
+    </p>}
     {!hasContent ? <p className="edash-panel edash-empty">No dashboard modules have been assigned to your account.</p>
       : feedback[state] ? <PreviewFeedback kind={state} title={feedback[state]} />
       : <div className="edash-grid">

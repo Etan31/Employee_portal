@@ -8,27 +8,13 @@
   overflow-wrap: anywhere;
 }
 
-.settings-preview__header,
-.settings-preview__title {
+.settings-preview__header {
   display: flex;
   align-items: center;
   gap: var(--nx-sp-3);
-}
-
-.settings-preview__header {
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: var(--nx-sp-5);
-}
-
-.settings-preview__title {
-  flex-wrap: wrap;
-}
-
-.settings-preview__title h1 {
-  font-size: var(--nx-fs-2xl);
-  font-weight: 700;
-  color: var(--nx-ink);
 }
 
 .settings-preview__header p,

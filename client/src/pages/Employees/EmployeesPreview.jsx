@@ -66,10 +66,7 @@ export function EmployeesPreview({ people = [], departments = [], state = people
   const guidanceId = useId();
 
   return <div className="edir-page">
-    <header className="edir-page-heading">
-      <h1>Employee directory</h1>
-      <p>Get to know the people and teams you work with.</p>
-    </header>
+    <p className="edir-intro">Get to know the people and teams you work with.</p>
 
     <section className="edir-directory" data-density={density} aria-labelledby="edir-roster-heading">
       <header className="edir-roster-heading">

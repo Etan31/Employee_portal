@@ -1,0 +1,35 @@
+.nx-page-heading {
+  display: flex;
+  align-items: center;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--nx-sp-2);
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto var(--nx-sp-4);
+  padding-block: 3px;
+  color: var(--nx-text-soft);
+  font-size: var(--nx-fs-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nx-page-heading__current {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  min-width: 0;
+}
+
+.nx-page-heading__current svg { flex: none; }
+.nx-page-heading:dir(rtl) svg { scale: -1 1; }
+
+.nx-page-heading h1 {
+  min-width: 0;
+  margin: 0;
+  color: var(--nx-ink);
+  font-size: var(--nx-fs-lg);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -.022em;
+}

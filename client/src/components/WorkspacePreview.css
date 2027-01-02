@@ -22,28 +22,14 @@
   font-size: var(--nx-fs-sm);
 }
 
-.nx-workspace-preview__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--nx-sp-3);
-  margin-top: var(--nx-sp-1);
-}
-.nx-workspace-preview__header h1 {
-  font-size: clamp(1.75rem, 4.5cqi, 2.375rem);
-  letter-spacing: -.035em;
-  line-height: 1.18;
-}
-.nx-workspace-preview__header p, :is(.mgr-sample, .hr-sample, .support-sample, .admin-sample) {
+.nx-workspace-preview__context, :is(.mgr-sample, .hr-sample, .support-sample, .admin-sample) {
   display: inline-flex;
   align-items: center;
   gap: var(--nx-sp-2);
   color: var(--nx-text-soft);
   font-size: var(--nx-fs-sm);
 }
-.nx-workspace-preview__header p { margin-top: var(--nx-sp-2); }
-.nx-workspace-preview__header svg { flex: none; }
+.nx-workspace-preview__context svg { flex: none; }
 :is(.mgr-sample, .hr-sample, .support-sample, .admin-sample) {
   justify-self: start;
   padding: 5px var(--nx-sp-3);
@@ -133,23 +119,6 @@
 :is(.support-page, .admin-page) .nx-preview-options[open] summary svg:last-child { transform: rotate(180deg); }
 .nx-workspace-preview .nx-preview-field > span { font-weight: 600; }
 .nx-workspace-preview .nx-preview-action button { min-height: 44px; }
-@container (max-width: 480px) {
-  .nx-workspace-preview .nx-workspace-preview__header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--nx-sp-2);
-  }
-  .nx-workspace-preview .nx-workspace-preview__header > div { display: contents; }
-  .nx-workspace-preview .nx-workspace-preview__header h1 { grid-column: 1 / -1; }
-  .nx-workspace-preview .nx-workspace-preview__header p { margin-top: 0; }
-}
-/* Let the badge follow the context when the two columns run out of room at the user's text size. */
-@container (max-width: 22rem) {
-  .nx-workspace-preview .nx-workspace-preview__header {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 560px) {
   .nx-workspace-preview { gap: var(--nx-sp-4); }
   .nx-workspace-preview .nx-preview-dialog__body { padding: var(--nx-sp-4); }
@@ -201,5 +170,5 @@
 @media (max-width: 560px) {
   :is(.mdash, .hrdash, .sdash, .adash).nx-workspace-preview { font-size: var(--nx-fs-md); }
   :is(.mdash, .hrdash, .sdash, .adash).nx-workspace-preview
-    :is(.nx-workspace-preview__header p, .nx-preview-status, a, summary, .nx-preview-metric) { font-size: var(--nx-fs-base); }
+    :is(.nx-workspace-preview__context, .nx-preview-status, a, summary, .nx-preview-metric) { font-size: var(--nx-fs-base); }
 }

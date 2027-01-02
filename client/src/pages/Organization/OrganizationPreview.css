@@ -8,14 +8,7 @@
   overflow-wrap: anywhere;
 }
 
-.org-preview-page-heading h1 {
-  color: var(--nx-ink);
-  font-size: var(--nx-fs-2xl);
-  letter-spacing: -.025em;
-}
-
-.org-preview-page-heading p {
-  margin-top: var(--nx-sp-1);
+.org-preview-intro {
   color: var(--nx-text-soft);
   font-size: var(--nx-fs-base);
 }
@@ -572,7 +565,6 @@
 }
 
 @container organization (max-width: 18rem) {
-  .org-preview-page-heading h1 { font-size: var(--nx-fs-xl); }
   .org-preview-summary { grid-template-columns: minmax(0, 1fr); gap: var(--nx-sp-2); }
   .org-preview-summary > div {
     flex-direction: row;

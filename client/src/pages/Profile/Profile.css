@@ -8,9 +8,8 @@
   font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
 
-.mprofile-page-heading { margin: var(--nx-sp-1) 0 var(--nx-sp-5); }
-.mprofile-page-heading h1 { font-size: var(--nx-fs-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
-.mprofile-page-heading p, .mprofile-work-heading p { margin-top: var(--nx-sp-2); color: var(--nx-text-soft); }
+.mprofile-intro { margin-block-end: var(--nx-sp-5); color: var(--nx-text-soft); }
+.mprofile-work-heading p { margin-top: var(--nx-sp-2); color: var(--nx-text-soft); }
 .mprofile-account { display: flex; align-items: center; gap: var(--nx-sp-4); padding: var(--nx-sp-5); border: 1px solid var(--nx-primary-100); border-radius: var(--nx-radius-lg); background: var(--nx-primary-50); }
 .mprofile-account-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: var(--nx-radius); background: var(--nx-surface); color: var(--nx-primary-700); }
 .mprofile-account-copy { min-width: 0; overflow-wrap: anywhere; }

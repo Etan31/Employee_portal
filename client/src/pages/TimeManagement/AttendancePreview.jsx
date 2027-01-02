@@ -201,9 +201,7 @@ export default function AttendancePreview({ state, initialItemId, initialSection
   const showAttendance = section === 'attendance';
 
   return <div className="attendance-preview">
-    <header className="attendance-preview-page-heading">
-      <div><h1>Time management</h1><p>Review attendance, correction requests and leave balances.</p></div>
-    </header>
+    <p className="attendance-preview-intro">Review attendance, correction requests and leave balances.</p>
     <TimeManagementTabs id={sectionsId} label="Time management sections" tabs={attendanceSections}
       selected={section} onSelect={next => setSelection({ section: next })} className="attendance-preview-section-tab" />
     <div className="attendance-preview-content" id={`${sectionsId}-panel-attendance`} role="tabpanel"

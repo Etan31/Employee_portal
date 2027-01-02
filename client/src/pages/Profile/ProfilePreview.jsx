@@ -162,10 +162,7 @@ export function ProfilePreview({ account, person, details, state = person ? 'pop
   }
 
   return <div className="mprofile-page">
-    <header className="mprofile-page-heading">
-      <h1>My profile</h1>
-      <p>Explore work and personal details, emergency contacts, and HR documents.</p>
-    </header>
+    <p className="mprofile-intro">Explore work and personal details, emergency contacts, and HR documents.</p>
 
     <section className="mprofile-account" aria-labelledby="mprofile-account-name">
       <span className="mprofile-account-icon"><UserRound size={24} aria-hidden="true" /></span>

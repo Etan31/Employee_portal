@@ -7,7 +7,6 @@
   margin-inline: auto;
 }
 
-.calendar-preview-header,
 .calendar-preview-period {
   display: flex;
   flex-wrap: wrap;
@@ -16,8 +15,6 @@
   gap: var(--nx-sp-3);
 }
 
-.calendar-preview-header { align-items: flex-start; }
-.calendar-preview-header h1 { color: var(--nx-ink); font-size: var(--nx-fs-2xl); font-weight: 700; }
 .calendar-preview-meta { color: var(--nx-text-soft); font-size: var(--nx-fs-sm); }
 .calendar-preview-meta abbr { text-decoration: none; }
 
@@ -297,7 +294,6 @@
   }
 
   .nx-dashboard-grid > .calendar-preview { min-height: 0; }
-  .nx-dashboard-grid > .calendar-preview > .calendar-preview-header { flex: none; }
 
   .nx-dashboard-grid > .calendar-preview > .calendar-preview-body {
     flex: 1;
@@ -316,9 +312,8 @@
 
 @media (max-height: 480px) {
   .nx-content:has(> .nx-dashboard-grid > .calendar-preview) { padding-block-start: var(--nx-sp-2); }
-  .nx-content:has(> .nx-dashboard-grid > .calendar-preview) > .nx-shell-breadcrumb { margin-block-end: var(--nx-sp-1); }
+  .nx-content:has(> .nx-dashboard-grid > .calendar-preview) > .nx-page-heading { margin-block-end: var(--nx-sp-2); }
   .calendar-preview { gap: var(--nx-sp-2); }
-  .calendar-preview-header h1 { font-size: var(--nx-fs-xl); }
   .calendar-preview-period { gap: var(--nx-sp-2); margin-block-end: var(--nx-sp-2); }
   .calendar-preview-period h2 { font-size: var(--nx-fs-lg); }
 }

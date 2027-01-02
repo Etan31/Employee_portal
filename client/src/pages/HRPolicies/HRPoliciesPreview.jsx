@@ -203,12 +203,7 @@ export function HRPoliciesPreviewView({ state = publishedPolicies.length ? 'popu
 
   return (
     <div className="policy-preview">
-      <header className="policy-preview__header">
-        <h1>HR Policies</h1>
-        <div>
-          <p>Read published policies and review acknowledgment status.</p>
-        </div>
-      </header>
+      <p className="policy-preview__intro">Read published policies and review acknowledgment status.</p>
       <PolicyToolbar />
       <PolicyLibrary state={state} onOpen={setPolicy} />
       {policy && <PolicyArticle policy={policy} onClose={() => setPolicy(null)} />}

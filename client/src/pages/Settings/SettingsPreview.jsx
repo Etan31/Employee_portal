@@ -115,7 +115,6 @@ export default function SettingsPreview({ variant = 'populated', initialSection 
       <PreviewForm>
         <header className="settings-preview__header">
           <div>
-            <div className="settings-preview__title"><h1>Settings</h1></div>
             <LegalDocuments />
           </div>
         </header>

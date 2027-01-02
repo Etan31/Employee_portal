@@ -191,12 +191,7 @@ export function HelpdeskPreviewView({ state = helpdeskTickets.length ? 'populate
   return (
     <div className="helpdesk-preview">
       <header className="helpdesk-preview__header">
-        <div>
-          <h1>Helpdesk</h1>
-          <div className="helpdesk-preview__intro">
-            <p>Review support requests and find answers to common questions.</p>
-          </div>
-        </div>
+        <p className="helpdesk-preview__intro">Review support requests and find answers to common questions.</p>
         <button type="button" className="helpdesk-preview__new" aria-haspopup="dialog" onClick={preview.openNewTicket}>
           <Plus size={18} aria-hidden="true" /> New ticket
         </button>

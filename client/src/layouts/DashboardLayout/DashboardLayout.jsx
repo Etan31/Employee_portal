@@ -13,6 +13,7 @@ import {
 import { SearchPreview } from './SearchPreview.jsx';
 import { NotificationPreview } from './NotificationPreview.jsx';
 import { NexusLogo } from '../../components/NexusLogo/NexusLogo.jsx';
+import { PageHeading } from '../../components/PageHeading/PageHeading.jsx';
 import { UndoCountdownProvider } from '../../components/UndoBanner/UndoCountdownProvider.jsx';
 import { logError } from '../../utils/logger.js';
 import './DashboardLayout.css';
@@ -80,6 +81,8 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const currentRoute = allowedRoutes.find(item => item.route === `#/${activeRoute}`);
   const currentNavItem = currentRoute?.id === 'my-dashboard' ? dashboard : currentRoute;
   const currentWorkspace = WORKSPACES.find(item => item.id === currentRoute?.workspace);
+  const breadcrumbParent = currentWorkspace?.label ||
+    (currentRoute?.id === 'dashboard' && workspace?.label) || 'Employee portal';
 
   useLayoutEffect(() => {
     const previous = previousDashboardWorkspace.current;
@@ -237,7 +240,9 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
           <span className="nx-sr-only" aria-live="polite" aria-atomic="true">
             {dashboardWorkspace && (workspace?.label || 'Employee dashboard')}
           </span>
-          <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (currentNavItem?.id === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentNavItem?.label || 'Page unavailable'}</p>
+          {currentRoute
+            ? <PageHeading parent={breadcrumbParent} title={currentRoute.pageTitle} />
+            : <p className="nx-shell-breadcrumb">Employee portal / Page unavailable</p>}
           {actionError && <p className="nx-shell-feedback nx-shell-feedback--error" role="alert">{actionError}</p>}
           <div className="nx-dashboard-grid">{children}</div>
         </main>

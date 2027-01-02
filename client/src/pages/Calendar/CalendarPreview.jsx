@@ -190,11 +190,6 @@ export function CalendarPreview({ showOwnLeave = false, state = 'empty' }) {
   }
 
   return <div className="calendar-preview">
-    <header className="calendar-preview-header">
-      <div>
-        <h1>Calendar</h1>
-      </div>
-    </header>
     <div className="calendar-preview-body" role="region" aria-label="Calendar content" tabIndex={0}
       onScrollCapture={tooltipVisible ? onContentScroll : undefined}>
       {showCalendar ? <>

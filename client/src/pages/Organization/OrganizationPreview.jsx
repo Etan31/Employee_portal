@@ -211,10 +211,7 @@ export function OrganizationPreview({ canViewDetails = false, organization, stat
   const populated = state === 'populated';
 
   return <div className="org-preview-page">
-    <header className="org-preview-page-heading">
-      <h1>Organization</h1>
-      <p>Explore teams and see who reports to whom.</p>
-    </header>
+    <p className="org-preview-intro">Explore teams and see who reports to whom.</p>
     <section className="org-preview-structure" aria-labelledby="org-preview-heading">
       <div className="org-preview-structure-heading">
         <SectionHeading id="org-preview-heading" icon={Network} title="Reporting structure" />

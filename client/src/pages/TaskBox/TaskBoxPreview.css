@@ -5,7 +5,6 @@
   overflow-wrap: anywhere;
 }
 
-.taskbox-preview__context,
 .taskbox-preview__detail-heading {
   display: flex;
   align-items: center;
@@ -14,24 +13,11 @@
 }
 
 .taskbox-preview__header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'title create' 'context create';
-  align-items: center;
-  gap: var(--nx-sp-2) var(--nx-sp-3);
+  display: flex;
+  justify-content: flex-end;
   margin-block-end: var(--nx-sp-5);
 }
 
-.taskbox-preview__header h1 {
-  grid-area: title;
-  color: var(--nx-ink);
-  font-size: var(--nx-fs-2xl);
-  line-height: 1.25;
-}
-
-.taskbox-preview__context { grid-area: context; }
-
-.taskbox-preview__context,
 .taskbox-preview__muted {
   color: var(--nx-text-soft);
   font-size: var(--nx-fs-sm);
@@ -652,10 +638,7 @@
 
 @media (max-width: 700px) {
   .taskbox-preview__layout { grid-template-columns: minmax(0, 1fr); }
-  .taskbox-preview__header {
-    grid-template-areas: 'title create' 'context context';
-    margin-block-end: var(--nx-sp-4);
-  }
+  .taskbox-preview__header { margin-block-end: var(--nx-sp-4); }
   .taskbox-preview__dialog--sheet {
     width: 100%;
     max-width: none;
@@ -672,11 +655,7 @@
 }
 
 @media (width < 18rem) {
-  .taskbox-preview__header {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'title' 'context' 'create';
-  }
-  .taskbox-preview__create { justify-self: start; padding-block: var(--nx-sp-2); }
+  .taskbox-preview__create { padding-block: var(--nx-sp-2); }
   .taskbox-preview__tabs { grid-template-columns: repeat(2, minmax(min-content, 1fr)); }
   .taskbox-preview__tabs button {
     padding-inline: var(--nx-sp-1);

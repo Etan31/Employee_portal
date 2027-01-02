@@ -6,7 +6,6 @@
 }
 
 .helpdesk-preview__header,
-.helpdesk-preview__intro,
 .helpdesk-preview__detail-labels {
   display: flex;
   align-items: center;
@@ -17,14 +16,7 @@
 .helpdesk-preview__header { justify-content: space-between; }
 .helpdesk-preview__header { margin-block-end: var(--nx-sp-5); }
 
-.helpdesk-preview h1 {
-  color: var(--nx-ink);
-  font-size: var(--nx-fs-2xl);
-  line-height: 1.25;
-}
-
-.helpdesk-preview__intro { margin-block-start: var(--nx-sp-2); }
-.helpdesk-preview__intro p { color: var(--nx-text-soft); }
+.helpdesk-preview__intro { color: var(--nx-text-soft); }
 
 .helpdesk-preview__new,
 .helpdesk-preview__reply {
@@ -265,25 +257,13 @@
 }
 
 @media (max-width: 560px) {
-  .helpdesk-preview__header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    margin-block-end: var(--nx-sp-4);
-  }
-  .helpdesk-preview__header > div { display: contents; }
-  .helpdesk-preview__new { grid-area: 1 / 2; }
-  .helpdesk-preview__intro { grid-column: 1 / -1; margin-block-start: 0; }
+  .helpdesk-preview__header { margin-block-end: var(--nx-sp-4); }
   .helpdesk-preview__detail-header { padding-inline: var(--nx-sp-4); }
   .helpdesk-preview__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .helpdesk-preview__form-pair { grid-template-columns: minmax(0, 1fr); }
   .helpdesk-preview__dialog .nx-preview-dialog__body {
     padding-block-end: max(var(--nx-sp-4), env(safe-area-inset-bottom));
   }
-}
-
-@media (max-width: 21rem) {
-  .helpdesk-preview__header { grid-template-columns: minmax(0, 1fr); }
-  .helpdesk-preview__new { grid-area: auto; justify-self: start; }
 }
 
 @media (width < 14rem) {
