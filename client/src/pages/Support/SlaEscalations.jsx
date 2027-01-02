@@ -150,7 +150,7 @@ export function SlaEscalations({ state = 'ready', initialItemId }) {
     setTicket(null);
   }
 
-  return <SupportPage title="SLAs & Escalations" className="support-sla" state={state}
+  return <SupportPage className="support-sla" state={state}
     empty="There are no flagged tickets or tickets without SLA data to show.">
     <RiskSummary />
     <div className="support-sla__layout">

@@ -76,7 +76,7 @@ function ClaimPreview({ ticket }) {
 
 export function QueueInbox({ state = 'ready' }) {
   const noResults = state === 'no-results';
-  return <SupportPage title="Queue Inbox" className="support-queue" state={noResults ? 'ready' : state} empty="No tickets in these queues.">
+  return <SupportPage className="support-queue" state={noResults ? 'ready' : state} empty="No tickets in these queues.">
     <QueueOverview />
     <QueueControls />
     {noResults ? <PreviewFeedback kind="no-results" title="No tickets match this search." /> :

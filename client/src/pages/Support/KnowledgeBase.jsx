@@ -138,7 +138,7 @@ export function KnowledgeBase({ state = 'ready' }) {
     openerRef.current?.focus();
   }
 
-  return <SupportPage title="Knowledge Base" state={noResults ? 'ready' : state} empty="There are no published articles to show."
+  return <SupportPage state={noResults ? 'ready' : state} empty="There are no published articles to show."
     className="support-knowledge">
     {noResults || !article ? <ArticleIndex noResults={noResults} /> : <div className="support-knowledge__layout" data-reading={reading}>
       <ArticleIndex selected={article} readerId={readerId} onOpen={openArticle} />

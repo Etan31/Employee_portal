@@ -65,7 +65,7 @@ export function QueueAnalytics({ state = 'ready' }) {
   const responseId = useId();
   const breakdownId = useId();
 
-  return <SupportPage title="Queue Analytics" className="queue-analytics" context={asOf}
+  return <SupportPage className="queue-analytics" context={asOf}
     state={state} empty="No queue figures are available for this period.">
     <div className="queue-analytics__toolbar">
       <div className="queue-analytics__menus">

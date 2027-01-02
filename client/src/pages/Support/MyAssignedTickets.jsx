@@ -86,7 +86,7 @@ function ResponseActions({ ticket }) {
 
 export function MyAssignedTickets({ state = 'ready', initialItemId }) {
 
-  return <SupportPage title="My Assigned Tickets" state={state} empty="There are no assigned tickets to show."
+  return <SupportPage state={state} empty="There are no assigned tickets to show."
     className="support-assigned">
     <TicketWorkspace tickets={assignedTickets} title={agentName ? `Assigned to ${agentName}` : 'Assigned tickets'} initialItemId={initialItemId}>
       {ticket => <ResponseActions key={ticket.id} ticket={ticket} />}

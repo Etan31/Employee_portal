@@ -1,6 +1,6 @@
 import { Activity, ArrowRight, BookOpen, ClipboardList, Inbox, Timer } from 'lucide-react';
 import { PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
-import { ROUTES, WORKSPACES } from '../../data/nav.js';
+import { ROUTES } from '../../data/nav.js';
 import { agentName, assignedTickets, flaggedTickets, queues, reportPeriod, summary } from '../../data/workspace/support.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
@@ -10,7 +10,6 @@ import { ResolutionTrend } from './ResolutionTrend.jsx';
 import { SlaStatus, SupportPage } from './SupportPage.jsx';
 import './SupportDashboard.css';
 
-const workspace = WORKSPACES.find(({ id }) => id === 'support');
 const routes = {
   queues: ROUTES.find(({ id }) => id === 'support/queues'),
   assigned: ROUTES.find(({ id }) => id === 'support/my-tickets'),
@@ -116,7 +115,7 @@ export function SupportDashboard({ permissions, state = 'ready' }) {
   const showKnowledge = canAccess(routes.knowledge, permissions);
   const hasWidgets = showSla || showQueues || showAssigned || showAnalytics;
 
-  return <SupportPage title={workspace.label}
+  return <SupportPage
     className="sdash" state={state} empty="No support activity to show for this period.">
     {(showSla || showQueues) && <div className="sdash-grid">
       {showSla && <SlaPanel />}
