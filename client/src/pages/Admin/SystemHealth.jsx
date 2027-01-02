@@ -169,7 +169,7 @@ function IncidentDetail({ incident, onClose }) {
 export function SystemHealth({ state = 'ready' }) {
   const [incident, setIncident] = useState(null);
 
-  return <AdminPage title="System Health" className="admin-health" state={state}
+  return <AdminPage className="admin-health" state={state}
     empty="No service, job or incident records to show for this period.">
     <ServiceSnapshot />
     <AvailabilityTrend />

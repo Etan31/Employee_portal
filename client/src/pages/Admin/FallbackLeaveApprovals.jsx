@@ -165,7 +165,7 @@ export function FallbackLeaveApprovals({ state = 'ready' }) {
 
   if (!canAccess(fallbackRoute, permissions)) return null;
 
-  return <AdminPage title="Fallback Leave Approvals" state={state} className="fallback-leave"
+  return <AdminPage state={state} className="fallback-leave"
     empty="No leave requests have been routed to fallback review.">
     <RoutingContext />
     <CaseQueue onOpen={setRequest} />

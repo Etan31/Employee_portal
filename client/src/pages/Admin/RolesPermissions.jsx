@@ -179,7 +179,7 @@ export function RolesPermissions({ state = 'ready' }) {
   if (!canAccess(rolesRoute, permissions)) return null;
 
 
-  return <AdminPage title="Roles & Permissions" state={state} empty="There are no role assignments to display." className="admin-roles">
+  return <AdminPage state={state} empty="There are no role assignments to display." className="admin-roles">
     <aside className="admin-roles__notice" aria-label="Preview information">
       <LockKeyhole size={18} aria-hidden="true" />
     </aside>

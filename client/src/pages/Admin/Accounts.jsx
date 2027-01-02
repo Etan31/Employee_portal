@@ -155,7 +155,7 @@ function AccountDetails({ account, onClose }) {
   </PreviewDialog>;
 }
 
-const accountsPage = { title: 'Invitations & Accounts', className: 'admin-accounts', empty: 'There are no accounts to display.' };
+const accountsPage = { className: 'admin-accounts', empty: 'There are no accounts to display.' };
 
 function AccountsPage({ permissions }) {
   const [directory, setDirectory] = useState({ state: 'loading' });

@@ -107,7 +107,7 @@ export function SecurityAudit({ state = 'ready', initialItemId }) {
     setSelectedEvent(null);
   }
 
-  return <AdminPage title="Security Audit" className="admin-audit" state={state} empty="No security events in this period.">
+  return <AdminPage className="admin-audit" state={state} empty="No security events in this period.">
     <section className="admin-panel admin-audit__stream" aria-labelledby={headingId}>
       <div className="admin-audit__intro">
         <SectionHeading title="Event history" id={headingId} icon={ShieldCheck} />

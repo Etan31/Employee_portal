@@ -4,7 +4,7 @@ import {
   LabeledRows, MetricRow, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { WorkspaceChart } from '../../components/WorkspacePreview.jsx';
-import { ROUTES, WORKSPACES } from '../../data/nav.js';
+import { ROUTES } from '../../data/nav.js';
 import { accountSummary, asOf, auditEvents, roleDistribution, services } from '../../data/workspace/admin.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
@@ -15,7 +15,6 @@ import './AdminDashboard.css';
 
 const RoleDistributionChart = lazy(() => import('./RoleDistributionChart.jsx'));
 
-const workspace = WORKSPACES.find(({ id }) => id === 'admin');
 const routes = {
   accounts: ROUTES.find(({ id }) => id === 'admin/accounts'),
   roles: ROUTES.find(({ id }) => id === 'admin/roles'),
@@ -23,7 +22,7 @@ const routes = {
   health: ROUTES.find(({ id }) => id === 'admin/health'),
 };
 const widgetRoutes = new Set(Object.values(routes));
-const tools = ROUTES.filter(route => route.workspace === workspace.id && !widgetRoutes.has(route));
+const tools = ROUTES.filter(route => route.workspace === 'admin' && !widgetRoutes.has(route));
 const employeeDashboard = ROUTES.find(({ id }) => id === 'my-dashboard');
 
 const accountStates = [
@@ -125,7 +124,7 @@ export function AdminDashboard({ permissions, state = 'ready' }) {
   const hasWidgets = showAccounts || showRoles || showAudit || showHealth;
   const permittedTools = tools.filter(route => canAccess(route, permissions));
 
-  return <AdminPage title={workspace.label} context={hasWidgets && asOf ? `As of ${asOf}` : null} className="adash"
+  return <AdminPage context={hasWidgets && asOf ? `As of ${asOf}` : null} className="adash"
     state={state} empty="No administration activity to show for this period.">
     {(showAccounts || showRoles) && <div className="adash-grid adash-grid--access">
       {showAccounts && <AccountPanel />}

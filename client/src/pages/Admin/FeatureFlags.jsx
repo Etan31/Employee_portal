@@ -109,7 +109,7 @@ export function FeatureFlags({ state = 'ready' }) {
   const [dialog, setDialog] = useState(null);
   const onClose = () => setDialog(null);
 
-  return <AdminPage title="Feature Flags" className="admin-flags" state={state} empty="No feature flags in this catalog.">
+  return <AdminPage className="admin-flags" state={state} empty="No feature flags in this catalog.">
     <section className="admin-panel admin-flags__catalog" aria-labelledby={heading}>
       <div className="admin-flags__catalog-header">
         <SectionHeading icon={Flag} title="Flag catalog" id={heading} />

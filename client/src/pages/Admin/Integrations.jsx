@@ -201,7 +201,7 @@ export function Integrations({ state = 'ready' }) {
 
   if (!canAccess(integrationsRoute, permissions)) return null;
 
-  return <AdminPage title="Integrations" className="admin-integrations" state={state}
+  return <AdminPage className="admin-integrations" state={state}
     empty="There are no integration providers to show.">
     <div className="admin-integrations__layout">
       <ProviderCatalog selected={isPhone ? sheet : selected} panelId={panelId} isPhone={isPhone} onSelect={select} />

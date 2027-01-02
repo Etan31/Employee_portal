@@ -141,7 +141,7 @@ export function OrganizationConfig({ state = 'ready' }) {
     setForm({ unit });
   }
 
-  return <AdminPage title="Organization Configuration" className="admin-org" state={state}
+  return <AdminPage className="admin-org" state={state}
     empty="There are no department relationships to show.">
     <div className="admin-org__layout">
       <DepartmentHierarchy selected={isPhone ? sheet : selected} detailsId={detailsId} isPhone={isPhone}
