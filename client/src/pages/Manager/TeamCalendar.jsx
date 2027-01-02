@@ -168,7 +168,7 @@ export function TeamCalendar({ state } = {}) {
   const [absence, setAbsence] = useState(null);
   const week = managerCalendarWeek(date);
 
-  return <ManagerPage title="Team Calendar" state={state} empty="No approved leave or holidays for this interval."
+  return <ManagerPage state={state} empty="No approved leave or holidays for this interval."
     context="Direct reports · Philippine Time (PHT)" className="mcal-page">
     <div className="mcal-toolbar">
       <div className="mcal-toolbar-period">

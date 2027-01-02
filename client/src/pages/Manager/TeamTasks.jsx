@@ -269,7 +269,7 @@ function TaskDetail({ task, onClose }) {
 
 export function TeamTasks({ state }) {
   const [task, setTask] = useState(null);
-  return <ManagerPage title="Team Tasks" state={state} empty="No team tasks to show." className="mgr-tasks">
+  return <ManagerPage state={state} empty="No team tasks to show." className="mgr-tasks">
     <TeamWorkload />
     <TaskList onOpen={setTask} />
     {task && <TaskDetail task={task} onClose={() => setTask(null)} />}

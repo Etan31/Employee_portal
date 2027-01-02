@@ -103,7 +103,7 @@ export function TeamOverview({ state }) {
     setSelected(null);
   }
 
-  return <ManagerPage title="Team Overview" state={pageState} empty="There are no direct reports to show." className="mgr-team-overview">
+  return <ManagerPage state={pageState} empty="There are no direct reports to show." className="mgr-team-overview">
     <div className="mgr-team-overview__attendance">
       <AttendanceSummary />
       {showIssues && <PunchIssues />}

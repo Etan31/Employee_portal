@@ -119,7 +119,7 @@ export function AttendanceExceptions({ state, initialItemId }) {
     setDetail(null);
   }
 
-  return <ManagerPage title="Attendance Calendar" context={snapshot}
+  return <ManagerPage context={snapshot}
     state={state} empty="No attendance records for this period." className="mgr-exceptions">
     <section className="mgr-panel mgr-exceptions__panel" aria-label="Weekly attendance">
       <div className="mgr-exceptions__toolbar">

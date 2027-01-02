@@ -162,7 +162,7 @@ export function LeaveApprovals({ state, initialItemId }) {
     </div>,
   }));
 
-  return <ManagerPage title="Leave Approvals" state={state} empty="No leave requests to review." className="mgr-leave">
+  return <ManagerPage state={state} empty="No leave requests to review." className="mgr-leave">
     <div className="mgr-leave__layout">
       <section className="mgr-panel mgr-leave__queue" aria-labelledby={headingId}>
         <SectionHeading id={headingId} title="Requests" icon={ClipboardList} />

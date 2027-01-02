@@ -95,7 +95,7 @@ export function TeamReports({ state }) {
   const breakdownId = useId();
   const tableHintId = useId();
 
-  return <ManagerPage title="Team Reports" state={state} empty="No team report values are available for this period."
+  return <ManagerPage state={state} empty="No team report values are available for this period."
     context={reportPeriod} className="mgr-reports">
     <div className="mgr-reports__toolbar">
       <PreviewOptions label={<>

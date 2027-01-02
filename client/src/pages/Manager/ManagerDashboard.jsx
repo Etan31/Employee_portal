@@ -3,7 +3,7 @@ import { Activity, ArrowRight, ChevronRight, ClipboardList, FileClock, ListCheck
 import {
   LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { ROUTES, WORKSPACES } from '../../data/nav.js';
+import { ROUTES } from '../../data/nav.js';
 import { attendanceTrend, coverage, exceptions, pendingLeave, reportPeriod, snapshot, team, workload } from '../../data/workspace/manager.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
@@ -14,7 +14,6 @@ import './ManagerDashboard.css';
 
 const AttendanceTrendChart = lazy(() => import('./AttendanceTrendChart.jsx'));
 
-const workspace = WORKSPACES.find(({ id }) => id === 'manager');
 const routes = {
   team: ROUTES.find(({ id }) => id === 'manager/team'),
   calendar: ROUTES.find(({ id }) => id === 'manager/calendar'),
@@ -162,7 +161,7 @@ export function ManagerDashboard({ permissions, state }) {
   const hasWidgets = showTeam || showApprovals || showExceptions || showTasks || showReports;
   const openDetail = (record, route) => setDetail({ record, route });
 
-  return <ManagerPage className="mdash" title={workspace.label} context={hasWidgets && snapshot ? `As of ${snapshot}` : null}
+  return <ManagerPage className="mdash" context={hasWidgets && snapshot ? `As of ${snapshot}` : null}
     state={state} empty="No team activity for this period.">
     {hasWidgets ? <div className="mdash-grid">
       {showTeam && <CoveragePanel showCalendar={canAccess(routes.calendar, permissions)} />}
