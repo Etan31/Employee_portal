@@ -20,6 +20,13 @@ Expect new roles and features. One account can hold several roles at the same ti
 4. Recheck grants and ownership at the API or database operation. Derive the actor from the authenticated session. Apply company, team, queue and workflow constraints where applicable. Keep role names, numeric IDs, role counts and selected workspaces out of shared feature logic.
 5. Test a custom role, overlapping assignments, removal of each grant, an inactive user and unauthorized access. Include keyboard, touch, failure and recovery checks. To make a new role available as an initial invitation choice, review the separate [invitation allowlist](../shared/invitationRoles.js) and database rules.
 
+## Testing for contributors and coding agents
+
+- Use Playwright Test (`@playwright/test`) for browser and end-to-end scenarios. Add active `*.browser.mjs` files under `tests/browser/`, the directory configured in [playwright.config.mjs](../playwright.config.mjs). Run `pnpm test:browser` for live terminal logs and `pnpm test:browser:report` to review the results in a browser.
+- Use Jest for unit and integration coverage. Add `*.test.mjs` files under `tests/unit/` and import `test`, `expect`, and any hooks you need from `@jest/globals`. Run `pnpm test:unit` for terminal results or `pnpm test:report` for terminal results and an HTML report. The package scripts enable Jest's ESM runtime.
+
+See the [verification commands](../README.md#verification) for test reports and production build prerequisites.
+
 ## Reuse the Undo banner
 
 The [UndoBanner](../client/src/components/UndoBanner/UndoBanner.jsx) reads the signed-in account's duration through [useUndoSeconds](../client/src/hooks/useUndoCountdown.js). It takes a snapshot when it mounts. The default outside the account provider is five seconds. The [shared configuration](../shared/undoCountdown.js) defines the allowed choices.

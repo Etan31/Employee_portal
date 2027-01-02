@@ -54,7 +54,7 @@ New roles require a unique `roles.code`, `role_permissions` rows, and `user_role
 
 ## Validation
 
-- `pnpm run test:rbac`: real PostgreSQL migration/RLS tests using PGlite, plus API middleware tests.
+- `pnpm test:rbac` runs the Jest unit and integration suite, including PostgreSQL migration and RLS checks using PGlite and API middleware tests. Use `pnpm test:report tests/unit/rbac.test.mjs` to run just the RBAC migration file and open its HTML report.
 - `pnpm run test:rbac:browser` uses Playwright Test and intercepted identity responses on a temporary local Vite port. Review the terminal output or open the HTML report with `pnpm test:browser:report`. See the [full test guide](../README.md#verification).
 - `pnpm run build`: production client build.
 
