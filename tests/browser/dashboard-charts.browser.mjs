@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { WORKSPACES } from '../../client/src/data/nav.js';
 import { test } from '../helpers/browser-test.mjs';
-import { openSession } from '../helpers/portal-browser.mjs';
+import { openSession, waitForDashboardHeading } from '../helpers/portal-browser.mjs';
 
 // Vite names the shared library chunk "dist-<hash>". Identify its contents so
 // a change in chunk names or an eager import in a different bundle can't hide it.
@@ -43,7 +43,8 @@ async function checkGrants(portal, example, access, chartAssets) {
   try {
     await session.signIn();
     const { label } = WORKSPACES.find(workspace => workspace.id === id);
-    await page.getByRole('heading', { level: 1, name: label, exact: true }).waitFor();
+    await waitForDashboardHeading(page, label);
+    await page.locator('.nx-workspace-preview').waitFor();
     await page.waitForLoadState('networkidle');
     assert.equal(await panel.count(), 0);
     assert.equal(await page.locator('canvas').count(), 0);

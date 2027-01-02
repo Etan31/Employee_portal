@@ -31,7 +31,7 @@ async function blockedDownload(sessionFor, role, path, chunk, title) {
   const shell = await page.locator('.nx-layout').elementHandle();
   await page.clock.install();
   await sidebar(page, path).press('Enter');
-  const status = page.getByRole('status').filter({ hasText: 'Loading ' + route.label });
+  const status = page.getByRole('status').filter({ hasText: 'Loading ' + title });
   await status.waitFor({ state: 'attached' });
   await page.clock.fastForward(10001);
   await button(page, 'Reload page').waitFor();
@@ -40,7 +40,7 @@ async function blockedDownload(sessionFor, role, path, chunk, title) {
   await error(page).waitFor();
   assert.ok(blocked);
   await page.unroute(asset);
-  await heading(page, route.label).waitFor();
+  await heading(page, title).waitFor();
   assert.equal(await sidebar(page, path).getAttribute('aria-current'), 'page');
   assert.equal(await page.locator('main h1').count(), 1);
   assert.doesNotMatch(await page.locator('main').innerText(), /assets\/|TypeError|Sample data|503/);
@@ -67,6 +67,7 @@ async function blockedDownload(sessionFor, role, path, chunk, title) {
   await button(page, 'Reload page').press('Enter');
   assert.ok((await restored).ok());
   await heading(page, title).waitFor();
+  await page.locator('.nx-page-loading, .nx-workspace-load').waitFor({ state: 'hidden' });
   assert.doesNotMatch(await page.locator('main').innerText(), /Sample data/);
   assert.equal(hash(page), route.route);
   assert.equal(await error(page).count(), 0);
@@ -80,7 +81,7 @@ async function checkSlowNavigation(sessionFor) {
   const session = await sessionFor('employee');
   const { page } = session;
   await session.signIn();
-  await heading(page, 'Employee dashboard').waitFor();
+  await heading(page, 'Dashboard').waitFor();
   const gate = Promise.withResolvers();
   await page.route('**/assets/TaskBoxPreview-*.js', async route => {
     await gate.promise;
@@ -126,7 +127,7 @@ async function checkRenderingAndGrants(sessionFor) {
   assert.equal(await sidebar(page, 'task-box').count(), 0);
   assert.doesNotMatch(await page.locator('main').innerText(), /Task Box|TSK-1151/);
   await sidebar(page, 'dashboard').press('Enter');
-  await heading(page, 'Employee dashboard').waitFor();
+  await heading(page, 'Dashboard').waitFor();
   await session.assertIsolation();
   await session.context.close();
   console.log('PASS page render failure, same-route reset and grant revocation during recovery');

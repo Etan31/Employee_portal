@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
-import { openSession } from '../helpers/portal-browser.mjs';
+import { openSession, waitForDashboardHeading } from '../helpers/portal-browser.mjs';
 import { test } from '../helpers/browser-test.mjs';
 
 const permissions = [...new Set(ROUTES.flatMap(route => route.permissions))];
@@ -10,7 +10,8 @@ const dashboard = page => page.locator('.nx-workspace-preview');
 async function select(page, id) {
   await switcher(page).selectOption(id);
   const { label } = WORKSPACES.find(workspace => workspace.id === id);
-  await dashboard(page).getByRole('heading', { level: 1, name: label, exact: true }).waitFor();
+  await waitForDashboardHeading(page, label);
+  await dashboard(page).waitFor();
 }
 
 // Inject records only into the browser test that exercises populated rendering.
@@ -47,6 +48,8 @@ async function checkLoading(portal) {
   release();
   await switcher(page).selectOption('hr');
   await page.getByRole('alert').filter({ hasText: 'dashboard could not load' }).waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
+  assert.equal(await page.locator('main h1').count(), 1);
   assert.equal(await dashboard(page).count(), 0);
   assert.ok(await switcher(page).isEnabled());
   await page.getByRole('button', { name: 'Reload page' }).press('Enter');
@@ -68,6 +71,12 @@ async function checkAccessChanges(portal) {
   for (const { id } of WORKSPACES) {
     await select(page, id);
     await page.evaluate(() => document.fonts.ready);
+    const heading = page.locator('main h1');
+    assert.equal(await heading.count(), 1);
+    assert.equal(await heading.getAttribute('aria-current'), 'page');
+    assert.equal(await heading.evaluate(node => getComputedStyle(node).fontSize), '18px');
+    assert.ok(await page.getByRole('navigation', { name: 'Breadcrumb' })
+      .evaluate(node => node.scrollWidth <= node.clientWidth + 1), id + ' breadcrumb overflow at 320px');
     assert.ok(await dashboard(page).evaluate(el => [el, ...el.querySelectorAll('section, button, a, .support-trend-scroll')]
       .every(node => node.scrollWidth <= node.clientWidth + 1)), id + ' overflow at 320px');
   }
@@ -135,8 +144,7 @@ async function checkChartTypography(portal) {
     await page.evaluate(value => { document.documentElement.style.fontSize = value + '%'; }, scale * 100);
     for (const id of ['employee', ...WORKSPACES.map(item => item.id)]) {
       await switcher(page).selectOption(id);
-      const title = WORKSPACES.find(item => item.id === id)?.label ?? 'Employee dashboard';
-      await page.getByRole('heading', { name: title, level: 1, exact: true }).waitFor();
+      await waitForDashboardHeading(page, WORKSPACES.find(item => item.id === id)?.label);
       await page.waitForFunction(() => document.querySelector('main canvas')?.drawnFonts?.size)
         .catch(async error => { throw new Error(`Chart for ${id} at ${scale * 100}%: ${await dashboard(page).innerText()}`, { cause: error }); });
       await page.evaluate(() => document.fonts.ready);
@@ -159,7 +167,7 @@ async function checkDashboardNavigation(portal) {
   await page.setViewportSize({ width: 1366, height: 370 });
   const sidebar = page.getByLabel('Sidebar workspace');
   const main = page.getByRole('main');
-  const employee = page.getByRole('heading', { level: 1, name: 'Employee dashboard' });
+  const employee = page.locator('.edash');
   const current = page.locator('.nx-sidebar [aria-current="page"]');
   const scrollDown = () => main.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
   const atTop = async () => {
@@ -172,11 +180,10 @@ async function checkDashboardNavigation(portal) {
   await switcher(page).selectOption('employee');
   await employee.waitFor();
   for (const { id, label } of WORKSPACES) {
-    const heading = main.getByRole('heading', { level: 1, name: label, exact: true });
     for (const control of [switcher(page), sidebar]) {
       assert.ok(await scrollDown());
       await control.selectOption(id);
-      await heading.waitFor();
+      await waitForDashboardHeading(page, label);
       await atTop();
       assert.ok(await scrollDown());
       await control.selectOption('employee');
@@ -190,10 +197,10 @@ async function checkDashboardNavigation(portal) {
     assert.equal(await page.locator('.nx-sidebar__nav summary').filter({ hasText: label }).count(), 0);
     assert.equal(await current.innerText(), 'Dashboard');
     assert.equal(await current.getAttribute('href'), new URL(page.url()).hash);
-    assert.equal(await page.locator('.nx-shell-breadcrumb').innerText(), 'Employee portal / Dashboard');
+    await waitForDashboardHeading(page);
     await atTop();
     await page.goBack();
-    await heading.waitFor();
+    await waitForDashboardHeading(page, label);
     assert.equal(await sidebar.inputValue(), id);
     assert.equal(await switcher(page).inputValue(), id);
     assert.equal(await current.getAttribute('href'), '#/dashboard');
