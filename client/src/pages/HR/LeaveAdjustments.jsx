@@ -177,7 +177,7 @@ export function LeaveAdjustments({ state = 'ready' }) {
 
   if (!canAccess(leaveAdjustmentsRoute, permissions)) return null;
 
-  return <HRPage title="Leave Adjustments" state={state} empty="No leave movements to display."
+  return <HRPage state={state} empty="No leave movements to display."
     className="hr-leave-adjustments">
     <BalanceSummary openingHours={openingHours} />
     <div className="hr-leave-adjustments__layout">

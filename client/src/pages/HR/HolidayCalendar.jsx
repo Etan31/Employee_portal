@@ -94,7 +94,7 @@ export function HolidayCalendar({ state = 'ready' }) {
 
   if (!canAccess(holidayRoute, permissions)) return null;
 
-  return <HRPage title="Holiday Calendar" context="Philippines · Philippine Time (PHT)" state={state}
+  return <HRPage context="Philippines · Philippine Time (PHT)" state={state}
     empty="No holidays to display." className="hr-holidays">
     <AnnualOverview onAdd={() => setAdding(true)} />
     <HolidayMonths onOpen={setHoliday} />

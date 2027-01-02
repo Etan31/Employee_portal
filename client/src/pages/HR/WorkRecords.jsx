@@ -57,7 +57,7 @@ export function WorkRecords({ state = 'ready' }) {
     if (!inlineSummary.current?.getClientRects().length) setSheetOpen(true);
   }
 
-  return <HRPage title="Employee Records" state={state}
+  return <HRPage state={state}
     empty="There are no employee work records to show." className="hr-work-records">
     <div className="hr-work-records__layout">
       <section className="hr-panel hr-work-records__index" aria-labelledby={indexId}>

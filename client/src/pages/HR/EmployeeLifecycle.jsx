@@ -184,7 +184,7 @@ export function EmployeeLifecycle({ state = 'ready' }) {
   const close = () => setDialog(null);
   if (!canAccess(lifecycleRoute, permissions)) return null;
 
-  return <HRPage title="Employee Lifecycle" state={state}
+  return <HRPage state={state}
     empty="No lifecycle cases to display." className="hr-lifecycle">
     <StaffBoard onAdd={() => setDialog({ kind: 'add' })}
       onOpen={record => setDialog({ kind: 'record', ...record })} />

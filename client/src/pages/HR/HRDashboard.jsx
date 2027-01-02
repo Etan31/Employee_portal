@@ -1,7 +1,7 @@
 import { lazy, useState } from 'react';
 import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, GitBranch, Users, Wallet } from 'lucide-react';
 import { LabeledRows, MetricRow, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
-import { ROUTES, WORKSPACES } from '../../data/nav.js';
+import { ROUTES } from '../../data/nav.js';
 import {
   activeHeadcount, asOf, attendanceSummary, leavePeriod, leaveTotal,
   lifecycleStages, requestStatusTones, requestSummary, workRecordsById,
@@ -16,7 +16,6 @@ import './HRDashboard.css';
 
 const HeadcountChart = lazy(() => import('./HeadcountChart.jsx'));
 
-const workspace = WORKSPACES.find(({ id }) => id === 'hr');
 const routes = {
   people: ROUTES.find(({ id }) => id === 'hr/employees'),
   lifecycle: ROUTES.find(({ id }) => id === 'hr/lifecycle'),
@@ -133,7 +132,7 @@ export function HRDashboard({ permissions, state = 'ready' }) {
   const permittedTools = tools.filter(route => canAccess(route, permissions));
   const hasWidgets = showPeople || showLifecycle || showAttendance || showLeave || showRequests;
 
-  return <HRPage title={workspace.label} context={hasWidgets && asOf ? `As of ${asOf}` : null}
+  return <HRPage context={hasWidgets && asOf ? `As of ${asOf}` : null}
     state={state} empty="No HR activity to show for this period." className="hrdash">
     {(showPeople || showLifecycle) && <div className="hrdash-overview">
       {showPeople && <HeadcountPanel />}

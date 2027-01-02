@@ -150,7 +150,7 @@ export function PeopleDirectory({ state = 'ready' }) {
   const [person, setPerson] = useState(null);
   if (!canAccess(directoryRoute, permissions)) return null;
 
-  return <HRPage title="HR People Directory" state={state}
+  return <HRPage state={state}
     empty="No employees to display." className="hr-directory">
     <WorkforceSummary />
     <DirectoryRoster onOpen={setPerson} />

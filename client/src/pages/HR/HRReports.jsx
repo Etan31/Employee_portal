@@ -35,7 +35,7 @@ export function HRReports({ state = 'ready' }) {
   const trendId = useId();
   const turnoverId = useId();
 
-  return <HRPage title="HR Reports" context="Workforce and approved leave across all departments"
+  return <HRPage context="Workforce and approved leave across all departments"
     state={state} empty="No workforce or leave figures are available for this period." className="hr-reports">
     <div className="hr-reports__toolbar">
       <PreviewOptions overlay label={<>

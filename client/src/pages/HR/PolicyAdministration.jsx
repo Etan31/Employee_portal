@@ -138,7 +138,7 @@ export function PolicyAdministration({ state = 'ready' }) {
 
   if (!canAccess(policyRoute, permissions)) return null;
 
-  return <HRPage title="Policies & Acknowledgments" state={state} empty="No policy versions to display."
+  return <HRPage state={state} empty="No policy versions to display."
     className="hr-policy-admin">
     <PolicyVersions onOpen={setSelected} />
     <AcknowledgmentSummary />

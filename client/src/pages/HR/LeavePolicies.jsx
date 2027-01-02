@@ -118,7 +118,7 @@ export function LeavePolicies({ state = 'ready' }) {
 
   if (!canAccess(leavePoliciesRoute, permissions)) return null;
 
-  return <HRPage title="Leave Policies" state={state} empty="No leave policies to display." className="hr-leave-policies">
+  return <HRPage state={state} empty="No leave policies to display." className="hr-leave-policies">
     <div className="hr-leave-policies__layout">
       <PolicyCatalog selectedId={policy?.id} rulesId={rulesId} onSelect={setSelected} />
       {policy ? <PolicyRules id={rulesId} sectionRef={rulesSection} policy={policy} onOpenChange={() => setReviewing(true)} /> :

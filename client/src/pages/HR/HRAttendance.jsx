@@ -149,7 +149,7 @@ export function HRAttendance({ state = 'ready', initialItemId }) {
     setDetail(null);
   }
 
-  return <HRPage title="Attendance" context={[attendanceSummary.date, attendanceTimeZone].filter(Boolean).join(' · ')}
+  return <HRPage context={[attendanceSummary.date, attendanceTimeZone].filter(Boolean).join(' · ')}
     className="hr-attendance" state={state} empty="No attendance records for this date.">
     <AttendanceCoverage onOpen={setDetail} />
     <AttendanceRoster onOpen={setDetail} initialItemId={initialItemId} />

@@ -106,7 +106,7 @@ export function HRRequests({ state = 'ready', initialItemId }) {
     setSheetOpen(false);
   }
 
-  return <HRPage title="HR Requests" state={state}
+  return <HRPage state={state}
     empty="There are no HR requests to show." className="hr-requests">
     <div className="hr-requests__layout">
       <RequestQueue selected={selected} onOpen={openCase} initialCase={initialCase} />
