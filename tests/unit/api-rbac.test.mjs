@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from '@jest/globals';
 import assert from 'node:assert/strict';
 process.env.SUPABASE_URL = 'http://127.0.0.1:59999';
 process.env.SUPABASE_SECRET_KEY = 'test-only-key';

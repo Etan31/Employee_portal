@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, test, expect } from '@jest/globals';
 import { seedDemoSession } from '../fixtures/demo/demoPersonas.js';
 import { validateDemoEntities } from '../fixtures/demo/demoContracts.js';
 import { applyDemoOperation, demoWorkingHours } from '../fixtures/demo/demoOperations.js';
@@ -20,7 +20,7 @@ const leave = (key = 'employee', extra = {}) => run(key, 'leave.submit', { leave
 const unchanged = (action, code) => {
   const before = structuredClone(state);
   assert.throws(action, error => error.code === code, `expected ${code}`);
-  assert.deepEqual(state, before);
+  expect(state).toStrictEqual(before);
 };
 beforeEach(() => {
   state = seedDemoSession(); entries = new Map();
@@ -90,14 +90,14 @@ test('leave decisions debit once, report invalid transitions, and approved cance
   run('employee', 'leave.cancel', { id: request.id, reason: 'Plans changed' });
   assert.equal(demoBalance(state, employee, annual), 120);
   unchanged(() => run('employee', 'leave.cancel', { id: request.id, reason: 'Repeat' }), 'invalid_transition');
-  assert.deepEqual(state.leave_entries.filter(row => row.leave_request_id === request.id).map(row => row.hours), [-16, 16]);
+  expect(state.leave_entries.filter(row => row.leave_request_id === request.id).map(row => row.hours)).toStrictEqual([-16, 16]);
   assert.equal(state.notifications.some(row => row.employee_id === employee && row.entity_id === request.id), true);
 });
 
 test('leave uses designated fallback only, blocks overlap and validates dates, hours and current balance', () => {
   const request = leave('multi');
   assert.equal(request.approver_id, admin); assert.equal(request.approval_route, 'fallback');
-  assert.deepEqual(selectDemo(state, 'admin', 'leave_requests', { scope: 'approvals' }).map(row => row.id), [request.id]);
+  expect(selectDemo(state, 'admin', 'leave_requests', { scope: 'approvals' }).map(row => row.id)).toStrictEqual([request.id]);
   run('admin', 'leave.decide', { id: request.id, status: 'rejected', reason: 'Demo fallback decision' });
   leave();
   unchanged(() => leave(), 'conflict');
@@ -117,7 +117,7 @@ test('attendance punches are shared, corrections retain raw events and failed se
   const correction = run('employee', 'correction.submit', { event_id: original.id, kind: 'clock_in', occurred_at: '2026-12-04T00:15:00Z', reason: 'Fictional missed time' });
   unchanged(() => run('employee', 'correction.decide', { id: correction.id, status: 'approved', reason: 'Self' }), 'denied');
   run('manager', 'correction.decide', { id: correction.id, status: 'approved', reason: 'Reviewed' });
-  assert.deepEqual(state.attendance_events[0], original);
+  expect(state.attendance_events[0]).toStrictEqual(original);
   assert.equal(effectiveDemoEvents(state).some(row => row.id === original.id), false);
   assert.equal(selectDemo(state, 'manager', 'attendance_events', { scope: 'team' }).length, 4);
   assert.equal(selectDemo(state, 'admin', 'attendance_events', { scope: 'hr' }).length, 0);
@@ -138,7 +138,7 @@ test('tickets retain descriptions, route to Support, restrict messages/queue wri
   unchanged(() => run('employee', 'ticket.message', { ticket_id: ticket.id, body: 'No', visibility: 'internal' }), 'denied');
   run('support', 'ticket.message', { ticket_id: ticket.id, body: 'Fictional internal note', visibility: 'internal' });
   const reply = run('support', 'ticket.message', { ticket_id: ticket.id, body: 'Fictional public reply', visibility: 'public' });
-  assert.deepEqual(selectDemo(state, 'employee', 'ticket_messages', { id: reply.id }).map(row => row.body), ['Fictional public reply']);
+  expect(selectDemo(state, 'employee', 'ticket_messages', { id: reply.id }).map(row => row.body)).toStrictEqual(['Fictional public reply']);
   assert.equal(selectDemo(state, 'employee', 'ticket_messages').some(row => row.visibility === 'internal'), false);
   assert.equal(selectDemo(state, 'employee', 'change_history').some(row => row.after?.body === 'Fictional internal note'), false);
   run('support', 'ticket.update', { id: ticket.id, changes: { assignee_id: 'demo-emp-004', status: 'in_progress' }, reason: 'Triage' });
@@ -202,7 +202,7 @@ test('store persists shared entities through remounts, new module imports and re
   assert.equal(executeDemoOperation('employee', { type: 'task.create', payload: input }).error.code, 'storage');
   assert.equal(entries.get(DEMO_SESSION_KEY), before);
   sessionStorage.setItem = restoredWrite;
-  resetDemoSession(); assert.deepEqual(readDemoSession(), seedDemoSession()); assert.equal(notifications, 2);
+  resetDemoSession(); expect(readDemoSession()).toStrictEqual(seedDemoSession()); assert.equal(notifications, 2);
   unsubscribe();
 });
 
@@ -224,7 +224,7 @@ test('F02 empty sessions upgrade without losing profile/preferences; unknown leg
   old.profiles[employee].first_name = 'Maya Edited'; old.preferences[employee] = { example: true };
   entries.set(DEMO_SESSION_KEY, JSON.stringify(old));
   assert.equal(readDemoSession().profiles[employee].first_name, 'Maya Edited');
-  assert.deepEqual(readDemoSession().preferences[employee], { example: true });
+  expect(readDemoSession().preferences[employee]).toStrictEqual({ example: true });
   old.appData[employee] = { tasks: [{ id: 'unknown-historical-task' }] };
   const raw = JSON.stringify(old); entries.set(DEMO_SESSION_KEY, raw);
   assert.throws(readDemoSession, /Legacy demo workflows need an explicit reset/);
@@ -240,8 +240,8 @@ test('F02 self tasks and pending leave upgrade atomically to canonical shared en
   const taskId = upgraded.legacy_id_map[`${employee}:TASK-old`];
   assert.equal(upgraded.tasks.find(row => row.id === taskId).assignee_id, employee);
   assert.equal(upgraded.leave_requests[0].message, 'Retained message');
-  assert.deepEqual(upgraded.appData, {});
-  assert.deepEqual(readDemoSession(), upgraded, 'upgrade is applied only once');
+  expect(upgraded.appData).toStrictEqual({});
+  expect(readDemoSession()).toStrictEqual(upgraded);
 });
 
 test('history filters resolve employee ownership without widening scope or leaking private notes', () => {
@@ -249,7 +249,7 @@ test('history filters resolve employee ownership without widening scope or leaki
   const records = selectDemo(state, 'manager', 'change_history', { scope: 'team', employee_id: employee });
   assert.equal(records.length, 1);
   assert.equal(records[0].reason, 'Specific employee adjustment');
-  assert.deepEqual(selectDemo(state, 'manager', 'change_history', { scope: 'team', id: records[0].id }), records);
+  expect(selectDemo(state, 'manager', 'change_history', { scope: 'team', id: records[0].id })).toStrictEqual(records);
   assert.equal(selectDemo(state, 'manager', 'change_history', { scope: 'team', employee_id: hr }).length, 0);
 });
 

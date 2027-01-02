@@ -1,4 +1,4 @@
-import { test, before, after } from 'node:test';
+import { afterAll, beforeAll, test } from '@jest/globals';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
@@ -13,7 +13,7 @@ async function as(name) {
   await db.exec('SET ROLE authenticated');
 }
 async function rpc(name,args=[]) { return (await db.query(`SELECT public.${name}(${args.map((_,i)=>`$${i+1}`).join(',')}) AS result`,args)).rows[0].result; }
-before(async () => {
+beforeAll(async () => {
   await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
     CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}',email_confirmed_at timestamptz,invited_at timestamptz);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
@@ -31,7 +31,7 @@ before(async () => {
     await db.exec(fs.readFileSync(`supabase/migrations/${file}`,'utf8'));
   }
 });
-after(()=>db.close());
+afterAll(()=>db.close());
 test('all five personas retain baseline access and private data stays HR scoped',async()=>{
   await db.exec('RESET ROLE');
   await db.exec("INSERT INTO public.employee_private SELECT id,'private@example.test',NULL,NULL FROM public.employees");

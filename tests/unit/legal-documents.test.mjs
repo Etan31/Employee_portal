@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from '@jest/globals';
 import { company } from '../../client/src/data/legal/company.js';
 import { createPrivacyNotice } from '../../client/src/data/legal/privacyNotice.js';
 import { createTermsOfUse } from '../../client/src/data/legal/termsOfUse.js';

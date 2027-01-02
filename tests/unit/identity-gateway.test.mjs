@@ -1,9 +1,16 @@
-import { test } from 'node:test';
+import { afterEach, test } from '@jest/globals';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { loginDestination } from '../../client/src/utils/access.js';
 import { ROUTES } from '../../client/src/data/nav.js';
+
+const servers = [];
+afterEach(async () => {
+  await Promise.all(servers.splice(0).map(server => new Promise((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve());
+  })));
+});
 
 test('deep links preserve allowed selections without retaining arbitrary query data', () => {
   const grants = ['dashboard.read', 'task.self', 'time.self'];
@@ -13,7 +20,7 @@ test('deep links preserve allowed selections without retaining arbitrary query d
   assert.equal(loginDestination(ROUTES, grants, 'task-box?item=https://example.org'), '#/task-box');
 });
 
-test('only approved identity requests reach Supabase and keys never reach the browser', async t => {
+test('only approved identity requests reach Supabase and keys never reach the browser', async () => {
   const upstream = [];
   const key = 'sb_publishable_fixture';
   const service = createServer(async (req, res) => {
@@ -37,7 +44,7 @@ test('only approved identity requests reach Supabase and keys never reach the br
   });
   service.listen(0, '127.0.0.1');
   await once(service, 'listening');
-  t.after(() => service.close());
+  servers.push(service);
   process.env.SUPABASE_URL = 'http://127.0.0.1:' + service.address().port;
   process.env.SUPABASE_PUBLISHABLE_KEY = ` ${key} `;
   process.env.SUPABASE_SECRET_KEY = 'server-only-fixture';
@@ -45,7 +52,7 @@ test('only approved identity requests reach Supabase and keys never reach the br
   const { default: app } = await import('../../server/app.js');
   const api = app.listen(0, '127.0.0.1');
   await once(api, 'listening');
-  t.after(() => api.close());
+  servers.push(api);
   const origin = 'http://127.0.0.1:' + api.address().port + '/api/identity';
 
   async function call(path, status, body, auth = 'Bearer user', method = 'POST') {

@@ -1,8 +1,15 @@
-import { test } from 'node:test';
+import { afterEach, test, expect } from '@jest/globals';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { sendStaffInvitation } from '../../server/services/invitations.service.js';
+
+const servers = [];
+afterEach(async () => {
+  await Promise.all(servers.splice(0).map(server => new Promise((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve());
+  })));
+});
 
 function client({ deliveryFails=false, finishFails=false, recovery=null, claimFails=false }={}) {
   const calls=[];
@@ -15,7 +22,7 @@ function client({ deliveryFails=false, finishFails=false, recovery=null, claimFa
   }};
 }
 test('invitation uses trusted email and completes the leased identity link',async()=>{
-  const api=client(); assert.deepEqual(await sendStaffInvitation(api,'admin','staff','https://portal.test/'),{sent:true,reconciled:false});
+  const api=client(); expect(await sendStaffInvitation(api,'admin','staff','https://portal.test/')).toStrictEqual({sent:true,reconciled:false});
   assert.equal(api.calls[0].args.requested_role,'employee');
   assert.equal(api.calls[1].email,'staff@example.test');
   assert.equal(api.calls[2].args.invited_user,'invited');
@@ -27,7 +34,7 @@ test('delivery failure resets attempt; linking failure never reports success',as
 });
 test('reconciliation reuses database-validated identity without duplicate email',async()=>{
   const api=client({recovery:'previously-invited'});
-  assert.deepEqual(await sendStaffInvitation(api,'admin','staff','https://portal.test/'),{sent:false,reconciled:true});
+  expect(await sendStaffInvitation(api,'admin','staff','https://portal.test/')).toStrictEqual({sent:false,reconciled:true});
   assert.equal(api.calls.length,2); assert.equal(api.calls[1].args.invited_user,'previously-invited');
 });
 test('rejected or concurrent invitation never reaches Auth delivery',async()=>{
@@ -35,7 +42,7 @@ test('rejected or concurrent invitation never reaches Auth delivery',async()=>{
   assert.equal(api.calls.length,1);
 });
 
-test('invitation picker requires both grants and lists only scoped pending work identities', async t => {
+test('invitation picker requires both grants and lists only scoped pending work identities', async () => {
   const actor = '00000000-0000-0000-0000-000000000001';
   const permissions = ['account.read'];
   const queries = [];
@@ -71,7 +78,7 @@ test('invitation picker requires both grants and lists only scoped pending work 
   });
   upstream.listen(0, '127.0.0.1');
   await once(upstream, 'listening');
-  t.after(() => upstream.close());
+  servers.push(upstream);
   process.env.SUPABASE_URL = 'http://127.0.0.1:' + upstream.address().port;
   process.env.SUPABASE_SECRET_KEY = 'server-only-fixture';
   process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fixture';
@@ -79,7 +86,7 @@ test('invitation picker requires both grants and lists only scoped pending work 
   const { default: app } = await import('../../server/app.js');
   const api = app.listen(0, '127.0.0.1');
   await once(api, 'listening');
-  t.after(() => api.close());
+  servers.push(api);
   const base = 'http://127.0.0.1:' + api.address().port + '/api/protected/invitations';
   const list = () => fetch(base, {
     headers: { authorization: 'Bearer fixture' },
@@ -88,14 +95,14 @@ test('invitation picker requires both grants and lists only scoped pending work 
   permissions[0] = 'account.invite';
   assert.equal((await list()).status, 403);
   permissions.push('account.read');
-  assert.deepEqual(await (await list()).json(), { configured: false });
+  expect(await (await list()).json()).toStrictEqual({ configured: false });
   process.env.INVITATION_REDIRECT_URL = 'http://portal.example.test/';
-  assert.deepEqual(await (await list()).json(), { configured: false });
+  expect(await (await list()).json()).toStrictEqual({ configured: false });
   assert.equal(queries.length, 0);
   process.env.INVITATION_REDIRECT_URL = 'https://portal.example.test/';
   const response = await list();
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await response.json(), {
+  expect(await response.json()).toStrictEqual({
     configured: true, recipients: [{ id: 'staff-id', name: 'New Staff', email: 'new@example.test' }],
   });
   assert.equal(queries[0].get('auth_user_id'), 'eq.' + actor);
@@ -106,7 +113,7 @@ test('invitation picker requires both grants and lists only scoped pending work 
   assert.match(queries[1].get('or'), /^\(state\.eq\.requested,and\(state\.eq\.sending,lease_until\.lt\./);
   const directory = await fetch(base + '/directory', { headers: { authorization: 'Bearer fixture' } });
   assert.equal(directory.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await directory.json(), { configured: true, accounts: [directoryRow] });
+  expect(await directory.json()).toStrictEqual({ configured: true, accounts: [directoryRow] });
   assert.equal(queries[2].get('auth_user_id'), 'eq.' + actor);
   assert.equal(queries[3].get('company_id'), 'eq.company-a');
   assert.match(queries[3].get('select'), /staff_invitations\(state,initial_role,/);
@@ -124,7 +131,7 @@ test('invitation picker requires both grants and lists only scoped pending work 
   for (const body of [{ role: 'unknown' }, { role: ['admin'] }, { role: null }, { role: 'manager', email: 'other@example.test' }]) {
     assert.equal((await send(body)).status, 400);
   }
-  assert.deepEqual(claims, []);
+  expect(claims).toStrictEqual([]);
   assert.equal((await send({ role: 'admin' })).status, 200);
-  assert.deepEqual(claims, [{ actor, staff_id: staffId, requested_role: 'admin' }]);
+  expect(claims).toStrictEqual([{ actor, staff_id: staffId, requested_role: 'admin' }]);
 });
