@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { openSession } from '../helpers/portal-browser.mjs';
+import { openSession, waitForDashboardHeading } from '../helpers/portal-browser.mjs';
 import { test } from '../helpers/browser-test.mjs';
 
 const focused = element => element.evaluate(node => node === document.activeElement);
@@ -56,26 +56,26 @@ async function verifyShell(portal) {
   ] });
   const { page } = session;
   await session.signIn();
-  await heading(page, 'HR Administration').waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
   await page.getByRole('link', { name: 'Skip to main content' }).press('Enter');
   assert.ok(await focused(page.getByRole('main')));
   const sidebar = page.getByLabel('Sidebar workspace', { exact: true });
   const workspace = page.getByLabel('Workspace', { exact: true });
   assert.deepEqual(await sidebar.locator('option').evaluateAll(items => items.map(item => item.value)), ['hr', 'manager', 'support', 'employee']);
   await sidebar.selectOption('manager');
-  await heading(page, 'Manager Workspace').waitFor();
+  await waitForDashboardHeading(page, 'Manager Workspace');
   assert.equal(await workspace.inputValue(), 'manager');
   await workspace.selectOption('support');
-  await heading(page, 'Support Operations').waitFor();
+  await waitForDashboardHeading(page, 'Support Operations');
   assert.equal(await sidebar.inputValue(), 'support');
   await page.reload();
-  await heading(page, 'Support Operations').waitFor();
+  await waitForDashboardHeading(page, 'Support Operations');
   assert.equal(await sidebar.inputValue(), 'support');
   await workspace.selectOption('employee');
-  await heading(page, 'Employee dashboard').waitFor();
+  await waitForDashboardHeading(page);
   assert.equal(new URL(page.url()).hash, '#/dashboard');
   await workspace.selectOption('hr');
-  await heading(page, 'HR Administration').waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
   assert.equal(await page.getByLabel('Demo role').count(), 0);
   const active = page.locator('.nx-sidebar [aria-current="page"]');
   assert.equal(await active.getAttribute('href'), '#/dashboard');
@@ -129,7 +129,7 @@ async function verifyShell(portal) {
   }
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.getByRole('link', { name: 'Nexus dashboard' }).click();
-  await heading(page, 'HR Administration').waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
   await session.assertIsolation();
   await checkSharedControls(portal, session);
   await session.assertIsolation();
@@ -170,7 +170,7 @@ async function verifyPartialAccess(portal) {
   });
   const { page, requests } = session;
   await session.signIn();
-  await heading(page, 'System Administration').waitFor();
+  await waitForDashboardHeading(page, 'System Administration');
   assert.equal(await page.getByRole('region', { name: 'Isolated demo session' }).count(), 0);
   const bell = button(page, 'Notifications');
   assert.equal(await bell.count(), 0);

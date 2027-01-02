@@ -35,6 +35,12 @@ const sessionRoutes = new Set([
   'POST /auth/v1/token', 'GET /auth/v1/user', 'POST /auth/v1/logout', 'POST ' + accessRpc,
 ]);
 
+export async function waitForDashboardHeading(page, parent = 'Employee portal') {
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb', exact: true });
+  await breadcrumb.getByText(parent, { exact: true }).waitFor();
+  await breadcrumb.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }).waitFor();
+}
+
 export async function setBrowserTextSize(page, client, standard) {
   await client.send('Page.setFontSizes', { fontSizes: { standard } });
   // Chromium can acknowledge the preference before the renderer applies it.
