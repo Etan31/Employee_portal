@@ -1,5 +1,14 @@
+const PAGE_TITLES = {
+  'my-dashboard': 'Dashboard',
+  profile: 'My profile',
+  employees: 'Employee directory',
+  'org-view': 'Organization',
+  'hr/lifecycle': 'Employee Lifecycle',
+  'admin/accounts': 'Invitations & Accounts',
+};
+
 const route = (id, label, permission, extra = {}) => ({
-  id, label, route: `#/${id}`, icon: 'layout-dashboard', permissions: [permission], ...extra,
+  id, label, pageTitle: PAGE_TITLES[id] ?? label, route: `#/${id}`, icon: 'layout-dashboard', permissions: [permission], ...extra,
 });
 
 export const SHARED_ROUTES = [

@@ -129,7 +129,8 @@ function ProtectedApplication({ active, selection, pageKey }) {
   }, [active, requestedItem, isPermitted]);
 
   const content = requestedItem ? <ProtectedRoute route={requestedItem}>
-    <PageBoundary key={pageKey} label={requestedItem.label}>
+    <PageBoundary key={pageKey} label={requestedItem.pageTitle}
+      dashboard={requestedItem.id === 'dashboard' || requestedItem.id === 'my-dashboard'}>
       <RouteContent item={requestedItem} selection={selection} />
     </PageBoundary>
   </ProtectedRoute> : <NotFound />;
