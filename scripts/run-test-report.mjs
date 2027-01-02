@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
-import { mkdir, readdir, stat } from 'node:fs/promises';
+import { mkdir, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, relative, resolve } from 'node:path';
 
@@ -31,10 +31,7 @@ async function main() {
   }
 
   const unitSuite = selection === 'unit';
-  const files = unitSuite
-    ? (await readdir('tests/unit')).filter(name => name.endsWith('.test.mjs')).sort().map(name => resolve('tests/unit', name))
-    : [selectedFile];
-  if (!files.length || (!unitSuite && !(await stat(files[0]).catch(() => null))?.isFile())) {
+  if (!unitSuite && !(await stat(selectedFile).catch(() => null))?.isFile()) {
     throw new Error(`No test files found for ${selection}`);
   }
 
@@ -44,19 +41,15 @@ async function main() {
   const label = basename(selection, '.mjs').replace(/[^\w.-]/g, '-');
   const reportPath = resolve(reportDir, `${label}-${stamp}-${process.pid}.html`);
   const testArgs = [
-    '--test',
-    '--test-reporter=spec',
-    '--test-reporter-destination=stdout',
-    '--test-reporter=./scripts/test-report-html.mjs',
-    `--test-reporter-destination=${reportPath}`,
-    ...files,
+    '--experimental-vm-modules',
+    require.resolve('jest/bin/jest'),
+    '--verbose=false',
+    '--reporters=default',
+    '--reporters=./scripts/test-report-html.mjs',
   ];
+  if (!unitSuite) testArgs.push('--runTestsByPath', selectedFile);
 
-  console.log(`Running ${files.length} test file${files.length === 1 ? '' : 's'}`);
-  for (const file of files) console.log(`  ${relative(process.cwd(), file)}`);
-  console.log();
-
-  const result = await runNode(testArgs);
+  const result = await runNode(testArgs, { ...process.env, JEST_HTML_REPORT_PATH: reportPath });
 
   process.exitCode = result.code ?? 1;
   console.log(`\nTest run finished (${result.signal ?? `exit code ${process.exitCode}`})`);

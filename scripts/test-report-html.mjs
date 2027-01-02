@@ -1,5 +1,6 @@
+import { writeFile } from 'node:fs/promises';
 import { relative } from 'node:path';
-import { inspect, stripVTControlCharacters } from 'node:util';
+import { stripVTControlCharacters } from 'node:util';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -11,7 +12,7 @@ function duration(milliseconds) {
   return milliseconds >= 1000 ? `${(milliseconds / 1000).toFixed(2)} s` : `${milliseconds.toFixed(1)} ms`;
 }
 
-function renderFile(file, { tests, output }, expand) {
+function renderFile({ file, tests, output, error }, expand) {
   const failed = tests.filter(test => test.status === 'Failed').length;
   const rows = tests.map(({ name, status, time, detail }) => `
     <li class="test">
@@ -21,77 +22,71 @@ function renderFile(file, { tests, output }, expand) {
       ${detail ? `<pre class="test-detail">${escapeHtml(detail)}</pre>` : ''}
     </li>`).join('');
   const log = output.length ? `<details class="output">
-    <summary>Test output</summary><pre>${escapeHtml(output.join(''))}</pre>
+    <summary>Test output</summary><pre>${escapeHtml(output.join('\n'))}</pre>
   </details>` : '';
 
-  return `<details class="file"${expand || failed ? ' open' : ''}>
-    <summary>${escapeHtml(file)} <span class="file-count">${tests.length} ${tests.length === 1 ? 'result' : 'results'}${failed ? ` · ${failed} failed` : ''}</span></summary>
-    ${rows ? `<ul>${rows}</ul>` : ''}${log}
+  return `<details class="file"${expand || failed || error ? ' open' : ''}>
+    <summary>${escapeHtml(file)} <span class="file-count">${tests.length} ${tests.length === 1 ? 'result' : 'results'}${failed ? ` · ${failed} failed` : ''}${error ? ' · Suite error' : ''}</span></summary>
+    ${error ? `<pre>${escapeHtml(error)}</pre>` : ''}${rows ? `<ul>${rows}</ul>` : ''}${log}
   </details>`;
 }
 
-export default async function* htmlReporter(events) {
-  const files = new Map();
-  const totals = {};
-  let success;
+function displayPath(path) {
+  return relative(process.cwd(), path).replaceAll('\\', '/');
+}
 
-  for await (const { type, data } of events) {
-    if (type === 'test:summary' && !data.file) {
-      success = data.success;
-      Object.assign(totals, data.counts, { duration_ms: data.duration_ms });
-      continue;
-    }
+const statuses = { passed: 'Passed', failed: 'Failed', todo: 'To do', pending: 'Skipped', skipped: 'Skipped', disabled: 'Skipped' };
 
-    if (type === 'test:diagnostic' && !data.file) {
-      // Node 20 reports its run totals through diagnostics.
-      const count = /^(tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) (\d+(?:\.\d+)?)$/.exec(data.message);
-      if (count) {
-        const [, label, value] = count;
-        const keys = { pass: 'passed', fail: 'failed' };
-        totals[keys[label] ?? label] = Number(value);
-        continue;
-      }
-    }
+export default class JestHtmlReporter {
+  files = [];
 
-    if (!['test:pass', 'test:fail', 'test:stdout', 'test:stderr', 'test:diagnostic'].includes(type)) continue;
-    const source = data.entryFile ?? data.file;
-    const file = source ? relative(process.cwd(), source).replaceAll('\\', '/') : 'Test runner';
-    if (!files.has(file)) files.set(file, { tests: [], output: [] });
-    const group = files.get(file);
-
-    if (type === 'test:pass' || type === 'test:fail') {
-      const error = data.details?.error;
-      const status = data.skip ? 'Skipped' : data.todo ? 'To do' : type === 'test:pass' ? 'Passed' : 'Failed';
-      const reason = data.skip || data.todo;
-      const detail = error ? inspect(error.cause ?? error, { depth: 4 }) : typeof reason === 'string' ? reason : '';
-      group.tests.push({
-        name: data.name === source || data.name.replaceAll('\\', '/') === file ? 'File execution' : data.name,
-        status,
-        time: data.details?.duration_ms == null ? '' : duration(data.details.duration_ms),
-        detail,
-      });
-    } else {
-      group.output.push(type === 'test:diagnostic' ? `${data.message}\n` : data.message);
-    }
+  onTestFileStart({ path }) {
+    console.log(`Running ${displayPath(path)}`);
   }
 
-  const counts = [
-    ['Tests', totals.tests], ['Passed', totals.passed], ['Failed', totals.failed],
-    ['Skipped', totals.skipped], ['To do', totals.todo], ['Cancelled', totals.cancelled],
-  ];
-  const summary = counts.filter(([, count]) => count !== undefined)
-    .map(([label, count]) => `<div><dt>${label}</dt><dd>${count}</dd></div>`).join('');
-  const result = success ?? (!totals.failed && !totals.cancelled);
-  const status = result ? 'Passed' : 'Failed';
-  const reports = Array.from(files).sort(([a], [b]) => a.localeCompare(b))
-    .map(([file, group]) => renderFile(file, group, files.size === 1 || file === 'Test runner')).join('');
+  onTestCaseResult(_file, { fullName, status, duration: elapsed }) {
+    const time = elapsed == null ? '' : ` (${duration(elapsed)})`;
+    console.log(`  ${statuses[status] ?? status} ${fullName}${time}`);
+  }
 
-  yield `<!doctype html>
+  onTestFileResult(_test, result) {
+    this.files.push({
+      file: displayPath(result.testFilePath),
+      tests: result.testResults.map(test => ({
+        name: test.fullName,
+        status: statuses[test.status] ?? test.status,
+        time: test.duration == null ? '' : duration(test.duration),
+        detail: test.failureMessages.join('\n\n'),
+      })),
+      // Jest clears each console buffer after notifying all reporters.
+      output: (result.console ?? []).map(entry => `${entry.type}: ${entry.message}`),
+      error: result.testExecError && (result.failureMessage || result.testExecError.message),
+    });
+  }
+
+  async onRunComplete(_contexts, totals) {
+    await writeFile(process.env.JEST_HTML_REPORT_PATH, renderReport(this.files, totals), 'utf8');
+  }
+}
+
+function renderReport(files, totals) {
+  const counts = [
+    ['Tests', totals.numTotalTests], ['Passed', totals.numPassedTests], ['Failed', totals.numFailedTests],
+    ['Skipped', totals.numPendingTests], ['To do', totals.numTodoTests],
+  ];
+  if (totals.numRuntimeErrorTestSuites) counts.push(['Suite errors', totals.numRuntimeErrorTestSuites]);
+  const summary = counts.map(([label, count]) => `<div><dt>${label}</dt><dd>${count}</dd></div>`).join('');
+  const failed = totals.numFailedTests || totals.numFailedTestSuites || totals.snapshot.failure;
+  const status = totals.wasInterrupted ? 'Interrupted' : failed ? 'Failed' : 'Passed';
+  const reports = files.sort((a, b) => a.file.localeCompare(b.file))
+    .map(file => renderFile(file, files.length === 1)).join('');
+
+  return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Employee Portal test report</title>
+  <title>Employee Portal Jest test report</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; color: #162138; background: #f3f5f8; font: 1rem/1.55 system-ui, sans-serif; }
@@ -125,8 +120,8 @@ export default async function* htmlReporter(events) {
 <body>
   <main>
     <header>
-      <h1>Employee Portal test report</h1>
-      <p><span class="badge ${result ? 'pass' : 'fail'}">${status}</span>${totals.duration_ms == null ? '' : ` · ${duration(totals.duration_ms)}`}</p>
+      <h1>Employee Portal Jest test report</h1>
+      <p><span class="badge ${status === 'Passed' ? 'pass' : 'fail'}">${status}</span> · ${duration(Date.now() - totals.startTime)}</p>
     </header>
     <dl aria-label="Run summary">${summary}</dl>
     <h2>Test files</h2>
