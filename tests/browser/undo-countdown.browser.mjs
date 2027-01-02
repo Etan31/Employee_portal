@@ -97,7 +97,7 @@ test('Undo countdown handles settings changes and multiple devices', async ({ po
   await option(page, 5).check();
   await page.getByText('Undo set to 5 seconds', { exact: true }).waitFor();
   await page.getByLabel('Sidebar workspace').selectOption('employee');
-  await page.getByRole('heading', { name: 'Employee dashboard' }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
   await undo.click();
   await timer.waitFor({ state: 'detached' });
   assert.equal(account.undo_seconds, 10, 'only the latest change is undone after navigation');

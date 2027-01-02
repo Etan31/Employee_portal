@@ -48,7 +48,7 @@ async function invitation(portal) {
   assert.equal(await page.getByLabel('New password').count(), 0);
   await complete.click();
   await page.waitForURL('**/#/dashboard');
-  await page.getByRole('heading', { name: 'Employee dashboard' }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
   assert.equal(passwords, 1, 'retry must not change an already accepted password');
   assert.equal(accepted, 2);
   await session.assertIsolation();

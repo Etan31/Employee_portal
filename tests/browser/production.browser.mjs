@@ -135,7 +135,7 @@ test('Production Express sign-in, session restore, recovery and invitation setup
     await page.getByLabel('New password').fill('example-password');
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Complete account setup' }).click();
-    await page.getByRole('heading', { name: 'Employee dashboard' }).waitFor();
+    await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
     assert.ok(calls.includes('GET /auth/v1/user') && calls.includes('PUT /auth/v1/user'));
     assert.equal(onboarding, false);
     assert.equal(page.url().includes('access_token'), false);
