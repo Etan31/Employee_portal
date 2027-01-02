@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Password recovery · Nexus mockups</title>
+  <link rel="icon" href="../../../client/public/favicon.svg">
+  <link rel="stylesheet" href="../../../client/src/styles/theme.css">
+  <style>
+    @font-face {
+      font-family: "Plus Jakarta Sans Variable";
+      src: url("../../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      --pad: clamp(16px, 3vw, 64px);
+      color: var(--nx-ink);
+      background: var(--nx-bg);
+      font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+      font-size: var(--nx-fs-base);
+      font-weight: 500;
+      line-height: 1.5;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+    }
+    header, h1, nav, .controls, label, a, button, select {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--nx-sp-2);
+    }
+    header {
+      justify-content: space-between;
+      padding: var(--nx-sp-3) var(--pad);
+      border-bottom: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface);
+    }
+    h1 { font-size: var(--nx-fs-lg); letter-spacing: -.02em; gap: 12px; }
+    a, button, select { font: inherit; color: inherit; min-height: 44px; cursor: pointer; }
+    a { text-decoration: none; }
+    button, select {
+      border-radius: var(--nx-radius-sm);
+      border: 1px solid var(--nx-border-strong);
+      padding: 0 var(--nx-sp-3);
+      background: var(--nx-surface);
+    }
+    button { color: var(--nx-primary-700); font-weight: 650; }
+    :is(button,select):hover { border-color: var(--nx-primary); }
+    :focus-visible { outline: 2px solid var(--nx-focus-ring); outline-offset: 3px; }
+    nav a { padding-inline: 12px; border-radius: var(--nx-radius-sm); font-weight: 600; }
+    nav a[aria-current] { background: var(--nx-primary-50); color: var(--nx-primary-700); }
+    nav a:hover { color: var(--nx-primary-700); }
+    .controls { gap: var(--nx-sp-4); }
+    [hidden] { display: none; }
+    .overview {
+      padding: var(--nx-sp-5) var(--pad) var(--nx-sp-7);
+      width: 100%;
+      max-width: 2000px;
+      margin-inline: auto;
+    }
+    .intro { color: var(--nx-text-soft); margin-bottom: var(--nx-sp-4); }
+    .designs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--nx-sp-5); }
+    .design { display: flex; flex-direction: column; gap: var(--nx-sp-4); border-radius: 8px; }
+    .caption { width: 100%; }
+    h2 {
+      display: flex;
+      align-items: center;
+      font-size: 1.125rem;
+      font-weight: 700;
+      gap: var(--nx-sp-2);
+      letter-spacing: -.02em;
+      margin-bottom: var(--nx-sp-1);
+    }
+    h2 span { color: var(--nx-primary-700); }
+    h2 svg { margin-left: auto; stroke: var(--nx-text-soft); width: 18px; height: 18px; }
+    .caption p { color: var(--nx-text-soft); }
+    .frame {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      outline: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface);
+      aspect-ratio: 1280 / 800;
+    }
+    .frame.phone { aspect-ratio: 390 / 844; width: min(75%, 284px); border-radius: var(--nx-radius); }
+    .design:hover .frame { outline: 2px solid var(--nx-primary); }
+    .design:hover h2, .design:hover svg { color: var(--nx-primary-700); stroke: var(--nx-primary-700); }
+    iframe { border: none; display: block; }
+    .frame iframe { transform-origin: 0 0; pointer-events: none; }
+    .detail { flex: 1; display: flex; flex-direction: column; }
+    .hint {
+      background: var(--nx-surface-2);
+      font-size: var(--nx-fs-sm);
+      padding: var(--nx-sp-2) var(--pad);
+      color: var(--nx-text-soft);
+      border-bottom: 1px solid var(--nx-border);
+    }
+    .detail iframe { width: 100%; height: 100%; flex: 1; min-height: 60svh; background: var(--nx-surface); }
+    .detail.mobile iframe {
+      margin: var(--nx-sp-5) auto;
+      width: min(390px, 100%);
+      height: 844px;
+      min-height: 0;
+      flex: none;
+      outline: 1px solid var(--nx-border-strong);
+    }
+    @media (max-width: 75em) {
+      .controls { gap: 8px; }
+    }
+    @media (max-width: 60em) {
+      nav { order: 3; width: 100%; }
+      .designs { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      .design { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1.35fr); }
+      .caption { grid-column: 1/-1; }
+      .frame.phone { width: 100%; border-radius: 8px; }
+    }
+    @media (max-width: 40em) {
+      #device { display: none; }
+      nav { gap: 0; justify-content: space-between; }
+      nav a { padding-inline: 6px; font-size: var(--nx-fs-sm); }
+      h1 img { width: 26px; height: 26px; }
+      .controls { width: 100%; justify-content: space-between; }
+      .overview { padding-top: var(--nx-sp-4); }
+      .design { display: flex; }
+      .frame.phone { order: 1; width: min(100%, 320px); }
+      .frame.desktop { order: 2; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><img src="../../../client/public/favicon.svg" width="32" height="32" alt="Nexus">Password recovery</h1>
+    <nav aria-label="Designs"></nav>
+    <div class="controls">
+      <button id="open" hidden>Open sample link</button>
+      <button id="device" hidden>Phone view</button>
+      <label>Screen
+        <select id="step">
+          <option value="request">Forgot password</option>
+          <option value="inbox">Check inbox</option>
+          <option value="reset">New password</option>
+          <option value="done">Password updated</option>
+          <option value="login">Login</option>
+          <option value="expired">Expired link</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main></main>
+  <script>
+    const designs = {
+      banner: ['A', 'Banner', 'A shorter version of the login header.'],
+      column: ['B', 'Column', 'Just the form and the Nexus wordmark.'],
+      split: ['C', 'Side panel', 'Selected. The portal moves the N to the top.'],
+    };
+    const nav = document.querySelector('nav');
+    const main = document.querySelector('main');
+    const step = document.querySelector('#step');
+    const openLink = document.querySelector('#open');
+    const device = document.querySelector('#device');
+    const sizes = { desktop: [1280, 800], phone: [390, 844] };
+    const observer = new ResizeObserver(entries => {
+      for (const {target, contentRect} of entries) {
+        const preview = target.querySelector('iframe');
+        preview.style.transform = 'scale(' + contentRect.width / preview.width + ')';
+      }
+    });
+    let current, phone = false;
+    function url(layout) { return 'screen.html?layout=' + layout + '&step=' + step.value; }
+    function updateLinks() {
+      for (const item of document.querySelectorAll('a[data-layout]')) {
+        item.href = '#' + item.dataset.layout + '/' + step.value;
+      }
+      openLink.hidden = step.value !== 'inbox';
+    }
+    function render() {
+      const [layout, state] = location.hash.slice(1).split('/');
+      current = layout === 'compare' || Object.hasOwn(designs, layout) ? layout : 'split';
+      step.value = state || 'request';
+      if (!step.value) step.value = 'request';
+      nav.innerHTML = Object.entries({compare: ['', 'Compare'], ...designs})
+        .map(([key, [, name]]) => `<a data-layout="${key}" ${current === key ? 'aria-current="page"' : ''}>${name}</a>`).join('');
+      observer.disconnect();
+      const all = current === 'compare';
+      device.hidden = all;
+      main.className = all ? 'overview' : phone ? 'detail mobile' : 'detail';
+      if (all) {
+        main.innerHTML = `<p class="intro">Choose a layout to try it with sample data. Use the screen menu to compare each step.</p>
+          <div class="designs">${Object.entries(designs).map(([key, [letter, title, detail]]) => `
+            <a class="design" data-layout="${key}">
+              <div class="caption">
+                <h2><span>${letter}</span>${title}
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 18 18 6M6 6h12v12"/>
+                  </svg>
+                </h2>
+                <p>${detail}</p>
+              </div>
+              ${Object.entries(sizes).map(([name, [w,h]]) => `
+                <div class="frame ${name}" inert>
+                  <iframe src="${url(key)}" title="${title} ${name}" width="${w}" height="${h}" tabindex="-1"></iframe>
+                </div>`).join('')}
+            </a>`).join('')}</div>`;
+        for (const frame of main.querySelectorAll('.frame')) observer.observe(frame);
+      } else {
+        main.innerHTML = `<p class="hint">Mockup only. Select a field to fill it with sample data. No email is sent or password changed.</p>
+          <iframe title="${designs[current][1]} mockup" src="${url(current)}"></iframe>`;
+      }
+      updateLinks();
+    }
+    function go(screen) { location.hash = current + '/' + screen; }
+    step.onchange = () => go(step.value);
+    openLink.onclick = () => go('reset');
+    device.onclick = () => {
+      phone = !phone;
+      main.classList.toggle('mobile', phone);
+      device.textContent = phone ? 'Full width' : 'Phone view';
+    };
+    window.addEventListener('message', event => {
+      if (current === 'compare' || event.source !== main.querySelector('iframe')?.contentWindow) return;
+      if (event.data?.type !== 'nexus-mockup' || ![...step.options].some(option => option.value === event.data.step)) return;
+      step.value = event.data.step;
+      history.replaceState(null, '', '#' + current + '/' + step.value);
+      updateLinks();
+    });
+    window.addEventListener('hashchange', render);
+    render();
+  </script>
+</body>
+</html>

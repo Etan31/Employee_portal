@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from '@jest/globals';
 import assert from 'node:assert/strict';
 import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
 import { canAccess, isRouteAuthorized, homeRoute, authorizedWorkspace } from '../../client/src/utils/access.js';

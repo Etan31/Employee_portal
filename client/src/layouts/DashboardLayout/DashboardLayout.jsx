@@ -13,6 +13,8 @@ import {
 import { SearchPreview } from './SearchPreview.jsx';
 import { NotificationPreview } from './NotificationPreview.jsx';
 import { NexusLogo } from '../../components/NexusLogo/NexusLogo.jsx';
+import { PageHeading } from '../../components/PageHeading/PageHeading.jsx';
+import { UndoCountdownProvider } from '../../components/UndoBanner/UndoCountdownProvider.jsx';
 import { logError } from '../../utils/logger.js';
 import './DashboardLayout.css';
 
@@ -79,6 +81,8 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
   const currentRoute = allowedRoutes.find(item => item.route === `#/${activeRoute}`);
   const currentNavItem = currentRoute?.id === 'my-dashboard' ? dashboard : currentRoute;
   const currentWorkspace = WORKSPACES.find(item => item.id === currentRoute?.workspace);
+  const breadcrumbParent = currentWorkspace?.label ||
+    (currentRoute?.id === 'dashboard' && workspace?.label) || 'Employee portal';
 
   useLayoutEffect(() => {
     const previous = previousDashboardWorkspace.current;
@@ -218,7 +222,7 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
     <div className="nx-main-area">
       <header className="nx-header">
         {mobile && <button type="button" className="nx-header__menu-btn" onClick={() => { closePopovers(); setDrawerOpen(true); }} aria-label="Open menu" aria-controls="nx-sidebar" aria-expanded={mobileNavOpen}><Menu size={22} aria-hidden="true" /></button>}
-        <SearchPreview permissions={permissions} open={searchOpen} onOpenChange={open => { setSearchOpen(open); if (open) { setProfileOpen(false); setNotifyOpen(false); } }} />
+        <SearchPreview open={searchOpen} onOpenChange={open => { setSearchOpen(open); if (open) { setProfileOpen(false); setNotifyOpen(false); } }} />
         <div className="nx-header__actions">
           <NotificationPreview permissions={permissions} open={notifyOpen} onOpenChange={open => { setNotifyOpen(open); if (open) { setProfileOpen(false); setSearchOpen(false); } }} onNavigate={navigateTo} />
           <div className="nx-header__profile-container" ref={dropdownRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false); }}>
@@ -231,14 +235,18 @@ export function DashboardLayout({ children, activeRoute, navItems }) {
           </div>
         </div>
       </header>
-      <main ref={mainRef} id="nx-main-content" className="nx-content" tabIndex={-1} aria-label="Main content">
-        <span className="nx-sr-only" aria-live="polite" aria-atomic="true">
-          {dashboardWorkspace && (workspace?.label || 'Employee dashboard')}
-        </span>
-        <p className="nx-shell-breadcrumb">{currentWorkspace?.label || (currentNavItem?.id === 'dashboard' && workspace?.label) || 'Employee portal'} / {currentNavItem?.label || 'Page unavailable'}</p>
-        {actionError && <p className="nx-shell-feedback nx-shell-feedback--error" role="alert">{actionError}</p>}
-        <div className="nx-dashboard-grid">{children}</div>
-      </main>
+      <UndoCountdownProvider profile={profile} allowed={permissions.includes('preferences.self')}>
+        <main ref={mainRef} id="nx-main-content" className="nx-content" tabIndex={-1} aria-label="Main content">
+          <span className="nx-sr-only" aria-live="polite" aria-atomic="true">
+            {dashboardWorkspace && (workspace?.label || 'Employee dashboard')}
+          </span>
+          {currentRoute
+            ? <PageHeading parent={breadcrumbParent} title={currentRoute.pageTitle} />
+            : <p className="nx-shell-breadcrumb">Employee portal / Page unavailable</p>}
+          {actionError && <p className="nx-shell-feedback nx-shell-feedback--error" role="alert">{actionError}</p>}
+          <div className="nx-dashboard-grid">{children}</div>
+        </main>
+      </UndoCountdownProvider>
     </div>
   </div>;
 }

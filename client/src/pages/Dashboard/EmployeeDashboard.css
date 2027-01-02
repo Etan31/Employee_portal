@@ -8,29 +8,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.edash-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--nx-sp-2) var(--nx-sp-5);
-  margin: var(--nx-sp-1) 0 var(--nx-sp-5);
-}
-
-.edash-header h1 {
-  color: var(--nx-ink);
-  font-size: clamp(1.75rem, 4.5cqi, 2.375rem);
-  font-weight: 700;
-  letter-spacing: -.04em;
-  line-height: 1.18;
-}
-
 .edash-date {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 2px var(--nx-sp-2);
-  margin-top: var(--nx-sp-2);
+  margin-bottom: var(--nx-sp-4);
   color: var(--nx-text-soft);
   font-size: var(--nx-fs-sm);
 }
@@ -499,7 +482,6 @@
 }
 
 @container employee-dashboard (max-width: 460px) {
-  .edash-header { margin-bottom: var(--nx-sp-4); }
   .edash-panel { padding: var(--nx-sp-4); border-radius: var(--nx-radius); }
   .edash-panel--activity { padding-bottom: var(--nx-sp-2); }
   .edash-panel-heading { column-gap: var(--nx-sp-2); }

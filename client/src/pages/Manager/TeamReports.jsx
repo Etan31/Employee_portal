@@ -2,17 +2,22 @@ import { useId, useState } from 'react';
 import { CategoryScale, Chart as ChartJS, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { CalendarDays, ChevronDown, ClipboardCheck, Clock, Download, List, TrendingUp, UsersRound } from 'lucide-react';
-import { PreviewOptions, PreviewTable, PreviewTabs, SectionHeading } from '../../components/PreviewUI.jsx';
-import { coverage, reportPeriod } from '../../data/sampleManager.js';
+import { PreviewFeedback, PreviewOptions, PreviewTable, PreviewTabs, SectionHeading } from '../../components/PreviewUI.jsx';
+import { coverage, reportPeriod } from '../../data/workspace/manager.js';
 import {
-  teamReportContext, teamReportDays, teamReportMeasures, teamReportRanges, teamReportTable,
-} from '../../data/sampleManagerReports.js';
+  teamReportDays, teamReportMeasures, teamReportRanges, teamReportTable,
+} from '../../data/workspace/manager.js';
 import { ManagerChart, ManagerPage } from './ManagerPage.jsx';
 import './TeamReports.css';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Tooltip);
 
 const measureIcons = { attendance: UsersRound, leave: Clock, tasks: ClipboardCheck };
+const reportTabs = [
+  { id: 'attendance', label: 'Attendance' },
+  { id: 'leave', label: 'Leave' },
+  { id: 'tasks', label: 'Tasks' },
+];
 const tableColumns = [
   { key: 'date', label: 'Day' },
   { key: 'attendance', label: 'On shift' },
@@ -90,12 +95,12 @@ export function TeamReports({ state }) {
   const breakdownId = useId();
   const tableHintId = useId();
 
-  return <ManagerPage title="Team Reports" state={state} empty="No team report values are available for this period."
-    context={teamReportContext} className="mgr-reports">
+  return <ManagerPage state={state} empty="No team report values are available for this period."
+    context={reportPeriod} className="mgr-reports">
     <div className="mgr-reports__toolbar">
       <PreviewOptions label={<>
         <CalendarDays size={16} aria-hidden="true" />
-        <span><span className="nx-sr-only">Reporting period </span>{reportPeriod}</span>
+        <span><span className="nx-sr-only">Reporting period </span>{reportPeriod ?? 'Reporting period'}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </>} options={teamReportRanges} />
       <div className="mgr-reports__export">
@@ -106,7 +111,7 @@ export function TeamReports({ state }) {
       </div>
     </div>
 
-    <dl className="mgr-panel mgr-reports__metrics" aria-label="Period totals">
+    {teamReportMeasures.length > 0 && <dl className="mgr-panel mgr-reports__metrics" aria-label="Period totals">
       {teamReportMeasures.map(({ id, metric, value, detail }) => {
         const Icon = measureIcons[id];
         return <div className="mgr-reports__metric" key={id}>
@@ -114,18 +119,19 @@ export function TeamReports({ state }) {
           <dd><strong>{value}</strong><small>{detail}</small></dd>
         </div>;
       })}
-    </dl>
+    </dl>}
 
     <div className="mgr-reports__comparison">
       <section className="mgr-panel" aria-labelledby={trendId}>
         <SectionHeading icon={TrendingUp} title="Daily trend" id={trendId} />
-        <PreviewTabs tabs={teamReportMeasures} selected={selected} onSelect={setSelected} />
-        <ReportTrend measure={measure} tableId={tableHintId} />
+        <PreviewTabs tabs={reportTabs} selected={selected} onSelect={setSelected} />
+        {measure && teamReportDays.length ? <ReportTrend measure={measure} tableId={tableHintId} /> :
+          <PreviewFeedback title={`No ${selected} data for this period.`} />}
       </section>
       <section className="mgr-panel mgr-reports__breakdown" aria-labelledby={breakdownId}>
         <SectionHeading icon={List} title="Daily breakdown" id={breakdownId} />
-        <p className="mgr-reports__table-note" id={tableHintId}>On-shift counts are out of {coverage.total} direct reports each day.</p>
-        <PreviewTable caption={`Daily values · ${reportPeriod}`} columns={tableColumns} rows={teamReportTable} />
+        {coverage.total != null && <p className="mgr-reports__table-note" id={tableHintId}>On-shift counts are out of {coverage.total} direct reports each day.</p>}
+        <PreviewTable caption={reportPeriod ? `Daily values · ${reportPeriod}` : 'Daily values'} columns={tableColumns} rows={teamReportTable} />
       </section>
     </div>
   </ManagerPage>;

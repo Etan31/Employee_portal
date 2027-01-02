@@ -1,7 +1,7 @@
 import { Activity, ArrowRight, BookOpen, ClipboardList, Inbox, Timer } from 'lucide-react';
 import { PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
-import { ROUTES, WORKSPACES } from '../../data/nav.js';
-import { agentName, assignedTickets, flaggedTickets, queues, reportPeriod, summary } from '../../data/sampleSupport.js';
+import { ROUTES } from '../../data/nav.js';
+import { agentName, assignedTickets, flaggedTickets, queues, reportPeriod, summary } from '../../data/workspace/support.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
 import { formatAmount, hasBreakdown, isAmount, textOr } from '../Workspace/dashboardValues.js';
@@ -10,7 +10,6 @@ import { ResolutionTrend } from './ResolutionTrend.jsx';
 import { SlaStatus, SupportPage } from './SupportPage.jsx';
 import './SupportDashboard.css';
 
-const workspace = WORKSPACES.find(({ id }) => id === 'support');
 const routes = {
   queues: ROUTES.find(({ id }) => id === 'support/queues'),
   assigned: ROUTES.find(({ id }) => id === 'support/my-tickets'),
@@ -103,7 +102,7 @@ function AssignedPanel() {
 
 function TrendPanel() {
   return <DashboardPanel id="sdash-analytics" title="Resolution trend" icon={Activity} route={routes.analytics}>
-    <p className="sdash-note">{reportPeriod}</p>
+    {reportPeriod && <p className="sdash-note">{reportPeriod}</p>}
     <ResolutionTrend dashboard />
   </DashboardPanel>;
 }
@@ -116,7 +115,7 @@ export function SupportDashboard({ permissions, state = 'ready' }) {
   const showKnowledge = canAccess(routes.knowledge, permissions);
   const hasWidgets = showSla || showQueues || showAssigned || showAnalytics;
 
-  return <SupportPage title={workspace.label} context={hasWidgets ? undefined : null}
+  return <SupportPage
     className="sdash" state={state} empty="No support activity to show for this period.">
     {(showSla || showQueues) && <div className="sdash-grid">
       {showSla && <SlaPanel />}

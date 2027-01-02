@@ -1,0 +1,141 @@
+.nx-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--nx-sp-5);
+}
+
+.nx-legal-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-sp-2);
+  min-height: 44px;
+  color: var(--nx-primary-600);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.nx-legal-links button:is(:hover, :focus-visible),
+.nx-legal-dialog article a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nx-legal-dialog[open] {
+  --legal-padding: clamp(var(--nx-sp-4), 4vw, var(--nx-sp-5));
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, calc(100% - 32px));
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--nx-fs-md);
+  letter-spacing: normal;
+  box-shadow: var(--nx-shadow-lg);
+}
+
+.nx-legal-dialog .nx-preview-dialog__header {
+  padding: var(--nx-sp-2) var(--nx-sp-3) var(--nx-sp-2) var(--legal-padding);
+  color: var(--nx-ink);
+}
+
+.nx-legal-dialog .nx-preview-dialog__header h2 {
+  line-height: 1.25;
+}
+
+.nx-legal-dialog__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nx-legal-dialog article {
+  padding: var(--nx-sp-4) var(--legal-padding) var(--legal-padding);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--nx-text-soft);
+  line-height: 1.6;
+}
+
+.nx-legal-dialog article[tabindex]:focus-visible {
+  outline: 2px solid var(--nx-focus-ring);
+  outline-offset: -2px;
+}
+
+.nx-legal-dialog__revision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-sp-2) var(--nx-sp-3);
+  font-size: var(--nx-fs-sm);
+}
+
+.nx-legal-dialog__revision span {
+  padding: var(--nx-sp-1) var(--nx-sp-2);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-primary-50);
+  color: var(--nx-primary-700);
+  font-weight: 700;
+}
+
+.nx-legal-dialog h3 {
+  margin-block: var(--nx-sp-5) var(--nx-sp-1);
+  font-size: var(--nx-fs-md);
+  color: var(--nx-ink);
+}
+
+.nx-legal-dialog ul {
+  padding-inline-start: var(--nx-sp-5);
+}
+
+.nx-legal-dialog li + li,
+.nx-legal-dialog p + ul {
+  margin-top: var(--nx-sp-2);
+}
+
+.nx-legal-dialog article a {
+  display: inline-block;
+  padding-block: var(--nx-sp-2);
+  color: var(--nx-primary-700);
+  font-weight: 600;
+}
+
+.nx-legal-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--nx-sp-3) var(--legal-padding);
+  border-top: 1px solid var(--nx-border);
+}
+
+.nx-legal-dialog__actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nx-sp-2);
+  font-size: var(--nx-fs-base);
+}
+
+.nx-legal-links svg,
+.nx-legal-dialog__actions svg {
+  flex: none;
+}
+
+/* Let the action scroll with the text when a fixed footer would crowd it out. */
+@media (max-height: 28em) {
+  .nx-legal-dialog[open] {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .nx-legal-dialog__body {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .nx-legal-dialog article {
+    overflow: visible;
+  }
+}

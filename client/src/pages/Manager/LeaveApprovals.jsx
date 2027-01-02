@@ -4,7 +4,7 @@ import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewForm, PreviewStatus, PreviewTable,
   PreviewTabs, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { pastLeave, pendingLeave } from '../../data/sampleManager.js';
+import { pastLeave, pendingLeave } from '../../data/workspace/manager.js';
 import { dismissRecord } from '../../hooks/useNavigation.js';
 import { ManagerPage } from './ManagerPage.jsx';
 import './LeaveApprovals.css';
@@ -86,7 +86,7 @@ function RejectionForm({ onClose }) {
       </div>
       <div className="mgr-leave__reject-actions">
         <button type="button" className="mgr-button" onClick={onClose}>Cancel</button>
-        <PreviewAction explanation="Decisions are unavailable for sample requests.">
+        <PreviewAction explanation="Submitting a decision is unavailable.">
           {decisions.rejection.command}
         </PreviewAction>
       </div>
@@ -101,12 +101,11 @@ function DecisionConfirmation({ request, decision, onClose }) {
     bodyClassName={rejecting ? 'nx-preview-dialog__body mgr-leave__reject-body' : undefined}>
     <div className="mgr-leave__detail-header">
       <div className="mgr-leave__identity"><strong>{request.name}</strong><span>{request.id}</span></div>
-      <span className="mgr-sample">Sample data</span>
     </div>
     <LeaveRequestFacts request={request} />
     <RequestReason request={request} />
     {rejecting ? <RejectionForm onClose={onClose} /> : <>
-      <PreviewAction explanation="Decisions are unavailable for sample requests.">{command}</PreviewAction>
+      <PreviewAction explanation="Submitting a decision is unavailable.">{command}</PreviewAction>
       <button type="button" className="mgr-button" onClick={onClose}>Cancel</button>
     </>}
   </PreviewDialog>;
@@ -163,7 +162,7 @@ export function LeaveApprovals({ state, initialItemId }) {
     </div>,
   }));
 
-  return <ManagerPage title="Leave Approvals" state={state} empty="No leave requests to review." className="mgr-leave">
+  return <ManagerPage state={state} empty="No leave requests to review." className="mgr-leave">
     <div className="mgr-leave__layout">
       <section className="mgr-panel mgr-leave__queue" aria-labelledby={headingId}>
         <SectionHeading id={headingId} title="Requests" icon={ClipboardList} />

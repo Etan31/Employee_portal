@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, setBrowserTextSize } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const viewports = [[1440, 900], [820, 1024], [390, 844], [320, 640], [568, 320]];
 
-async function checkAccount() {
+async function setLayoutViewport(page, width, height) {
+  await page.setViewportSize({ width, height });
+  // Let a render frame apply the resized viewport before reading layout boxes.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+async function checkAccount(portal) {
   let release;
   const pending = new Promise(resolve => { release = resolve; });
   const session = await openSession(portal, { active: false }, {
@@ -17,7 +23,7 @@ async function checkAccount() {
   });
   const { page, context } = session;
   const cdp = await context.newCDPSession(page);
-  await page.goto(portal.origin + '/#/login');
+  await page.goto(portal.origin + '/#/login', { waitUntil: 'domcontentloaded', timeout: 45_000 });
   const email = page.getByLabel('Email', { exact: true });
   const password = page.getByLabel('Password', { exact: true });
   await email.waitFor();
@@ -43,9 +49,9 @@ async function checkAccount() {
   await page.getByRole('alert').waitFor();
   assert.ok(await page.getByRole('button', { name: 'Log In' }).isEnabled());
   for (const standard of [16, 32]) {
-    await cdp.send('Page.setFontSizes', { fontSizes: { standard } });
+    await setBrowserTextSize(page, cdp, standard);
     for (const [width, height] of viewports) {
-      await page.setViewportSize({ width, height });
+      await setLayoutViewport(page, width, height);
       assert.ok(await page.evaluate(() => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect();
         const email = rect('#email'), password = rect('#password'), submit = rect('[type=submit]');
@@ -61,7 +67,7 @@ async function checkAccount() {
   await context.close();
 }
 
-async function checkWorkload() {
+async function checkWorkload(portal) {
   const session = await openSession(portal, {
     profile: { first_name: 'Wendy', last_name: 'West' },
     permissions: ['dashboard.read', 'manager.workspace', 'task.assign_team', 'notification.read'],
@@ -69,22 +75,21 @@ async function checkWorkload() {
   const { page, context } = session;
   const cdp = await context.newCDPSession(page);
   const longName = 'Willow ' + 'Westbrook'.repeat(5);
-  await page.route('**/data/sampleManager.js*', async route => {
+  await page.route('**/data/workspace/manager.js*', async route => {
     const response = await route.fetch();
     await route.fulfill({ response, body: await response.text() + `
-      team[1] = { ...team[1], name: 'Ada', initials: 'A' };
-      team[2] = { ...team[2], name: ${JSON.stringify(longName)}, initials: 'WW' };
+      team.push({ id: 'a', name: 'Ada', initials: 'A' }, { id: 'b', name: ${JSON.stringify(longName)}, initials: 'WW' });
     ` });
   });
   await session.signIn();
   const rows = page.locator('.mdash-workload li');
   await rows.first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await rows.nth(2).locator('.mdash-workload-name').innerText(), longName);
+  assert.equal(await rows.nth(1).locator('.mdash-workload-name').innerText(), longName);
   for (const standard of [16, 32]) {
-    await cdp.send('Page.setFontSizes', { fontSizes: { standard } });
+    await setBrowserTextSize(page, cdp, standard);
     for (const [width, height] of viewports) {
-      await page.setViewportSize({ width, height });
+      await setLayoutViewport(page, width, height);
       const failures = await rows.evaluateAll(items => items.filter(row => {
         const avatar = row.querySelector('.mdash-avatar');
         const range = document.createRange();
@@ -103,10 +108,8 @@ async function checkWorkload() {
   await context.close();
 }
 
-try {
-  await checkAccount();
-  await checkWorkload();
+test('Sign-in states and workload layout at enlarged text sizes', async ({ portal }) => {
+  await checkAccount(portal);
+  await checkWorkload(portal);
   console.log('PASS sign-in focus, pending and error states, and workload initials at 100% and 200% text');
-} finally {
-  await portal.close();
-}
+});

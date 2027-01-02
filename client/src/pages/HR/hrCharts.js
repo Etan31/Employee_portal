@@ -1,4 +1,4 @@
-import { leaveTrend } from '../../data/sampleHR.js';
+import { leaveTrend } from '../../data/workspace/hr.js';
 import { departmentValues, leaveTypeValues } from './hrValues.js';
 
 const chartColor = token => ({ chart }) => getComputedStyle(chart.canvas).getPropertyValue(token).trim();

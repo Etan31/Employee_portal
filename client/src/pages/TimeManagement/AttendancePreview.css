@@ -17,7 +17,6 @@
 .attendance-preview,
 .attendance-preview-dialog { font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; }
 
-.attendance-preview-page-heading,
 .attendance-preview-trend-heading,
 .attendance-preview-trend-summary,
 .attendance-preview-history-heading {
@@ -28,15 +27,7 @@
   gap: var(--nx-sp-3);
 }
 
-.attendance-preview-page-heading h1 {
-  margin: 0;
-  font-size: clamp(1.75rem, 4.5cqi, 2.375rem);
-  line-height: 1.2;
-  letter-spacing: -.035em;
-  color: var(--nx-ink);
-}
-
-.attendance-preview-page-heading p,
+.attendance-preview-intro,
 .attendance-preview-meta {
   margin: var(--nx-sp-1) 0 0;
   font-size: var(--nx-fs-sm);
@@ -134,8 +125,7 @@
 
 @media (max-height: 480px) {
   .nx-content:has(> .nx-dashboard-grid > .attendance-preview) { padding-top: var(--nx-sp-2); }
-  .nx-content:has(> .nx-dashboard-grid > .attendance-preview) > .nx-shell-breadcrumb { margin-bottom: var(--nx-sp-1); }
-  .attendance-preview-page-heading { gap: var(--nx-sp-1) var(--nx-sp-2); }
+  .nx-content:has(> .nx-dashboard-grid > .attendance-preview) > .nx-page-heading { margin-block-end: var(--nx-sp-2); }
   .attendance-preview-section-tab { margin: var(--nx-sp-2) 0 var(--nx-sp-1); }
 }
 
@@ -393,7 +383,6 @@
 }
 
 @container attendance-preview (max-width: 16rem) {
-  .attendance-preview-page-heading h1 { font-size: var(--nx-fs-xl); }
   .attendance-preview-punches dd { text-wrap: balance; }
   .attendance-preview-punches,
   .attendance-preview-history-table tbody tr { grid-template-columns: minmax(0, 1fr); }

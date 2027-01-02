@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LegalDocuments } from '../../components/LegalDocuments/LegalDocuments.jsx';
 import { supabase } from '../../lib/supabaseClient.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { acceptStaffInvitation } from '../../api/auth.api.js';
@@ -47,5 +48,6 @@ function InvitationSetup({ auth: { user, loading, refreshProfile, signOut } }) {
       </form>
       <button className="nx-workspace__button" disabled={busy} onClick={() => signOut().catch(() => setError('Sign out failed. Please retry.'))}>Sign out</button>
     </>}
+    <LegalDocuments />
   </main>;
 }

@@ -5,11 +5,11 @@ import {
   Activity, ChevronRight, ClipboardList, History, TrendingUp,
 } from 'lucide-react';
 import {
-  LabeledRows, PreviewDialog, PreviewStatus, PreviewTabs, SectionHeading,
+  LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, PreviewTabs, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { WorkspaceChart } from '../../components/WorkspacePreview.jsx';
-import { asOf } from '../../data/sampleAdmin.js';
-import { availabilityDates, availabilityPeriod, healthIncidents, healthJobs, healthServices } from '../../data/sampleAdminHealth.js';
+import { asOf } from '../../data/workspace/admin.js';
+import { availabilityDates, availabilityPeriod, healthIncidents, healthJobs, healthServices } from '../../data/workspace/admin.js';
 import { AdminPage } from './AdminPage.jsx';
 import './SystemHealth.css';
 
@@ -53,6 +53,7 @@ function HealthStatus({ status }) {
 function ServiceSnapshot() {
   return <section className="admin-panel" aria-labelledby="admin-health-services">
     <SectionHeading id="admin-health-services" icon={Activity} title="Service status" />
+    {!healthServices.length && <PreviewFeedback title="No service statuses to show." />}
     <ul className="admin-health__services" role="list">
       {healthServices.map(({ id, name, status, note }) => <li key={id}>
         <h3>{name}</h3>
@@ -65,7 +66,7 @@ function ServiceSnapshot() {
 
 function AvailabilityValues({ service }) {
   return <table className="admin-health__values">
-    <caption className="nx-sr-only">{service.name} availability, {availabilityPeriod} at 10:00 AM PHT</caption>
+    <caption className="nx-sr-only">{service.name} availability, {availabilityPeriod}</caption>
     <thead><tr><th scope="col">Date</th><th scope="col">Availability</th></tr></thead>
     <tbody>{availabilityDates.map(({ date, label }, index) => <tr key={date}>
       <th scope="row"><time dateTime={date}>{label}</time></th>
@@ -75,13 +76,13 @@ function AvailabilityValues({ service }) {
 }
 
 function AvailabilityTrend() {
-  const [selected, setSelected] = useState('notifications');
+  const [selected, setSelected] = useState(healthServices[0]?.id);
   const service = healthServices.find(({ id }) => id === selected);
   const chartData = {
     labels: availabilityDates.map(({ label }) => label),
     datasets: [{
-      label: service.name,
-      data: service.measurements,
+      label: service?.name,
+      data: service?.measurements ?? [],
       borderColor: chartColor('--nx-primary'),
       backgroundColor: chartColor('--nx-primary'),
       borderWidth: 2,
@@ -94,27 +95,30 @@ function AvailabilityTrend() {
 
   return <section className="admin-panel" aria-labelledby="admin-health-trend">
     <SectionHeading id="admin-health-trend" icon={TrendingUp} title="Availability trend" />
-    <p className="admin-health__period">{availabilityPeriod} · Daily samples at 10:00 AM PHT</p>
-    <PreviewTabs tabs={serviceTabs} selected={selected} onSelect={setSelected} />
-    <figure className="admin-health__figure" aria-labelledby="admin-health-figure">
-      <figcaption id="admin-health-figure">
-        <strong>{service.name}</strong>
-        <span>Latest availability <strong>{formatAvailability(service.availability)}</strong></span>
-      </figcaption>
-      <div className="admin-health__trend">
-        <WorkspaceChart className="admin-health__plot">
-          <Line data={chartData} options={chartOptions} role="img"
-            aria-label={`${service.name} availability percentage by date, ${availabilityPeriod}. Exact values follow in the table.`} />
-        </WorkspaceChart>
-        <AvailabilityValues service={service} />
-      </div>
-    </figure>
+    {service && availabilityDates.length ? <>
+      <p className="admin-health__period">{availabilityPeriod}</p>
+      <PreviewTabs tabs={serviceTabs} selected={selected} onSelect={setSelected} />
+      <figure className="admin-health__figure" aria-labelledby="admin-health-figure">
+        <figcaption id="admin-health-figure">
+          <strong>{service.name}</strong>
+          <span>Latest availability <strong>{formatAvailability(service.availability)}</strong></span>
+        </figcaption>
+        <div className="admin-health__trend">
+          <WorkspaceChart className="admin-health__plot">
+            <Line data={chartData} options={chartOptions} role="img"
+              aria-label={`${service.name} availability percentage by date, ${availabilityPeriod}. Exact values follow in the table.`} />
+          </WorkspaceChart>
+          <AvailabilityValues service={service} />
+        </div>
+      </figure>
+    </> : <PreviewFeedback title="No availability measurements to display." />}
   </section>;
 }
 
 function RecentJobs() {
   return <section className="admin-panel" aria-labelledby="admin-health-jobs">
     <SectionHeading id="admin-health-jobs" icon={ClipboardList} title="Recent jobs" />
+    {!healthJobs.length && <PreviewFeedback title="No recent jobs to display." />}
     <ul className="admin-health__jobs" role="list">
       {healthJobs.map(({ name, status, time, dateTime, summary }) => <li key={name}>
         <div className="admin-health__job-name"><h3>{name}</h3><p>{summary}</p></div>
@@ -130,6 +134,7 @@ function RecentJobs() {
 function IncidentHistory({ onOpen }) {
   return <section className="admin-panel" aria-labelledby="admin-health-incidents">
     <SectionHeading id="admin-health-incidents" icon={History} title="Incident history" />
+    {!healthIncidents.length && <PreviewFeedback title="No incidents to display." />}
     <ol className="admin-health__incidents" role="list">
       {healthIncidents.map(incident => <li key={incident.id}>
         <button type="button" aria-haspopup="dialog" onClick={() => onOpen(incident)}>
@@ -147,7 +152,6 @@ function IncidentHistory({ onOpen }) {
 
 function IncidentDetail({ incident, onClose }) {
   return <PreviewDialog title={incident.title} onClose={onClose}>
-    <span className="admin-sample">Sample data</span>
     <LabeledRows rows={[
       ['Service', incident.service],
       ['Status', <HealthStatus status={incident.status} />],
@@ -165,8 +169,8 @@ function IncidentDetail({ incident, onClose }) {
 export function SystemHealth({ state = 'ready' }) {
   const [incident, setIncident] = useState(null);
 
-  return <AdminPage title="System Health" className="admin-health" state={state}
-    empty="No service, job or incident samples to show for this period.">
+  return <AdminPage className="admin-health" state={state}
+    empty="No service, job or incident records to show for this period.">
     <ServiceSnapshot />
     <AvailabilityTrend />
     <div className="admin-health__operations">

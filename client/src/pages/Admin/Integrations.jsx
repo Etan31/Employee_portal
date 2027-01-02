@@ -1,13 +1,13 @@
 import { useId, useState } from 'react';
 import {
-  CalendarDays, ChevronRight, CircleAlert, CircleCheck, Clock3, History, Link2, Mail, Plug, Unlink2,
+  ChevronRight, CircleAlert, CircleCheck, History, Link2, Plug, Unlink2,
 } from 'lucide-react';
 import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm,
   PreviewStatus, PreviewTabs, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { sampleAdminIntegrations } from '../../data/sampleAdminIntegrations.js';
+import { adminIntegrations } from '../../data/workspace/admin.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { AdminPage } from './AdminPage.jsx';
@@ -15,17 +15,15 @@ import { useDetailSelection } from './useDetailSelection.js';
 import './Integrations.css';
 
 const integrationsRoute = ROUTES.find(({ id }) => id === 'admin/integrations');
-const providerIcons = { daymark: Clock3, relayfield: Mail, leafframe: CalendarDays };
 const detailTabs = [
   { id: 'overview', label: 'Overview' },
   { id: 'setup', label: 'Setup' },
   { id: 'history', label: 'Sync history' },
 ];
 
-function ProviderIcon({ provider }) {
-  const Icon = providerIcons[provider.id] ?? Plug;
-  return <span className="admin-integrations__provider-icon" data-provider={provider.id}>
-    <Icon size={20} aria-hidden="true" />
+function ProviderIcon() {
+  return <span className="admin-integrations__provider-icon">
+    <Plug size={20} aria-hidden="true" />
   </span>;
 }
 
@@ -41,15 +39,16 @@ function ProviderCatalog({ selected, panelId, isPhone, onSelect }) {
   return <section className="admin-panel admin-integrations__catalog" aria-labelledby={headingId}>
     <div className="admin-integrations__catalog-heading">
       <SectionHeading id={headingId} icon={Plug} title="Provider catalog" />
-      <span>{sampleAdminIntegrations.length} providers</span>
+      <span>{adminIntegrations.length} providers</span>
     </div>
+    {!adminIntegrations.length && <PreviewFeedback title="There are no integration providers to show." />}
     <ul className="admin-integrations__providers" role="list">
-      {sampleAdminIntegrations.map(provider => <li key={provider.id}>
+      {adminIntegrations.map(provider => <li key={provider.id}>
         <button type="button" className="admin-integrations__provider"
           aria-current={selected === provider || undefined}
           aria-controls={isPhone ? undefined : panelId} aria-haspopup={isPhone ? 'dialog' : undefined}
           onClick={() => onSelect(provider)}>
-          <ProviderIcon provider={provider} />
+          <ProviderIcon />
           <span className="admin-integrations__provider-name">
             <strong>{provider.name}</strong>
             <span>{provider.category}</span>
@@ -137,7 +136,7 @@ function ProviderHistory({ provider }) {
         <SyncEvent event={event} />
       </li>)}
     </ol> : <PreviewFeedback title="No sync history">
-      This provider is disconnected and has no sample syncs.
+      This provider is disconnected and has no sync history.
     </PreviewFeedback>}
   </div>;
 }
@@ -148,19 +147,25 @@ function ProviderDetails({ provider, titleId }) {
 
   return <>
     <header className="admin-integrations__provider-header">
-      {titleId && <ProviderIcon provider={provider} />}
+      {titleId && <ProviderIcon />}
       <div>
-        {titleId && <h2 id={titleId} aria-live="polite">{provider.name}</h2>}
-        <p className="admin-integrations__category">{provider.category}</p>
+        {titleId && <h2 id={titleId} aria-live="polite">{provider?.name ?? 'Provider details'}</h2>}
+        {provider && <p className="admin-integrations__category">{provider.category}</p>}
       </div>
-      <ConnectionStatus provider={provider} />
+      {provider && <ConnectionStatus provider={provider} />}
     </header>
-    <p className="admin-integrations__description">{provider.description}</p>
+    {provider?.description && <p className="admin-integrations__description">{provider.description}</p>}
     <PreviewTabs tabs={detailTabs} selected={tab} onSelect={setTab} />
     <div className="admin-integrations__active-panel">
-      {tab === 'overview' && <ProviderOverview provider={provider} onReview={() => setReviewOpen(true)} />}
-      {tab === 'setup' && <ProviderSetup provider={provider} onReview={() => setReviewOpen(true)} />}
-      {tab === 'history' && <ProviderHistory provider={provider} />}
+      {provider ? <>
+        {tab === 'overview' && <ProviderOverview provider={provider} onReview={() => setReviewOpen(true)} />}
+        {tab === 'setup' && <ProviderSetup provider={provider} onReview={() => setReviewOpen(true)} />}
+        {tab === 'history' && <ProviderHistory provider={provider} />}
+      </> : <PreviewFeedback title={{
+        overview: 'No provider selected.',
+        setup: 'No provider setup available.',
+        history: 'No sync history to display.',
+      }[tab]} />}
     </div>
     {reviewOpen && <ConnectionReview provider={provider} onClose={() => setReviewOpen(false)} />}
   </>;
@@ -172,7 +177,6 @@ function ConnectionReview({ provider, onClose }) {
 
   return <PreviewDialog title={`${command} ${provider.name}?`} variant="confirmation"
     className="nx-preview-dialog nx-preview-dialog--confirmation admin-integrations__dialog" onClose={onClose}>
-    <span className="admin-sample">Sample data</span>
     <LabeledRows rows={[
       ['Current status', <ConnectionStatus provider={provider} />],
       ...provider.scope,
@@ -191,23 +195,22 @@ function ConnectionReview({ provider, onClose }) {
 
 export function Integrations({ state = 'ready' }) {
   const { permissions } = useAuth();
-  const { selected, sheet, isPhone, select, closeSheet } = useDetailSelection(sampleAdminIntegrations[0]);
+  const { selected, sheet, isPhone, select, closeSheet } = useDetailSelection(adminIntegrations[0]);
   const panelId = useId();
   const titleId = useId();
 
   if (!canAccess(integrationsRoute, permissions)) return null;
 
-  return <AdminPage title="Integrations" className="admin-integrations" state={state}
+  return <AdminPage className="admin-integrations" state={state}
     empty="There are no integration providers to show.">
     <div className="admin-integrations__layout">
       <ProviderCatalog selected={isPhone ? sheet : selected} panelId={panelId} isPhone={isPhone} onSelect={select} />
-      {!isPhone && <section className="admin-panel admin-integrations__details" id={panelId} aria-labelledby={titleId}>
-        <ProviderDetails key={selected.id} provider={selected} titleId={titleId} />
+      {(!isPhone || !adminIntegrations.length) && <section className="admin-panel admin-integrations__details" id={panelId} aria-labelledby={titleId}>
+        <ProviderDetails key={selected?.id} provider={selected} titleId={titleId} />
       </section>}
     </div>
     {sheet && <PreviewDialog title={sheet.name} onClose={closeSheet}
       className="nx-preview-dialog admin-integrations__dialog">
-      <span className="admin-sample">Sample data</span>
       <ProviderDetails provider={sheet} />
     </PreviewDialog>}
   </AdminPage>;

@@ -39,7 +39,9 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    try { sessionStorage.removeItem('nx:demoRole'); } catch { /* Obsolete preference never controls authentication. */ }
+    for (const key of ['nx:demoRole', 'nx:demoSession:v1']) {
+      try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
+    }
     let disposed = false;
     let eventReceived = false;
     // Do not await Supabase calls inside its auth event callback (auth lock).

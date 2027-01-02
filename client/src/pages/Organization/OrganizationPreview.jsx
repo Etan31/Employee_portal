@@ -2,7 +2,6 @@ import { useId, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, Building2, ChevronRight, CircleAlert, ContactRound, ListTree, Network } from 'lucide-react';
 import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { sampleOrganization } from '../../data/sampleOrganization.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { useReportingScope } from './useReportingScope.js';
@@ -128,20 +127,20 @@ function ReportingExplorer({ branches, onDetail }) {
   useLayoutEffect(() => {
     if (viewportRef.current) viewportRef.current.scrollTop = 0;
   }, [view, viewportRef]);
-  if (!branch) return <OrganizationFeedback state="empty" />;
 
-  const members = (manager ? manager.reports : branch.roots) ?? [];
-  const departmentName = branch.department.name;
+  const members = (manager ? manager.reports : branch?.roots) ?? [];
+  const departmentName = branch?.department.name;
   const managerName = manager?.person.name;
   const title = managerName ? `Direct reports for ${managerName}` : departmentName;
   const listLabel = manager ? title : `Reporting roles in ${departmentName}`;
-  const context = manager ? `${departmentName} · ${peopleLabel(members.length)}` : peopleLabel(branch.headcount);
+  const context = manager ? `${departmentName} · ${peopleLabel(members.length)}` : peopleLabel(branch?.headcount);
 
   return <>
     <div className="org-preview-toolbar">
       <div className="org-preview-picker">
         <label htmlFor={`${panelId}-department`}>Department</label>
-        <select id={`${panelId}-department`} value={branch.department.id} onChange={event => selectDepartment(event.target.value)}>
+        <select id={`${panelId}-department`} value={branch?.department.id ?? ""} disabled={!branch} onChange={event => selectDepartment(event.target.value)}>
+          {!branch && <option value="">No departments available</option>}
           {branches.map(({ department, headcount }) => <option value={department.id} key={department.id}>
             {department.name} · {peopleLabel(headcount)}
           </option>)}
@@ -150,24 +149,26 @@ function ReportingExplorer({ branches, onDetail }) {
       <OrganizationTabs id={panelId} selected={view} onSelect={setView} />
     </div>
     <div id={panelId} className="org-preview-scope" data-layout={view} role="tabpanel" aria-labelledby={`${panelId}-${view}`}>
-      <header className="org-preview-scope-heading">
-        {manager && <div className="org-preview-path" role="group" aria-label="Reporting path">
-          <button type="button" onClick={goBack}>
-            <ArrowLeft size={16} aria-hidden="true" />Back to {parent?.person.name ?? departmentName}
-          </button>
-          {parent && <button type="button" onClick={goToDepartment}>Department overview</button>}
-        </div>}
-        <h3 id={headingId} ref={headingRef} tabIndex={-1}>{title}</h3>
-        <p className="org-preview-scope-context">{context}</p>
-        {!manager && branch.notice && <p className="org-preview-notice"><CircleAlert size={17} aria-hidden="true" />{branch.notice}</p>}
-      </header>
-      {members.length > 0 ? <div ref={viewportRef} className="org-preview-viewport" role="region" aria-labelledby={headingId} tabIndex={0}>
-        {view === 'chart' ? <ReportingChart branch={branch} manager={manager} members={members}
-          label={listLabel} onReports={openReports} onDetail={onDetail} />
-          : <ReportingMembers members={members} label={listLabel} showReporting={!manager}
-            className={manager ? 'org-preview-members org-preview-members--indented' : 'org-preview-members'}
-            onReports={openReports} onDetail={onDetail} />}
-      </div> : <PreviewFeedback title="No people to show">No reporting information is available for this department.</PreviewFeedback>}
+      {branch ? <>
+        <header className="org-preview-scope-heading">
+          {manager && <div className="org-preview-path" role="group" aria-label="Reporting path">
+            <button type="button" onClick={goBack}>
+              <ArrowLeft size={16} aria-hidden="true" />Back to {parent?.person.name ?? departmentName}
+            </button>
+            {parent && <button type="button" onClick={goToDepartment}>Department overview</button>}
+          </div>}
+          <h3 id={headingId} ref={headingRef} tabIndex={-1}>{title}</h3>
+          <p className="org-preview-scope-context">{context}</p>
+          {!manager && branch.notice && <p className="org-preview-notice"><CircleAlert size={17} aria-hidden="true" />{branch.notice}</p>}
+        </header>
+        {members.length > 0 ? <div ref={viewportRef} className="org-preview-viewport" role="region" aria-labelledby={headingId} tabIndex={0}>
+          {view === 'chart' ? <ReportingChart branch={branch} manager={manager} members={members}
+            label={listLabel} onReports={openReports} onDetail={onDetail} />
+            : <ReportingMembers members={members} label={listLabel} showReporting={!manager}
+              className={manager ? 'org-preview-members org-preview-members--indented' : 'org-preview-members'}
+              onReports={openReports} onDetail={onDetail} />}
+        </div> : <PreviewFeedback title="No people to show">No reporting information is available for this department.</PreviewFeedback>}
+      </> : <OrganizationFeedback state="empty" />}
     </div>
   </>;
 }
@@ -176,7 +177,6 @@ function WorkDetail({ node, onClose }) {
   const { person } = node;
   return <PreviewDialog title={person.name} onClose={onClose} variant="drawer"
     className="nx-preview-dialog nx-preview-dialog--drawer org-preview-detail">
-    <span className="org-preview-sample">Sample data</span>
     <p className="org-preview-detail-title">{person.title ?? 'Title unavailable'}</p>
     <h3>Work details</h3>
     <LabeledRows rows={[
@@ -193,8 +193,8 @@ function WorkDetail({ node, onClose }) {
 const feedback = {
   empty: ['No reporting lines to show', 'Departments and reporting relationships would appear here.'],
   skeleton: ['Loading organization structure', 'Reporting relationships would appear here.'],
-  error: ['Organization could not be displayed', 'Reporting relationships are unavailable in this example.'],
-  unavailable: ['Organization structure unavailable', 'No reporting information is available in this example.'],
+  error: ['Organization could not be displayed', 'Reporting relationships are unavailable.'],
+  unavailable: ['Organization structure unavailable', 'No reporting information is available.'],
 };
 
 function OrganizationFeedback({ state }) {
@@ -205,26 +205,22 @@ function OrganizationFeedback({ state }) {
   </div>;
 }
 
-// Exceptional states render in isolation during review. The route renders populated content.
-export function OrganizationPreview({ canViewDetails = false, state = 'populated', organization = sampleOrganization }) {
+// Review states can be rendered in isolation.
+export function OrganizationPreview({ canViewDetails = false, organization, state = organization?.branches?.length ? 'populated' : 'empty' }) {
   const [selectedNode, setSelectedNode] = useState(null);
   const populated = state === 'populated';
 
   return <div className="org-preview-page">
-    <header className="org-preview-page-heading">
-      <h1>Organization</h1>
-      <p>Explore teams and see who reports to whom.</p>
-    </header>
+    <p className="org-preview-intro">Explore teams and see who reports to whom.</p>
     <section className="org-preview-structure" aria-labelledby="org-preview-heading">
       <div className="org-preview-structure-heading">
         <SectionHeading id="org-preview-heading" icon={Network} title="Reporting structure" />
-        <span className="org-preview-sample">Sample data</span>
       </div>
-      {populated ? <>
-        <dl className="org-preview-summary" aria-label="Organization summary">
+      {populated || state === 'empty' ? <>
+        {organization?.summary?.length > 0 && <dl className="org-preview-summary" aria-label="Organization summary">
           {organization.summary.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-        <ReportingExplorer branches={organization.branches} onDetail={canViewDetails ? setSelectedNode : undefined} />
+        </dl>}
+        <ReportingExplorer branches={organization?.branches ?? []} onDetail={canViewDetails ? setSelectedNode : undefined} />
       </> : <OrganizationFeedback state={state} />}
     </section>
     {populated && canViewDetails && selectedNode && <WorkDetail node={selectedNode} onClose={() => setSelectedNode(null)} />}

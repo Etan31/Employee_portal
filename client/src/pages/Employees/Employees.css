@@ -6,9 +6,7 @@
   color: var(--nx-ink);
   font: var(--nx-fs-base)/1.6 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
-.edir-page-heading { margin: var(--nx-sp-1) 0 var(--nx-sp-5); }
-.edir-page-heading h1 { font-size: var(--nx-fs-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
-.edir-page-heading > p { margin-top: var(--nx-sp-2); color: var(--nx-text-soft); }
+.edir-intro { margin-block-end: var(--nx-sp-5); color: var(--nx-text-soft); }
 .edir-directory { background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-lg); }
 .edir-roster-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--nx-sp-3); padding: var(--nx-sp-5); }
 .edir-roster-tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--nx-sp-3); margin-left: auto; }

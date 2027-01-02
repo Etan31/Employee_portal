@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CalendarDays, ChevronRight, ClipboardList, FilePenLine, HeartPulse, SlidersHorizontal, UserRound } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { sampleLeaveBalance } from '../../data/sampleLeave.js';
-import { sampleHRLeavePolicies } from '../../data/sampleHRLeavePolicies.js';
+import { leaveBalance } from '../../data/workspace/time.js';
+import { hrLeavePolicies } from '../../data/workspace/hr.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { HRPage } from './HRPage.jsx';
@@ -28,9 +28,10 @@ function PolicyCatalog({ selectedId, rulesId, onSelect }) {
 
   return <section className="hr-panel" aria-labelledby={headingId}>
     <SectionHeading id={headingId} title="Leave types" icon={ClipboardList} />
-    <p className="hr-leave-policies__period">{sampleLeaveBalance.period}</p>
+    {!hrLeavePolicies.length && <PreviewFeedback title="No leave policies to display." />}
+    <p className="hr-leave-policies__period">{leaveBalance?.period}</p>
     <ul className="hr-leave-policies__catalog" role="list">
-      {sampleHRLeavePolicies.map(policy => {
+      {hrLeavePolicies.map(policy => {
         const Icon = icons[policy.id] ?? CalendarDays;
         return <li key={policy.id}>
           <button type="button" className="hr-leave-policies__type"
@@ -86,7 +87,6 @@ function PolicyChangeDialog({ policy, onClose }) {
   const { label, proposal, capHours, accrualHours, negativeBalance } = policy;
 
   return <PreviewDialog title="Proposed policy change" onClose={onClose}>
-    <span className="hr-sample">Sample data</span>
     <PreviewForm>
       <PreviewField label="Leave type" value={label} />
       <PreviewField label="Proposed effective date" value={proposal.effectiveDate.label} />
@@ -110,7 +110,7 @@ export function LeavePolicies({ state = 'ready' }) {
   const [reviewing, setReviewing] = useState(false);
   const rulesId = useId();
   const rulesSection = useRef(null);
-  const policy = selected ?? sampleHRLeavePolicies[0];
+  const policy = selected ?? hrLeavePolicies[0];
 
   useEffect(() => {
     if (selected) rulesSection.current?.focus();
@@ -118,11 +118,15 @@ export function LeavePolicies({ state = 'ready' }) {
 
   if (!canAccess(leavePoliciesRoute, permissions)) return null;
 
-  return <HRPage title="Leave Policies" state={state} empty="No leave policies to display." className="hr-leave-policies">
+  return <HRPage state={state} empty="No leave policies to display." className="hr-leave-policies">
     <div className="hr-leave-policies__layout">
-      <PolicyCatalog selectedId={policy.id} rulesId={rulesId} onSelect={setSelected} />
-      <PolicyRules id={rulesId} sectionRef={rulesSection} policy={policy} onOpenChange={() => setReviewing(true)} />
+      <PolicyCatalog selectedId={policy?.id} rulesId={rulesId} onSelect={setSelected} />
+      {policy ? <PolicyRules id={rulesId} sectionRef={rulesSection} policy={policy} onOpenChange={() => setReviewing(true)} /> :
+        <section className="hr-panel" aria-labelledby={`${rulesId}-heading`}>
+          <SectionHeading id={`${rulesId}-heading`} title="Effective rules" icon={SlidersHorizontal} />
+          <LabeledRows rows={['Effective date', 'Monthly accrual', 'Balance cap', 'Negative balance'].map(label => [label])} />
+        </section>}
     </div>
-    {reviewing && policy.proposal && <PolicyChangeDialog policy={policy} onClose={() => setReviewing(false)} />}
+    {reviewing && policy?.proposal && <PolicyChangeDialog policy={policy} onClose={() => setReviewing(false)} />}
   </HRPage>;
 }

@@ -2,16 +2,16 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { DayPicker } from '@daypicker/react';
 import { CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { LabeledRows, PreviewDialog, PreviewOptions, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
-import { sampleAttendanceWeek } from '../../data/sampleAttendance.js';
-import { team } from '../../data/sampleManager.js';
-import { managerCalendarWeek, shiftDate } from '../../data/sampleManagerCalendar.js';
+import { team } from '../../data/workspace/manager.js';
+import { shiftDate } from '../../data/workspace/calendar.js';
+import { managerCalendarWeek } from './managerCalendar.js';
 import { ManagerPage } from './ManagerPage.jsx';
 import ScrollableMonthGrid from '../../components/ScrollableMonthGrid.jsx';
 import './TeamCalendar.css';
 
 const people = team.map(member => member.name);
 const dateLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
-const snapshotDate = new Date(sampleAttendanceWeek.businessDate);
+const snapshotDate = new Date();
 const pickerLabels = {
   labelDayButton(date, modifiers, options, dateLib) {
     const label = dateLib.format(date, 'EEEE, MMMM d, yyyy');
@@ -153,7 +153,6 @@ function AbsenceDetail({ absence, onClose }) {
   return <PreviewDialog title="Approved absence" onClose={onClose}>
     <div className="mcal-detail-meta">
       <PreviewStatus tone="positive">{absence.status}</PreviewStatus>
-      <span className="mgr-sample">Sample data</span>
     </div>
     <LabeledRows rows={[
       ['Team member', absence.name],
@@ -165,11 +164,11 @@ function AbsenceDetail({ absence, onClose }) {
 }
 
 export function TeamCalendar({ state } = {}) {
-  const [date, setDate] = useState('2026-12-21');
+  const [date, setDate] = useState(() => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Manila' }).format(new Date()));
   const [absence, setAbsence] = useState(null);
   const week = managerCalendarWeek(date);
 
-  return <ManagerPage title="Team Calendar" state={state} empty="No approved leave or holidays for this interval."
+  return <ManagerPage state={state} empty="No approved leave or holidays for this interval."
     context="Direct reports · Philippine Time (PHT)" className="mcal-page">
     <div className="mcal-toolbar">
       <div className="mcal-toolbar-period">

@@ -3,11 +3,11 @@ import {
   ArrowUpRight, ChevronRight, CircleAlert, CircleHelp, Clock3, Flag, History, TimerOff,
 } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, SectionHeading,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { flaggedTickets, summary, unknownTickets } from '../../data/sampleSupport.js';
+import { flaggedTickets, summary, unknownTickets } from '../../data/workspace/support.js';
 import { dismissRecord } from '../../hooks/useNavigation.js';
-import { escalationTimeline, timelineTicket } from '../../data/sampleSupportEscalations.js';
+import { escalationTimeline, timelineTicket } from '../../data/workspace/support.js';
 import { SlaStatus, SupportPage } from './SupportPage.jsx';
 import './SlaEscalations.css';
 
@@ -28,7 +28,7 @@ function RiskSummary() {
   return <dl className="support-sla__counts" aria-label="SLA snapshot counts">
     {riskTotals.map(({ label, value, icon: Icon, tone }) => <div key={label} data-tone={tone}>
       <dt>{label}</dt>
-      <dd>{value}<span className="support-sla__count-icon"><Icon size={18} aria-hidden="true" /></span></dd>
+      <dd>{value ?? 'Unavailable'}<span className="support-sla__count-icon"><Icon size={18} aria-hidden="true" /></span></dd>
     </div>)}
   </dl>;
 }
@@ -66,6 +66,7 @@ function RiskTickets({ title, icon, tickets, onOpen, initialItemId }) {
   const headingId = useId();
   return <section className="support-panel support-sla__tickets" aria-labelledby={headingId}>
     <SectionHeading id={headingId} title={title} icon={icon} />
+    {!tickets.length && <PreviewFeedback title="No tickets to show." />}
     <ul className="support-sla__ticket-list" role="list">
       {tickets.map(ticket => <RiskTicketRow key={ticket.id} ticket={ticket} onOpen={onOpen}
         linked={ticket.id === initialItemId} />)}
@@ -77,13 +78,14 @@ function EscalationTimeline() {
   const headingId = useId();
   return <section className="support-panel support-sla__timeline" aria-labelledby={headingId}>
     <SectionHeading id={headingId} title="Escalation timeline" icon={History} />
-    <div className="support-sla__timeline-ticket">
+    {timelineTicket && <div className="support-sla__timeline-ticket">
       <div>
         <span>{timelineTicket.id} · {timelineTicket.queue}</span>
         <h3>{timelineTicket.subject}</h3>
       </div>
       <SlaStatus ticket={timelineTicket} />
-    </div>
+    </div>}
+    {!escalationTimeline.length && <PreviewFeedback title="No escalations to display." />}
     <ol className="support-sla__events" role="list">
       {escalationTimeline.map(event => <li key={event.title} data-tone={event.tone}>
         <time dateTime={event.dateTime}>{event.time}</time>
@@ -96,7 +98,6 @@ function EscalationTimeline() {
 
 function EscalationConfirmation({ ticket, onClose }) {
   return <PreviewDialog title="Escalation preview" variant="confirmation" onClose={onClose}>
-    <span className="support-sample">Sample data</span>
     <p>Escalating this ticket would flag it for priority review by the {ticket.queue} queue.</p>
     <LabeledRows rows={[
       ['Ticket', ticket.id],
@@ -115,7 +116,6 @@ function RiskDetail({ ticket, onClose }) {
   const canPreview = !escalated && (ticket.sla === 'At risk' || ticket.sla === 'Breached');
 
   return <PreviewDialog title={ticket.subject} onClose={onClose} variant="drawer">
-    <span className="support-sample">Sample data</span>
     <div className="support-sla__detail-risk">
       <div>
         <span className="support-sla__meta-label">{ticket.id}</span>
@@ -150,8 +150,8 @@ export function SlaEscalations({ state = 'ready', initialItemId }) {
     setTicket(null);
   }
 
-  return <SupportPage title="SLAs & Escalations" className="support-sla" state={state}
-    empty="There are no flagged tickets or unknown SLA examples to show.">
+  return <SupportPage className="support-sla" state={state}
+    empty="There are no flagged tickets or tickets without SLA data to show.">
     <RiskSummary />
     <div className="support-sla__layout">
       <div className="support-sla__ticket-panels">

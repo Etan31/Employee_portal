@@ -3,9 +3,9 @@ import {
   CalendarDays, ChevronRight, CircleAlert, ClipboardList, Clock3, FileClock, Wallet, X,
 } from 'lucide-react';
 import { ROUTES } from '../../data/nav.js';
-import { sampleAttendanceCorrections, sampleAttendanceWeek } from '../../data/sampleAttendance.js';
-import { sampleLeaveBalance, sampleLeaveRequests } from '../../data/sampleLeave.js';
-import { sampleAssignedTasks } from '../../data/sampleTasks.js';
+import { attendanceCorrections, attendanceWeek } from '../../data/workspace/time.js';
+import { leaveBalance, leaveRequests } from '../../data/workspace/time.js';
+import { assignedTasks } from '../../data/workspace/tasks.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
 import { canAccess } from '../../utils/access.js';
@@ -16,7 +16,7 @@ const HoursChart = lazy(() => import('./EmployeeHoursChart.jsx'));
 const timeRoute = ROUTES.find(({ id }) => id === 'time-management');
 const leaveRoute = { ...timeRoute, route: `${timeRoute.route}?section=leave` };
 const taskRoute = ROUTES.find(({ id }) => id === 'task-box');
-const pendingRequests = [...sampleLeaveRequests, ...sampleAttendanceCorrections];
+const pendingRequests = [...leaveRequests, ...attendanceCorrections];
 const feedback = {
   empty: 'No activity to show for this period.',
   skeleton: 'Loading your dashboard…',
@@ -93,11 +93,11 @@ function WeeklyHours({ week }) {
 }
 
 function AttendancePanel() {
-  const { shift } = sampleAttendanceWeek;
+  const shift = attendanceWeek?.shift;
   return <section className="edash-panel edash-panel--attendance" aria-labelledby="edash-attendance-title">
     <PanelHeading icon={Clock3} title="Shift & attendance" id="edash-attendance-title"
       route={timeRoute} linkLabel="Time management" />
-    <div className="edash-shift">
+    {shift && <div className="edash-shift">
       <div className="edash-shift-layout">
         <div className="edash-shift-schedule">
           <div>
@@ -111,16 +111,17 @@ function AttendancePanel() {
           <div><dt>Clock-out</dt><dd>{shift.clockOut ?? 'Not recorded'}</dd></div>
         </dl>
       </div>
-    </div>
-    <WeeklyHours week={sampleAttendanceWeek} />
+    </div>}
+    {attendanceWeek ? <WeeklyHours week={attendanceWeek} /> : <PreviewFeedback title="No attendance records" />}
   </section>;
 }
 
 function LeavePanel() {
-  const { date, dateLabel, totalHours, types } = sampleLeaveBalance;
+  const { date, dateLabel, totalHours, types = [] } = leaveBalance ?? {};
   return <section className="edash-panel edash-panel--leave" aria-labelledby="edash-leave-title">
     <PanelHeading icon={Wallet} title="Leave balances" id="edash-leave-title"
       route={leaveRoute} linkLabel="View leave" />
+    {leaveBalance ? <>
     <div className="edash-leave-total">
       <p className="edash-muted">Available on <time dateTime={date}>{dateLabel}</time></p>
       <p><strong>{totalHours}</strong> <span>hours</span></p>
@@ -129,6 +130,7 @@ function LeavePanel() {
       <dt>{type.label}</dt><dd>{type.hours} <span>h</span></dd>
     </div>)}</dl>
     <p className="edash-leave-note">Balances reflect approved leave.</p>
+    </> : <PreviewFeedback title="No leave balances to show" />}
   </section>;
 }
 
@@ -153,7 +155,7 @@ function ActivityPanel({ id, icon, title, route, linkLabel, rows, empty, onOpen 
 function ActivityDetail({ item, route, onClose }) {
   return <PreviewDialog className="edash-detail" bodyClassName="edash-detail-body" onClose={onClose}
     header={() => <header className="edash-detail-header">
-      <p className="edash-detail-id">{item.id} <span aria-hidden="true">·</span> Sample data</p>
+      <p className="edash-detail-id">{item.id}</p>
       <button type="button" className="edash-detail-close" aria-label="Close details" onClick={onClose}>
         <X size={21} aria-hidden="true" />
       </button>
@@ -175,23 +177,17 @@ export default function EmployeeDashboard({ state = 'ready' }) {
   const hasContent = canViewTime || canViewTasks;
 
   return <div className="edash">
-    <header className="edash-header">
-      <div>
-        <h1 className="nx-welcome-card__title">Employee dashboard</h1>
-        {hasContent && <p className="edash-date">
-          <CalendarDays size={16} aria-hidden="true" />
-          <time dateTime={sampleAttendanceWeek.businessDate}>{sampleAttendanceWeek.dateLabel}</time>
-          <span aria-hidden="true">·</span><span>{sampleAttendanceWeek.timeZoneLabel}</span>
-        </p>}
-      </div>
-      {hasContent && <span className="edash-sample">Sample data</span>}
-    </header>
+    {canViewTime && attendanceWeek && <p className="edash-date">
+      <CalendarDays size={16} aria-hidden="true" />
+      <time dateTime={attendanceWeek.businessDate}>{attendanceWeek.dateLabel}</time>
+      <span aria-hidden="true">·</span><span>{attendanceWeek.timeZoneLabel}</span>
+    </p>}
     {!hasContent ? <p className="edash-panel edash-empty">No dashboard modules have been assigned to your account.</p>
       : feedback[state] ? <PreviewFeedback kind={state} title={feedback[state]} />
       : <div className="edash-grid">
       {canViewTime && <><AttendancePanel /><LeavePanel /></>}
       {canViewTasks && <ActivityPanel id="edash-tasks-title" icon={ClipboardList} title="Assigned tasks"
-        route={taskRoute} linkLabel="Task Box" rows={sampleAssignedTasks} empty="No assigned tasks."
+        route={taskRoute} linkLabel="Task Box" rows={assignedTasks} empty="No assigned tasks."
         onOpen={item => setDetail({ item, route: taskRoute })} />}
       {canViewTime && <ActivityPanel id="edash-requests-title" icon={FileClock} title="Pending requests"
         rows={pendingRequests} empty="No requests awaiting review."

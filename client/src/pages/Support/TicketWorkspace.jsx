@@ -69,14 +69,13 @@ export function TicketWorkspace({ tickets, title, children, initialItemId }) {
     setSelection(null);
   }
 
-  if (!ticket) return <PreviewFeedback title="No tickets to show." />;
   return <div className="support-tickets" data-detail={Boolean(selection)}>
     <section className="support-panel support-tickets__list" aria-labelledby={id}>
       <SectionHeading icon={Tickets} title={title} id={id} />
-      <ul role="list">{tickets.map(row => <TicketRow key={row.id} ticket={row} selected={row === ticket}
-        detailId={`${id}-detail`} linkedRow={row.id === initialItemId ? linkedRow : undefined} onSelect={selectTicket} />)}</ul>
+      {ticket ? <ul role="list">{tickets.map(row => <TicketRow key={row.id} ticket={row} selected={row === ticket}
+        detailId={`${id}-detail`} linkedRow={row.id === initialItemId ? linkedRow : undefined} onSelect={selectTicket} />)}</ul> : <PreviewFeedback title="No tickets to show." />}
     </section>
-    <article id={`${id}-detail`} className="support-panel support-tickets__detail" aria-labelledby={`${id}-subject`}>
+    {ticket && <article id={`${id}-detail`} className="support-panel support-tickets__detail" aria-labelledby={`${id}-subject`}>
       <header className="support-tickets__header">
         <button type="button" className="support-tickets__back" onClick={backToTickets}>
           <ArrowLeft size={16} aria-hidden="true" /> Back to tickets
@@ -91,6 +90,6 @@ export function TicketWorkspace({ tickets, title, children, initialItemId }) {
         {children(ticket)}
       </header>
       <PublicTicketThread description={ticket.description} messages={ticket.publicMessages ?? []} />
-    </article>
+    </article>}
   </div>;
 }

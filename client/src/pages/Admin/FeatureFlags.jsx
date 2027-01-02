@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 import { ArrowRight, ChevronRight, Flag, History } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewForm, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { sampleAdminFlagGroups } from '../../data/sampleAdminFlags.js';
+import { adminFlagGroups } from '../../data/workspace/admin.js';
 import { AdminPage } from './AdminPage.jsx';
 import './FeatureFlags.css';
 
@@ -56,7 +56,6 @@ function FlagRow({ flag, switchHint, onDetails, onReview }) {
 function FlagDetails({ flag, onClose }) {
   return <PreviewDialog title={flag.name} onClose={onClose} variant="drawer"
     className="nx-preview-dialog nx-preview-dialog--drawer admin-flags__dialog">
-    <span className="admin-sample">Sample data</span>
     <p className="admin-flags__intro">{flag.description}</p>
     <LabeledRows rows={[
       ['Flag key', <code>{flag.id}</code>],
@@ -80,7 +79,6 @@ function RolloutReview({ flag, onClose }) {
 
   return <PreviewDialog title={`Review rollout for ${flag.name}`} onClose={onClose} variant="confirmation"
     className="nx-preview-dialog nx-preview-dialog--confirmation admin-flags__dialog admin-flags__review">
-    <span className="admin-sample">Sample data</span>
     <p className="admin-flags__intro"><strong>{proposal.title}</strong></p>
     <p className="admin-flags__date">Proposed date <time dateTime={proposal.date}>{proposal.dateLabel}</time></p>
     <dl className="admin-flags__comparison">
@@ -111,13 +109,14 @@ export function FeatureFlags({ state = 'ready' }) {
   const [dialog, setDialog] = useState(null);
   const onClose = () => setDialog(null);
 
-  return <AdminPage title="Feature Flags" className="admin-flags" state={state} empty="No feature flags in this catalog.">
+  return <AdminPage className="admin-flags" state={state} empty="No feature flags in this catalog.">
     <section className="admin-panel admin-flags__catalog" aria-labelledby={heading}>
       <div className="admin-flags__catalog-header">
         <SectionHeading icon={Flag} title="Flag catalog" id={heading} />
         <p id={switchHint}>Recorded states are read-only in this preview.</p>
       </div>
-      {sampleAdminFlagGroups.map(group => <section key={group.id} aria-labelledby={`${heading}-${group.id}`}>
+      {!adminFlagGroups.length && <PreviewFeedback title="No feature flags in this catalog." />}
+      {adminFlagGroups.map(group => <section key={group.id} aria-labelledby={`${heading}-${group.id}`}>
         <h3 className="admin-flags__group" id={`${heading}-${group.id}`}>{group.title}</h3>
         <ul className="admin-flags__list" role="list">
           {group.flags.map(flag => <FlagRow key={flag.id} flag={flag} switchHint={switchHint}

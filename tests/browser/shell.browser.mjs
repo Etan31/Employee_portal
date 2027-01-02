@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, waitForDashboardHeading } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const focused = element => element.evaluate(node => node === document.activeElement);
 const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const heading = (page, name) => page.getByRole('heading', { name, exact: true });
@@ -49,33 +49,33 @@ async function checkEnlargedHeader(page, search, bell) {
   await page.setViewportSize({ width: 1440, height: 960 });
 }
 
-async function verifyShell() {
+async function verifyShell(portal) {
   const session = await openSession(portal, { permissions: [
     'dashboard.read', 'hr.workspace', 'employee.read_private', 'manager.workspace', 'team.read',
     'support.workspace', 'ticket.assigned', 'profile.self', 'preferences.self', 'directory.read', 'notification.read',
   ] });
   const { page } = session;
   await session.signIn();
-  await heading(page, 'HR Administration').waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
   await page.getByRole('link', { name: 'Skip to main content' }).press('Enter');
   assert.ok(await focused(page.getByRole('main')));
   const sidebar = page.getByLabel('Sidebar workspace', { exact: true });
   const workspace = page.getByLabel('Workspace', { exact: true });
   assert.deepEqual(await sidebar.locator('option').evaluateAll(items => items.map(item => item.value)), ['hr', 'manager', 'support', 'employee']);
   await sidebar.selectOption('manager');
-  await heading(page, 'Manager Workspace').waitFor();
+  await waitForDashboardHeading(page, 'Manager Workspace');
   assert.equal(await workspace.inputValue(), 'manager');
   await workspace.selectOption('support');
-  await heading(page, 'Support Operations').waitFor();
+  await waitForDashboardHeading(page, 'Support Operations');
   assert.equal(await sidebar.inputValue(), 'support');
   await page.reload();
-  await heading(page, 'Support Operations').waitFor();
+  await waitForDashboardHeading(page, 'Support Operations');
   assert.equal(await sidebar.inputValue(), 'support');
   await workspace.selectOption('employee');
-  await heading(page, 'Employee dashboard').waitFor();
+  await waitForDashboardHeading(page);
   assert.equal(new URL(page.url()).hash, '#/dashboard');
   await workspace.selectOption('hr');
-  await heading(page, 'HR Administration').waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
   assert.equal(await page.getByLabel('Demo role').count(), 0);
   const active = page.locator('.nx-sidebar [aria-current="page"]');
   assert.equal(await active.getAttribute('href'), '#/dashboard');
@@ -84,15 +84,13 @@ async function verifyShell() {
   await button(page, 'Expand sidebar').click();
   const search = button(page, 'Search pages and people');
   const results = await checkDisclosure(page, search, 'Search pages and people', 'Close search preview');
-  assert.equal(await results.getByLabel('Search example').isEditable(), false);
-  assert.equal(await results.getByText('Accounts', { exact: true }).count(), 0);
-  await results.getByText('Maya Chen', { exact: true }).waitFor();
+  await results.getByText('Search unavailable').waitFor();
   await button(page, 'Close search preview').click();
   assert.ok(await focused(search));
-  const bell = button(page, /^Notifications,/);
+  const bell = button(page, 'Notifications');
   await checkEnlargedHeader(page, search, bell);
   const notices = await checkDisclosure(page, bell, 'Notifications', 'Close notifications');
-  assert.ok(await button(notices, 'Mark all read').isDisabled());
+  await notices.getByText('No notifications').waitFor();
   await notices.getByRole('link', { name: 'Notification settings' }).click();
   await heading(page, 'Settings').waitFor();
   assert.equal(await notices.count(), 0);
@@ -131,14 +129,14 @@ async function verifyShell() {
   }
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.getByRole('link', { name: 'Nexus dashboard' }).click();
-  await heading(page, 'HR Administration').waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
   await session.assertIsolation();
-  await checkSharedControls(session);
+  await checkSharedControls(portal, session);
   await session.assertIsolation();
   await session.context.close();
 }
 
-async function checkSharedControls({ page, requests: serviceRequests }) {
+async function checkSharedControls(portal, { page, requests: serviceRequests }) {
   const { origin } = portal;
   const callsBeforeFixture = serviceRequests.length;
   await page.goto(`${origin}/tests/fixtures/shell-controls.html`);
@@ -163,7 +161,7 @@ async function checkSharedControls({ page, requests: serviceRequests }) {
     !(path.endsWith('/get_access_context') && method === 'POST') && !(path === '/auth/v1/user' && method === 'GET')), [], 'local shared controls do not write to services');
 }
 
-async function verifyPartialAccess() {
+async function verifyPartialAccess(portal) {
   const permissions = ['admin.workspace', 'system.health', 'team.read', 'dashboard.read'];
   const session = await openSession(portal, { permissions }, {
     respond({ path }) {
@@ -172,9 +170,9 @@ async function verifyPartialAccess() {
   });
   const { page, requests } = session;
   await session.signIn();
-  await heading(page, 'System Administration').waitFor();
+  await waitForDashboardHeading(page, 'System Administration');
   assert.equal(await page.getByRole('region', { name: 'Isolated demo session' }).count(), 0);
-  const bell = button(page, /^Notifications,/);
+  const bell = button(page, 'Notifications');
   assert.equal(await bell.count(), 0);
   await button(page, 'Search pages and people').click();
   const results = page.getByRole('region', { name: 'Search pages and people' });
@@ -188,16 +186,14 @@ async function verifyPartialAccess() {
   session.setAccess({ permissions: [...permissions, 'notification.read'] });
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await bell.click();
-  assert.ok(await button(page, 'Mark all read').isDisabled());
+  await page.getByText('No notifications').waitFor();
   assert.equal(await page.getByRole('link', { name: 'Notification settings' }).count(), 0);
   await session.assertIsolation();
   await session.context.close();
 }
 
-try {
-  await verifyShell();
-  await verifyPartialAccess();
+test('Workspace navigation, header controls and sign-out', async ({ portal }) => {
+  await test.step('Navigate workspaces and use shared header controls', () => verifyShell(portal));
+  await test.step('Enforce partial grants and recover when sign-out fails', () => verifyPartialAccess(portal));
   console.log('PASS workspace selection, navigation, keyboard, F04/F05, partial grants and failed sign-out');
-} finally {
-  await portal.close();
-}
+});

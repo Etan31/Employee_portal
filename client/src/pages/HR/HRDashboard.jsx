@@ -1,11 +1,11 @@
 import { lazy, useState } from 'react';
 import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, GitBranch, Users, Wallet } from 'lucide-react';
 import { LabeledRows, MetricRow, PreviewDialog, PreviewFeedback, PreviewStatus, SectionHeading } from '../../components/PreviewUI.jsx';
-import { ROUTES, WORKSPACES } from '../../data/nav.js';
+import { ROUTES } from '../../data/nav.js';
 import {
   activeHeadcount, asOf, attendanceSummary, leavePeriod, leaveTotal,
   lifecycleStages, requestStatusTones, requestSummary, workRecordsById,
-} from '../../data/sampleHR.js';
+} from '../../data/workspace/hr.js';
 import { canAccess } from '../../utils/access.js';
 import { DashboardList } from '../Workspace/DashboardList.jsx';
 import { formatAmount, hasBreakdown, isAmount, textOr } from '../Workspace/dashboardValues.js';
@@ -16,7 +16,6 @@ import './HRDashboard.css';
 
 const HeadcountChart = lazy(() => import('./HeadcountChart.jsx'));
 
-const workspace = WORKSPACES.find(({ id }) => id === 'hr');
 const routes = {
   people: ROUTES.find(({ id }) => id === 'hr/employees'),
   lifecycle: ROUTES.find(({ id }) => id === 'hr/lifecycle'),
@@ -72,7 +71,7 @@ function HeadcountPanel() {
 
 function LifecyclePanel() {
   return <DashboardPanel id="hrdash-lifecycle" icon={GitBranch} title="Employee lifecycle" route={routes.lifecycle}>
-    <p className="hrdash-note">Onboarding and offboarding cases · As of {asOf}</p>
+    {asOf && <p className="hrdash-note">Onboarding and offboarding cases · As of {asOf}</p>}
     {lifecycleStages?.length ? <dl className="hrdash-stages">
       {lifecycleStages.map((stage, index) =>
         <MetricRow key={index} label={textOr(stage?.label, 'Stage unavailable')} value={formatAmount(stage?.count)} />)}
@@ -102,7 +101,7 @@ function ReviewPanel({ id, icon, title, route, context, metric, total, unit, row
 
 function LeavePanel() {
   return <DashboardPanel id="hrdash-leave" icon={Wallet} title="Leave distribution" route={routes.reports}>
-    <p className="hrdash-note">{leavePeriod} · All departments</p>
+    {leavePeriod && <p className="hrdash-note">{leavePeriod} · All departments</p>}
     <p className="hrdash-metric">{isAmount(leaveTotal)
       ? <><strong>{formatAmount(leaveTotal)}</strong> approved leave {leaveTotal === 1 ? 'hour' : 'hours'}</>
       : 'Approved leave hours unavailable'}</p>
@@ -133,7 +132,7 @@ export function HRDashboard({ permissions, state = 'ready' }) {
   const permittedTools = tools.filter(route => canAccess(route, permissions));
   const hasWidgets = showPeople || showLifecycle || showAttendance || showLeave || showRequests;
 
-  return <HRPage title={workspace.label} context={hasWidgets ? `As of ${asOf}` : null}
+  return <HRPage context={hasWidgets && asOf ? `As of ${asOf}` : null}
     state={state} empty="No HR activity to show for this period." className="hrdash">
     {(showPeople || showLifecycle) && <div className="hrdash-overview">
       {showPeople && <HeadcountPanel />}
@@ -147,10 +146,10 @@ export function HRDashboard({ permissions, state = 'ready' }) {
         empty="No attendance exceptions to show." detailTitle="Attendance exception" onOpen={setDetail} />}
       {showLeave && <LeavePanel />}
       {showRequests && <ReviewPanel id="hrdash-requests" icon={ClipboardList} title="Open cases"
-        route={routes.requests} context={`As of ${asOf}`} metric={requestSummary?.open}
+        route={routes.requests} context={asOf} metric={requestSummary?.open}
         total={requestSummary?.total} rows={requestSummary?.cases} toRow={requestRow}
         unit={`open of ${formatAmount(requestSummary?.total)} ${requestSummary?.total === 1 ? 'case' : 'cases'}`}
-        empty="No HR request examples to show." detailTitle="HR request" onOpen={setDetail} />}
+        empty="No HR requests to show." detailTitle="HR request" onOpen={setDetail} />}
     </div>}
     {permittedTools.length > 0 && <section className="hr-panel hrdash-panel" aria-labelledby="hrdash-tools">
       <SectionHeading id="hrdash-tools" title="Workspace tools" className="hrdash-heading" />
@@ -167,7 +166,6 @@ export function HRDashboard({ permissions, state = 'ready' }) {
       </a>
     </footer>}
     {detail && canAccess(detail.route, permissions) && <PreviewDialog title={detail.title} onClose={() => setDetail(null)}>
-      <span className="hr-sample">Sample data</span>
       <LabeledRows rows={detail.fields} />
       <RecordLink className="hrdash-link" route={detail.route} itemId={detail.id} />
     </PreviewDialog>}

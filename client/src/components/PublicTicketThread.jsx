@@ -37,7 +37,7 @@ export function PublicTicketThread({ description, messages = [], children }) {
           })}
         </ol>
       ) : (
-        <PreviewFeedback title="No replies yet">Public messages for this sample ticket would appear here.</PreviewFeedback>
+        <PreviewFeedback title="No replies yet">Public replies will appear here.</PreviewFeedback>
       )}
     </section>
   </>;

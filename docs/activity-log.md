@@ -341,3 +341,24 @@ routine change records; create separate reports only when explicitly requested.
 - Connected dashboard links to permitted records, including Task Box and Time Management, and fixed narrow layouts, keyboard focus and recovery across the five workspaces.
 - Moved identity requests behind the server so API keys stay out of the browser while account sessions and permission checks continue to work.
 - Retired unused pages, assets and simulation code from the client. Consolidated workspace, access and review guidance in the README and separated current tests from earlier business-flow checks.
+
+## 2026-12-30 — Work email password recovery
+
+- Replaced the HR email link with a responsive request, inbox and password reset flow using the existing Supabase identity gateway.
+- Kept recovery credentials out of normal portal sessions and added browser tests for expired links, retries and fresh sign-in.
+
+## 2026-12-30 — Account directory invitations
+
+- Added **Invite user** to the directory for administrators with invitation access. They can search pending HR requests, check the recipient and send a setup link.
+- Kept sample records separate from live requests and covered permission checks, preview mode, delivery retries and existing invitation recovery.
+- Added an access role selector and migration 011. Each new account receives one audited role, and granting a role other than Employee requires role assignment permission.
+
+## 2026-12-31 - Employee privacy notice and terms
+
+- Added a privacy overview, full notice and separate Terms of Use to sign-in, account setup and Settings. Reading them preserves form entries and leaves account confirmation unchanged.
+- Separated public company settings and document revisions from the shared reader.
+
+## 2026-12-31 - Account undo countdown
+
+- Added **Settings → Undo** and a reusable countdown banner. The selected duration follows the account across devices and roles. Migration 012 protects newer edits from stale Undo actions.
+- Documented [SOLID development practices](feature-development.md) for future features and roles. Added coverage for custom and overlapping roles, revocation, keyboard and touch use, expiry, failed saves and changes on another device.

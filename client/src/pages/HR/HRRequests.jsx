@@ -1,10 +1,10 @@
 import { useId, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, ClipboardList, Inbox } from 'lucide-react';
 import {
-  LabeledRows, PreviewDialog, PreviewOptions, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewDialog, PreviewFeedback, PreviewOptions, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { requestStatusTones, requestSummary } from '../../data/sampleHR.js';
-import { hrRequestCases, requestCategoryOptions, requestStatusOptions } from '../../data/sampleHRRequests.js';
+import { requestStatusTones, requestSummary } from '../../data/workspace/hr.js';
+import { hrRequestCases, requestCategoryOptions, requestStatusOptions } from '../../data/workspace/hr.js';
 import { dismissRecord } from '../../hooks/useNavigation.js';
 import { HRPage } from './HRPage.jsx';
 import './HRRequests.css';
@@ -22,14 +22,15 @@ function RequestQueue({ selected, onOpen, initialCase }) {
   return <section className="hr-panel hr-requests__queue" aria-labelledby={headingId}>
     <SectionHeading id={headingId} icon={Inbox} title="Request queue" />
     <dl className="hr-requests__counts" aria-label="Queue summary">
-      <div><dt>Open</dt><dd>{requestSummary.open}</dd></div>
-      <div><dt>Closed</dt><dd>{requestSummary.closed}</dd></div>
-      <div><dt>Total</dt><dd>{requestSummary.total}</dd></div>
+      <div><dt>Open</dt><dd>{requestSummary.open ?? 'Unavailable'}</dd></div>
+      <div><dt>Closed</dt><dd>{requestSummary.closed ?? 'Unavailable'}</dd></div>
+      <div><dt>Total</dt><dd>{requestSummary.total ?? 'Unavailable'}</dd></div>
     </dl>
     <div className="hr-requests__options" role="group" aria-label="Queue options">
       <PreviewOptions label="Category" options={requestCategoryOptions} />
       <PreviewOptions label="Status" options={requestStatusOptions} />
     </div>
+    {!hrRequestCases.length && <PreviewFeedback title="There are no HR requests to show." />}
     <ul className="hr-requests__cases" role="list">
       {hrRequestCases.map(request => <li key={request.id}>
         <button type="button" className="hr-button hr-requests__case" aria-current={request === selected || undefined}
@@ -94,7 +95,6 @@ export function HRRequests({ state = 'ready', initialItemId }) {
   const initialCase = hrRequestCases.find(request => request.id === initialItemId);
   const [selected, setSelected] = useState(initialCase ?? hrRequestCases[0]);
   const [sheetOpen, setSheetOpen] = useState(Boolean(initialCase));
-  const pageState = state === 'ready' && !selected ? 'empty' : state;
 
   function openCase(request) {
     setSelected(request);
@@ -106,18 +106,17 @@ export function HRRequests({ state = 'ready', initialItemId }) {
     setSheetOpen(false);
   }
 
-  return <HRPage title="HR Requests" state={pageState}
+  return <HRPage state={state}
     empty="There are no HR requests to show." className="hr-requests">
-    {selected && <div className="hr-requests__layout">
+    <div className="hr-requests__layout">
       <RequestQueue selected={selected} onOpen={openCase} initialCase={initialCase} />
       <section className="hr-panel hr-requests__detail" ref={inlineDetail} aria-labelledby={detailId}>
         <SectionHeading id={detailId} icon={ClipboardList} title="Case details" />
-        <CaseDetails request={selected} />
+        {selected ? <CaseDetails request={selected} /> : <PreviewFeedback title="No case selected." />}
       </section>
-    </div>}
+    </div>
     {sheetOpen && selected && <PreviewDialog title={selected.subject} onClose={closeCase}
       className="nx-preview-dialog hr-requests__sheet">
-      <span className="hr-sample">Sample data</span>
       <CaseDetails request={selected} showSubject={false} />
     </PreviewDialog>}
   </HRPage>;

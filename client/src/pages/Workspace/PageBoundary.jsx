@@ -19,7 +19,6 @@ function PageLoad({ label, dashboard, failed = false }) {
 
   const error = dashboard ? 'This dashboard could not load.' : 'This page could not load.';
   return <div className="nx-workspace-load">
-    {failed && <h1>{label}</h1>}
     <PreviewFeedback kind={failed ? 'error' : 'skeleton'} title={failed ? error : `Loading ${label}…`}>
       {(failed || slow) && 'Check your connection and reload, or open another page from the menu.'}
     </PreviewFeedback>

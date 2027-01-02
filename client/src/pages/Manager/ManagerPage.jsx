@@ -1,5 +1,4 @@
 import { WorkspacePreview } from '../../components/WorkspacePreview.jsx';
-import { snapshot } from '../../data/sampleManager.js';
 
 export { WorkspaceChart as ManagerChart } from '../../components/WorkspacePreview.jsx';
 
@@ -9,7 +8,7 @@ const feedback = {
   unavailable: 'Team information is unavailable for this period.',
 };
 
-export function ManagerPage({ context = snapshot, className = '', ...props }) {
+export function ManagerPage({ context, className = '', ...props }) {
   return <WorkspacePreview {...props} className={`mgr-page ${className}`}
-    context={context} feedback={feedback} sampleClass="mgr-sample" />;
+    context={context} feedback={feedback} />;
 }

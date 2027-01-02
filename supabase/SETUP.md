@@ -14,7 +14,7 @@ In the new project's SQL Editor, create a query, paste all of supabase/bootstrap
 and run it once. It runs in a transaction and creates roles, profiles, notifications,
 and office_location_history, with RLS and automatic profile creation.
 
-Apply migrations 006 through 010 in order. See [RBAC setup](../docs/RBAC.md) for the first administrator after 006 and [identity deployment](../docs/identity-foundation.md#deploy-in-order) for staff migration, eligibility and later steps. Skip historical schemas and example policy scripts. After 006, `user_roles` controls assignments. Newly created identities need explicit provisioning.
+Apply migrations 006 through 012 in order. See [RBAC setup](../docs/RBAC.md) for the first administrator after 006 and [identity deployment](../docs/identity-foundation.md#deploy-in-order) for staff migration, eligibility and later steps. Skip historical schemas and example policy scripts. After 006, `user_roles` controls assignments. Newly created identities need explicit provisioning.
 
 ## 3. Configure local authentication
 

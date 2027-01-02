@@ -3,21 +3,25 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
 /** Own a loopback-only Vite server per suite with an isolated session namespace. */
-export async function startPortal() {
+export async function startPortal(runnerBrowser) {
   const server = await createServer({
     envDir: false,
     define: { 'import.meta.env.AUTH_STORAGE_KEY': JSON.stringify('sb-nexus-auth-token') },
     server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false, watch: null },
     logLevel: 'error',
   });
-  let browser;
+  let browser = runnerBrowser;
   const close = async () => {
-    try { await browser?.close(); } finally { await server.close(); }
+    try {
+      if (!runnerBrowser) await browser?.close();
+    } finally {
+      await server.close();
+    }
   };
   try {
     await server.listen();
     const origin = new URL(server.resolvedUrls.local[0]).origin;
-    browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+    browser ??= await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
     return { browser, origin, close };
   } catch (error) {
     await close();
@@ -30,6 +34,19 @@ const accessRpc = '/rest/v1/rpc/get_access_context';
 const sessionRoutes = new Set([
   'POST /auth/v1/token', 'GET /auth/v1/user', 'POST /auth/v1/logout', 'POST ' + accessRpc,
 ]);
+
+export async function waitForDashboardHeading(page, parent = 'Employee portal') {
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb', exact: true });
+  await breadcrumb.getByText(parent, { exact: true }).waitFor();
+  await breadcrumb.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }).waitFor();
+}
+
+export async function setBrowserTextSize(page, client, standard) {
+  await client.send('Page.setFontSizes', { fontSizes: { standard } });
+  // Chromium can acknowledge the preference before the renderer applies it.
+  await page.waitForFunction(size => getComputedStyle(document.documentElement).fontSize === size, `${standard}px`);
+  await page.evaluate(() => document.fonts.ready);
+}
 
 /** Supply synthetic identity responses. The real guard and route registry run in the app. */
 export async function openSession({ browser, origin }, initialAccess, options = {}) {
@@ -45,12 +62,20 @@ export async function openSession({ browser, origin }, initialAccess, options = 
   const requests = [], errors = [], violations = [];
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
+  page.setDefaultNavigationTimeout(45000);
   page.on('pageerror', error => errors.push(error.message));
   page.on('filechooser', () => violations.push('Unexpected file picker'));
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
     const method = request.method();
+    if (url.origin === origin && method === 'GET' && url.pathname === '/api/protected/invitations/directory') {
+      if (request.headers().authorization !== 'Bearer test-token' || request.headers().apikey) {
+        violations.push('Account directory request must use the current bearer token');
+        return route.abort();
+      }
+      return route.fulfill({ json: { configured: false } });
+    }
     if (url.origin === origin && url.pathname.startsWith(gateway + '/')) {
       const path = url.pathname.slice(gateway.length);
       requests.push({ path, method });
@@ -80,7 +105,7 @@ export async function openSession({ browser, origin }, initialAccess, options = 
     return route.abort();
   });
   const signIn = async (target = 'login') => {
-    await page.goto(origin + '/#/' + target);
+    await page.goto(origin + '/#/' + target, { waitUntil: 'domcontentloaded' });
     await page.getByLabel('Email', { exact: true }).fill(user.email);
     await page.getByLabel('Password', { exact: true }).fill('fixture-password');
     await page.getByRole('button', { name: 'Log In', exact: true }).click();

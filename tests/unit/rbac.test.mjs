@@ -1,4 +1,4 @@
-import { test, before, after } from 'node:test';
+import { afterAll, beforeAll, test } from '@jest/globals';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
@@ -18,7 +18,7 @@ async function context(name) {
   const { rows } = await db.query('SELECT public.get_access_context() AS access');
   return rows[0].access;
 }
-before(async () => {
+beforeAll(async () => {
   await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
     CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY, email text, raw_user_meta_data jsonb DEFAULT '{}'::jsonb);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -43,7 +43,7 @@ before(async () => {
   await db.query('DELETE FROM public.user_roles WHERE user_id = $1', [ids.unassigned]);
   await db.query("INSERT INTO public.notifications(user_id, title) VALUES ($1, 'Private notice')", [ids.inactive]);
 });
-after(async () => db.close());
+afterAll(async () => db.close());
 
 test('all five existing roles migrate to explicit grants and correct homes', async () => {
   for (const [role, route] of Object.entries({admin:'#/dashboard', employee:'#/dashboard', manager:'#/dashboard', hr_administrator:'#/dashboard', support_agent:'#/dashboard'})) {

@@ -6,8 +6,6 @@ import {
 import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus,
 } from '../../components/PreviewUI.jsx';
-import { sampleMyProfile } from '../../data/samplePeople.js';
-import { sampleProfileDetails } from '../../data/sampleProfile.js';
 import './Profile.css';
 
 const profileTabs = [
@@ -20,14 +18,12 @@ function ProfileDialog({ view, person, personal, onClose }) {
   const editing = view === 'edit';
   return <PreviewDialog title={editing ? 'Edit personal information preview' : 'Work contact preview'} onClose={onClose}
     className="nx-preview-dialog mprofile-dialog">
-    <p className="mprofile-sample">Sample data</p>
-    <p className="mprofile-dialog-intro">Fictional details for {person.name}. These are separate from your signed-in account.</p>
     {editing ? <PreviewForm>
       <p className="mprofile-note">All fields are read-only. Contact HR through your usual internal channel to request an update.</p>
       <div className="mprofile-fields">
         <PreviewField label="Preferred name" value={personal.preferredName} />
-        <PreviewField label="Personal email" value={personal.email} hint="Example address only." />
-        <PreviewField label="Mobile phone" value={personal.phone} hint="Fictional phone number." />
+        <PreviewField label="Personal email" value={personal.email} />
+        <PreviewField label="Mobile phone" value={personal.phone} />
         <PreviewField label="Pronouns" value={personal.pronouns} />
         <PreviewField label="Date of birth" value={personal.birthDate} />
         <PreviewField label="Home address" value={personal.address} />
@@ -43,22 +39,21 @@ function ProfileDialog({ view, person, personal, onClose }) {
 
 function DocumentDialog({ document, person, onClose }) {
   return <PreviewDialog title={document.title} onClose={onClose} className="nx-preview-dialog mprofile-dialog">
-    <p className="mprofile-sample">Sample data</p>
     <p className="mprofile-dialog-intro">{document.description} No personal document or file is loaded.</p>
     <LabeledRows rows={[
-      ['Example employee', person.name], ['Category', document.category], ['Version', document.version],
+      ['Employee', person.name], ['Category', document.category], ['Version', document.version],
       ['Issued on', <time dateTime={document.date}>{document.dateLabel}</time>],
     ]} />
-    <PreviewAction explanation="Downloading is unavailable in this preview. This example has no attached file.">Download document</PreviewAction>
+    <PreviewAction explanation="Downloading is unavailable in this preview.">Download document</PreviewAction>
     <button type="button" className="mprofile-button mprofile-button--secondary mprofile-dialog-done" onClick={onClose}>Close preview</button>
   </PreviewDialog>;
 }
 
 function WorkProfileFeedback({ state }) {
   const messages = {
-    empty: ['No sample work profile', 'A work profile would appear here. Contact HR if your employment details are missing.'],
-    error: ['Work profile could not be displayed', 'Employment details are unavailable in this example. Contact HR for help.'],
-    unavailable: ['Work profile unavailable', 'Employment information is not available in this example. Your signed-in account is shown above.'],
+    empty: ['No work profile to display', 'A work profile would appear here. Contact HR if your employment details are missing.'],
+    error: ['Work profile could not be displayed', 'Employment details are unavailable. Contact HR for help.'],
+    unavailable: ['Work profile unavailable', 'Employment information is unavailable. Your signed-in account is shown above.'],
     skeleton: ['Loading work profile', 'Employment and work contact details would appear here.'],
   };
   const [title, description] = messages[state];
@@ -80,13 +75,13 @@ function WorkPersonalPanel({ person, personal, onOpenContact }) {
       <section className="mprofile-panel" aria-labelledby="mprofile-personal-title">
         <h3 id="mprofile-personal-title"><UserRound size={19} aria-hidden="true" />Personal details</h3>
         {personal ? <>
-          <p className="mprofile-note">Fictional personal information for this sample profile.</p>
+          <p className="mprofile-note">Contact HR to update your personal information.</p>
           <LabeledRows rows={[
             ['Preferred name', personal.preferredName], ['Pronouns', personal.pronouns],
             ['Personal email', personal.email], ['Mobile phone', personal.phone],
             ['Date of birth', personal.birthDate], ['Home address', personal.address],
           ]} />
-        </> : <PreviewFeedback kind="unavailable" title="Personal details unavailable">No personal information is included for this example.</PreviewFeedback>}
+        </> : <PreviewFeedback kind="unavailable" title="Personal details unavailable">Contact HR if your details are missing.</PreviewFeedback>}
       </section>
     </div>
     <div className="mprofile-side">
@@ -110,25 +105,25 @@ function WorkPersonalPanel({ person, personal, onOpenContact }) {
 
 function EmergencyPanel({ contacts }) {
   return <div className="mprofile-tab-content">
-    <header className="mprofile-section-heading"><h3>Emergency contacts</h3><p>Fictional contacts for this sample profile. No calls or messages can be sent.</p></header>
+    <header className="mprofile-section-heading"><h3>Emergency contacts</h3><p>Keep your emergency contacts up to date.</p></header>
     {contacts.length ? <ul className="mprofile-contact-grid">{contacts.map(contact => <li className="mprofile-panel" key={contact.id}>
       <div className="mprofile-contact-heading"><h4>{contact.name}</h4><PreviewStatus>{contact.priority}</PreviewStatus></div>
       <LabeledRows rows={[
         ['Relationship', contact.relationship], ['Phone', contact.phone], ['Email', contact.email],
       ]} />
-    </li>)}</ul> : <PreviewFeedback title="No emergency contacts">No emergency contacts are included in this example.</PreviewFeedback>}
+    </li>)}</ul> : <PreviewFeedback title="No emergency contacts">Contact HR to add an emergency contact.</PreviewFeedback>}
     <p className="mprofile-note"><Info size={16} aria-hidden="true" />Contact HR through your usual internal channel to update an emergency contact.</p>
   </div>;
 }
 
 function DocumentsPanel({ documents, onOpen }) {
   return <div className="mprofile-tab-content">
-    <header className="mprofile-section-heading"><h3>Documents</h3><p>Example employment and HR document records. No personal files are loaded.</p></header>
+    <header className="mprofile-section-heading"><h3>Documents</h3><p>Your employment and HR documents.</p></header>
     {documents.length ? <ul className="mprofile-documents">{documents.map(document => <li key={document.id}>
       <span className="mprofile-document-icon"><FileText size={21} aria-hidden="true" /></span>
       <div className="mprofile-document-copy"><h4>{document.title}</h4><p>{document.version}<span aria-hidden="true"> · </span><time dateTime={document.date}>{document.dateLabel}</time></p></div>
       <button type="button" className="mprofile-button mprofile-button--secondary" aria-label={`View details for ${document.title}`} aria-haspopup="dialog" onClick={() => onOpen(document)}>View details</button>
-    </li>)}</ul> : <PreviewFeedback title="No documents">No document records are included in this example.</PreviewFeedback>}
+    </li>)}</ul> : <PreviewFeedback title="No documents">Contact HR if a document is missing.</PreviewFeedback>}
     <p className="mprofile-note">Uploading and downloading are unavailable in this preview.</p>
   </div>;
 }
@@ -145,7 +140,7 @@ function observeTabLayout(list) {
 
 // Exceptional states are for isolated review renders, never runtime state switches.
 // The real route supplies account context only from Auth and gates the entire view.
-export function ProfilePreview({ account, person = sampleMyProfile, details = sampleProfileDetails[person.id], state = 'populated' }) {
+export function ProfilePreview({ account, person, details, state = person ? 'populated' : 'empty' }) {
   const [view, setView] = useState(null);
   const [selectedTab, setSelectedTab] = useState('work-personal');
   const tabsId = useId();
@@ -167,10 +162,7 @@ export function ProfilePreview({ account, person = sampleMyProfile, details = sa
   }
 
   return <div className="mprofile-page">
-    <header className="mprofile-page-heading">
-      <h1>My profile</h1>
-      <p>Explore work and personal details, emergency contacts, and HR documents.</p>
-    </header>
+    <p className="mprofile-intro">Explore work and personal details, emergency contacts, and HR documents.</p>
 
     <section className="mprofile-account" aria-labelledby="mprofile-account-name">
       <span className="mprofile-account-icon"><UserRound size={24} aria-hidden="true" /></span>
@@ -184,11 +176,10 @@ export function ProfilePreview({ account, person = sampleMyProfile, details = sa
 
     <section className="mprofile-work" aria-labelledby="mprofile-work-title">
       <header className="mprofile-work-heading">
-        <div><h2 id="mprofile-work-title">Fictional work profile</h2><p>Illustrative profile details, separate from your account.</p></div>
-        <span className="mprofile-sample">Sample data</span>
+        <div><h2 id="mprofile-work-title">Work profile</h2></div>
       </header>
-      {state !== 'populated' ? <WorkProfileFeedback state={state} /> : <>
-        <div className="mprofile-subject">
+      {state !== 'populated' && state !== 'empty' ? <WorkProfileFeedback state={state} /> : <>
+        {person && <div className="mprofile-subject">
           <span className="mprofile-subject-avatar"><UserRound size={24} aria-hidden="true" /></span>
           <div className="mprofile-subject-copy">
             <div className="mprofile-subject-name"><p className="mprofile-person">{person.name}</p><PreviewStatus tone="positive">{person.employmentStatus}</PreviewStatus></div>
@@ -203,7 +194,7 @@ export function ProfilePreview({ account, person = sampleMyProfile, details = sa
             <button type="button" className="mprofile-button mprofile-button--secondary" aria-haspopup="dialog" onClick={() => setView({ kind: 'edit' })}><PencilLine size={16} aria-hidden="true" />Edit personal info</button>
             <p>Read-only preview</p>
           </div>}
-        </div>
+        </div>}
         <div ref={observeTabLayout} className="mprofile-tabs" role="tablist" aria-label="Profile sections">{profileTabs.map((tab, index) => {
           const Icon = tab.icon;
           const count = tab.id === 'emergency' ? contacts.length : tab.id === 'documents' ? documents.length : null;
@@ -216,7 +207,9 @@ export function ProfilePreview({ account, person = sampleMyProfile, details = sa
         })}</div>
         {profileTabs.map(tab => <div key={tab.id} role="tabpanel" id={`${tabsId}-panel-${tab.id}`} aria-labelledby={`${tabsId}-tab-${tab.id}`} hidden={selectedTab !== tab.id} tabIndex={0}>
           {selectedTab === tab.id && (tab.id === 'work-personal'
-            ? <WorkPersonalPanel person={person} personal={personal} onOpenContact={() => setView({ kind: 'contact' })} />
+            ? (person
+              ? <WorkPersonalPanel person={person} personal={personal} onOpenContact={() => setView({ kind: 'contact' })} />
+              : <WorkProfileFeedback state="empty" />)
             : tab.id === 'emergency' ? <EmergencyPanel contacts={contacts} />
               : <DocumentsPanel documents={documents} onOpen={document => setView({ kind: 'document', document })} />)}
         </div>)}

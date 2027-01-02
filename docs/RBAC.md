@@ -10,6 +10,10 @@ The portal uses Supabase Auth for identity and database permissions for access. 
 
 **After 009:** apply `supabase/migrations/010_attendance_leave.sql` once. It adds the attendance/leave schema, RLS, RPCs and the `leave.approve_fallback` capability. It seeds leave types, policies, a fallback approver and opening paid balances once; later edits are not overwritten on retry.
 
+**After 010** apply [011_invitation_roles.sql](../supabase/migrations/011_invitation_roles.sql) before deploying the invitation API. Existing grants stay unchanged. New invitations assign a single initial role and require `role.assign` for roles other than Employee.
+
+**After 011** apply [012_undo_countdown.sql](../supabase/migrations/012_undo_countdown.sql) once. All current staff roles already have `preferences.self`. Include this grant when adding future staff roles. One account keeps one countdown across role changes. The access context reads the duration and revision. Only `set_undo_countdown` can change them for the current authenticated user.
+
 Successful login uses `#/dashboard` for all roles. Dashboard content is selected from current permissions; users with multiple authorized workspaces can switch them without changing the URL. A permitted requested feature destination takes precedence after login. Feature routes require both their workspace-entry capability and their action capability. No role directory appears in feature URLs.
 
 1. Back up the database and inspect existing roles and identity-table policies. Apply the entire `supabase/migrations/006_rbac.sql` in Supabase SQL Editor before deploying this client/API. Do not rerun `bootstrap.sql` on an existing project.
@@ -35,6 +39,8 @@ The migration deliberately replaces all existing policies on `profiles`, `roles`
 
 ## Routes and enforcement
 
+Follow the [SOLID development guide](feature-development.md) when adding or changing a role or feature. Verify custom and concurrent assignments, including removal of the final qualifying grant.
+
 - `#/dashboard` is the shared home. Features use URLs such as `#/accounts`, `#/roles-permissions`, `#/employee-records`, `#/leave-approvals` and `#/queues`. Role directories are no longer registered. Employee self-service is available at `#/my-dashboard` and through the dashboard workspace selector.
 - `ProtectedRoute` checks authentication and resolved database grants before mounting a page. It waits for access resolution, sends anonymous visitors to login, and renders 403 for denied access. `route` applies the central registry policy; optional `requiredRoles` checks any matching role code and `requiredPermissions` requires every listed capability. The outer application guard requires a valid session; each registered page has a separate explicit policy.
 - Accounts, role assignments and security audit are permission-gated previews. Test writes through the API and database checks. See the [route registry](../client/src/data/nav.js) for current grants.
@@ -48,8 +54,8 @@ New roles require a unique `roles.code`, `role_permissions` rows, and `user_role
 
 ## Validation
 
-- `pnpm run test:rbac`: real PostgreSQL migration/RLS tests using PGlite, plus API middleware tests.
-- `pnpm run test:rbac:browser` uses Playwright and intercepted identity responses on a temporary local Vite port. See the [full test guide](../README.md#verification).
+- `pnpm test:rbac` runs the Jest unit and integration suite, including PostgreSQL migration and RLS checks using PGlite and API middleware tests. Use `pnpm test:report tests/unit/rbac.test.mjs` to run just the RBAC migration file and open its HTML report.
+- `pnpm run test:rbac:browser` uses Playwright Test and intercepted identity responses on a temporary local Vite port. Review the terminal output or open the HTML report with `pnpm test:browser:report`. See the [full test guide](../README.md#verification).
 - `pnpm run build`: production client build.
 
 Check the deployed migration level against the [deployment checklist](identity-foundation.md#deploy-in-order). Local tests do not confirm deployed provider settings.

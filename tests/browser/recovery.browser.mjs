@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { preview } from 'vite';
 import { ROUTES } from '../../client/src/data/nav.js';
-import { exportedAuthorizationFixture } from '../helpers/exported-authorization.mjs';
+import { test } from '../helpers/browser-test.mjs';
 import { openSession } from '../helpers/portal-browser.mjs';
 
 // Exercise actual hashed route chunks from pnpm build, with only identity and
 // the selected network failure intercepted. All guards run in the compiled SPA.
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
-const origin = new URL(server.resolvedUrls.local[0]).origin;
-let browser, fixture;
 const heading = (page, name) => page.getByRole('heading', { level: 1, name, exact: true });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const sidebar = (page, path) => page.locator(`nav a[href="#/${path}"]`);
@@ -17,11 +12,7 @@ const hash = page => new URL(page.url()).hash;
 const error = page => page.getByRole('alert').filter({ hasText: 'This page could not load.' });
 const focused = target => target.evaluate(node => document.activeElement === node);
 
-async function sessionFor(role) {
-  return openSession({ browser, origin }, await fixture.accessFor(role));
-}
-
-async function blockedDownload(role, path, chunk, title) {
+async function blockedDownload(sessionFor, role, path, chunk, title) {
   const session = await sessionFor(role);
   const { page } = session;
   const route = ROUTES.find(item => item.route === '#/' + path);
@@ -40,7 +31,7 @@ async function blockedDownload(role, path, chunk, title) {
   const shell = await page.locator('.nx-layout').elementHandle();
   await page.clock.install();
   await sidebar(page, path).press('Enter');
-  const status = page.getByRole('status').filter({ hasText: 'Loading ' + route.label });
+  const status = page.getByRole('status').filter({ hasText: 'Loading ' + title });
   await status.waitFor({ state: 'attached' });
   await page.clock.fastForward(10001);
   await button(page, 'Reload page').waitFor();
@@ -49,7 +40,7 @@ async function blockedDownload(role, path, chunk, title) {
   await error(page).waitFor();
   assert.ok(blocked);
   await page.unroute(asset);
-  await heading(page, route.label).waitFor();
+  await heading(page, title).waitFor();
   assert.equal(await sidebar(page, path).getAttribute('aria-current'), 'page');
   assert.equal(await page.locator('main h1').count(), 1);
   assert.doesNotMatch(await page.locator('main').innerText(), /assets\/|TypeError|Sample data|503/);
@@ -76,7 +67,8 @@ async function blockedDownload(role, path, chunk, title) {
   await button(page, 'Reload page').press('Enter');
   assert.ok((await restored).ok());
   await heading(page, title).waitFor();
-  await page.locator('main').getByText('Sample data', { exact: true }).first().waitFor();
+  await page.locator('.nx-page-loading, .nx-workspace-load').waitFor({ state: 'hidden' });
+  assert.doesNotMatch(await page.locator('main').innerText(), /Sample data/);
   assert.equal(hash(page), route.route);
   assert.equal(await error(page).count(), 0);
   assert.equal(session.requests.filter(r => r.path === '/auth/v1/token').length, 1);
@@ -85,11 +77,11 @@ async function blockedDownload(role, path, chunk, title) {
   console.log('PASS delayed, blocked, healthy navigation, Back and restored bundle', role, title);
 }
 
-async function checkSlowNavigation() {
+async function checkSlowNavigation(sessionFor) {
   const session = await sessionFor('employee');
   const { page } = session;
   await session.signIn();
-  await heading(page, 'Employee dashboard').waitFor();
+  await heading(page, 'Dashboard').waitFor();
   const gate = Promise.withResolvers();
   await page.route('**/assets/TaskBoxPreview-*.js', async route => {
     await gate.promise;
@@ -110,7 +102,7 @@ async function checkSlowNavigation() {
   console.log('PASS navigation while a feature download is pending and successful return');
 }
 
-async function checkRenderingAndGrants() {
+async function checkRenderingAndGrants(sessionFor) {
   const session = await sessionFor('employee');
   const { page } = session;
   const failure = '#/task-box?item=TSK-1151';
@@ -135,105 +127,24 @@ async function checkRenderingAndGrants() {
   assert.equal(await sidebar(page, 'task-box').count(), 0);
   assert.doesNotMatch(await page.locator('main').innerText(), /Task Box|TSK-1151/);
   await sidebar(page, 'dashboard').press('Enter');
-  await heading(page, 'Employee dashboard').waitFor();
+  await heading(page, 'Dashboard').waitFor();
   await session.assertIsolation();
   await session.context.close();
   console.log('PASS page render failure, same-route reset and grant revocation during recovery');
 }
 
-async function checkEscalations() {
-  const session = await sessionFor('support_agent');
-  const { page } = session;
-  await session.signIn();
-  const vpn = button(page, 'View ticket TKT-1991, VPN outage');
-  const next = page.getByRole('button', { name: /^View ticket TKT-2004/ });
-  const link = page.getByRole('region', { name: 'SLA risk' }).getByRole('link', { name: /VPN outage/ });
-  const dialog = page.getByRole('dialog', { name: 'VPN outage' });
-  const clean = '#/escalations';
-  const linked = clean + '?item=TKT-1991';
 
-  for (const [width, key] of [[1440, 'Escape'], [390, 'Enter']]) {
-    await page.setViewportSize({ width, height: 844 });
-    await link.press('Enter');
-    await dialog.waitFor();
-    assert.equal(hash(page), linked);
-    if (key === 'Enter') {
-      // Back while the dialog is open must keep the record for Forward.
-      await page.goBack();
-      await link.waitFor();
-      await page.goForward();
-      await dialog.waitFor();
-      assert.equal(hash(page), linked);
-    }
-    const entries = await page.evaluate(() => history.length);
-    const close = button(dialog, 'Close');
-    assert.ok(await focused(close));
-    await page.keyboard.press('Tab');
-    assert.ok(await focused(close));
-    await page.keyboard.press(key);
-    await dialog.waitFor({ state: 'hidden' });
-    assert.equal(hash(page), clean);
-    assert.equal(await page.evaluate(() => history.length), entries);
-    assert.ok(await focused(vpn));
-    assert.ok(await vpn.evaluate(el => {
-      const rect = el.getBoundingClientRect();
-      return rect.top >= 0 && rect.bottom <= innerHeight && el.matches(':focus-visible');
-    }));
-    await page.keyboard.press('Tab');
-    assert.ok(await focused(next));
-    await page.keyboard.press('Enter');
-    await button(page, 'Preview escalation').waitFor();
-    await page.keyboard.press('Escape');
-    await page.getByRole('dialog').waitFor({ state: 'hidden' });
-    assert.ok(await focused(next));
-    assert.equal(hash(page), clean);
-    await page.reload();
-    await vpn.waitFor();
-    assert.equal(await page.locator('main dialog').count(), 0);
-    await page.goBack();
-    await link.waitFor();
-    assert.equal(hash(page), '#/dashboard');
-    await page.goForward();
-    await vpn.waitFor();
-    assert.equal(hash(page), clean);
-    assert.equal(await page.locator('main dialog').count(), 0);
-    await page.goBack();
-    await link.waitFor();
-    console.log('PASS VPN outage, history, direct row and', key === 'Escape' ? 'Escape' : 'Close', width);
-  }
-
-  await page.goto(origin + '/#/escalations?item=TKT-2004');
-  const preview = button(page, 'Preview escalation');
-  await preview.press('Enter');
-  await page.getByRole('dialog', { name: 'Escalation preview' }).waitFor();
-  await page.keyboard.press('Escape');
-  await page.getByRole('dialog', { name: 'Escalation preview' }).waitFor({ state: 'hidden' });
-  assert.ok(await focused(preview));
-  assert.equal(hash(page), '#/escalations?item=TKT-2004');
-  await button(page, 'Close').click();
-  await next.waitFor();
-  assert.ok(await focused(next));
-  assert.equal(hash(page), clean);
-  await session.assertIsolation();
-  await session.context.close();
-  console.log('PASS nested confirmation, mouse close and direct escalation link');
-}
-
-try {
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
-  fixture = await exportedAuthorizationFixture();
+test('Production navigation recovers from chunk and render failures', async ({ builtPortal, authorization }) => {
+  const sessionFor = async role => openSession(builtPortal, await authorization.accessFor(role));
   for (const example of [
     ['employee', 'task-box', 'TaskBoxPreview', 'Task Box'],
     ['manager', 'team', 'TeamOverview', 'Team Overview'],
     ['hr_administrator', 'employee-lifecycle', 'EmployeeLifecycle', 'Employee Lifecycle'],
     ['support_agent', 'queues', 'QueueInbox', 'Queue Inbox'],
     ['admin', 'accounts', 'Accounts', 'Invitations & Accounts'],
-  ]) await blockedDownload(...example);
-  await checkSlowNavigation();
-  await checkRenderingAndGrants();
-  await checkEscalations();
-} finally {
-  await fixture?.db.close();
-  await browser?.close();
-  await server.close();
-}
+  ]) {
+    await test.step(`Recover a blocked ${example[3]} download`, () => blockedDownload(sessionFor, ...example));
+  }
+  await test.step('Navigate away from a pending download and return', () => checkSlowNavigation(sessionFor));
+  await test.step('Recover from a render failure and handle grant revocation', () => checkRenderingAndGrants(sessionFor));
+});

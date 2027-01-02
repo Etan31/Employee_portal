@@ -6,7 +6,7 @@ import {
   LabeledRows, PreviewAction, PreviewDialog, PreviewForm, PreviewStatus, PreviewTable,
   SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { team, teamTasks, workload } from '../../data/sampleManager.js';
+import { team, teamTasks, workload } from '../../data/workspace/manager.js';
 import { ManagerChart, ManagerPage } from './ManagerPage.jsx';
 import './TeamTasks.css';
 
@@ -70,15 +70,15 @@ function TeamWorkload() {
     <SectionHeading id={headingId} title="Team workload" icon={ChartNoAxesColumn} />
     <p className="mgr-tasks__context">Open tasks by direct report</p>
     <dl className="mgr-tasks__metrics">
-      <div><dt>Open tasks</dt><dd>{workload.open}</dd></div>
-      <div><dt>Completed tasks</dt><dd>{workload.completed}</dd></div>
+      <div><dt>Open tasks</dt><dd>{workload.open ?? 'Unavailable'}</dd></div>
+      <div><dt>Completed tasks</dt><dd>{workload.completed ?? 'Unavailable'}</dd></div>
       <div><dt>Direct reports</dt><dd>{team.length}</dd></div>
     </dl>
     <div className="mgr-tasks__workload-layout">
-      <ManagerChart className="nx-preview-chart mgr-tasks__chart">
+      {workloadRows.length > 0 && <ManagerChart className="nx-preview-chart mgr-tasks__chart">
         <Bar data={workloadData} options={workloadOptions}
           aria-label="Open tasks by direct report. The workload table includes the same values." />
-      </ManagerChart>
+      </ManagerChart>}
       <PreviewTable caption="Workload by person" columns={workloadColumns} rows={workloadRows} />
     </div>
   </section>;
@@ -247,7 +247,6 @@ function TaskDetail({ task, onClose }) {
   return <PreviewDialog title={task.title} onClose={onClose} variant="detail">
     <div className="mgr-tasks__detail-meta">
       <span className="mgr-tasks__id">{task.id}</span>
-      <span className="mgr-sample">Sample data</span>
     </div>
     {task.description && <p className="mgr-tasks__description">{task.description}</p>}
     <LabeledRows rows={[
@@ -261,7 +260,7 @@ function TaskDetail({ task, onClose }) {
       <PreviewForm>
         <LabeledRows rows={[['Proposed owner', task.proposedOwner]]} />
         <AssigneeOptions owner={task.owner} />
-        <PreviewAction explanation="Reassignment is unavailable for sample tasks.">Reassign task</PreviewAction>
+        <PreviewAction explanation="Task reassignment is unavailable.">Reassign task</PreviewAction>
         <button type="button" className="mgr-button" onClick={onClose}>Cancel</button>
       </PreviewForm>
     </div>}
@@ -270,7 +269,7 @@ function TaskDetail({ task, onClose }) {
 
 export function TeamTasks({ state }) {
   const [task, setTask] = useState(null);
-  return <ManagerPage title="Team Tasks" state={state} empty="No team tasks to show." className="mgr-tasks">
+  return <ManagerPage state={state} empty="No team tasks to show." className="mgr-tasks">
     <TeamWorkload />
     <TaskList onOpen={setTask} />
     {task && <TaskDetail task={task} onClose={() => setTask(null)} />}

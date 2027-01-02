@@ -24,13 +24,6 @@
   .nx-workspace-switcher select { flex: 1 1 200px; padding-inline: var(--nx-sp-2); font-size: var(--nx-fs-md); }
 }
 
-/* Keep workspace and feature names intact when text is enlarged on a narrow screen. */
-@container (width < 13rem) {
-  :is(.edash, .nx-workspace-preview) > header h1 {
-    font-size: clamp(var(--nx-fs-lg), 13.5cqi, var(--nx-fs-2xl));
-  }
-}
-
 .nx-workspace-load {
   display: grid;
   gap: var(--nx-sp-4);
@@ -38,12 +31,6 @@
   max-width: 1360px;
   margin-inline: auto;
   overflow-wrap: anywhere;
-}
-.nx-workspace-load h1 {
-  color: var(--nx-ink);
-  font-size: clamp(1.75rem, 3vw, 2.375rem);
-  line-height: 1.18;
-  letter-spacing: -.035em;
 }
 .nx-workspace-load .nx-preview-feedback { justify-self: start; max-width: 70ch; }
 .nx-workspace-load button { justify-self: start; }

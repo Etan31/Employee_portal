@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
-import { openSession, startPortal } from '../helpers/portal-browser.mjs';
+import { openSession, waitForDashboardHeading } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
 const permissions = [...new Set(ROUTES.flatMap(route => route.permissions))];
 const switcher = page => page.getByLabel('Workspace', { exact: true });
 const dashboard = page => page.locator('.nx-workspace-preview');
@@ -10,10 +10,25 @@ const dashboard = page => page.locator('.nx-workspace-preview');
 async function select(page, id) {
   await switcher(page).selectOption(id);
   const { label } = WORKSPACES.find(workspace => workspace.id === id);
-  await dashboard(page).getByRole('heading', { level: 1, name: label, exact: true }).waitFor();
+  await waitForDashboardHeading(page, label);
+  await dashboard(page).waitFor();
 }
 
-async function checkLoading() {
+// Inject records only into the browser test that exercises populated rendering.
+async function serveRecords(page, name, update) {
+  await page.route('**/data/workspace/' + name + '.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: update((await response.text()) + '\n') });
+  });
+}
+
+const supportTrend = `
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((day, i) => trend.push({
+    day, date: day, received: [8, 7, 10, 9, 4][i], resolved: [6, 8, 9, 10, 3][i],
+  }));
+`;
+
+async function checkLoading(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   let release;
   const gate = new Promise(resolve => { release = resolve; });
@@ -33,24 +48,35 @@ async function checkLoading() {
   release();
   await switcher(page).selectOption('hr');
   await page.getByRole('alert').filter({ hasText: 'dashboard could not load' }).waitFor();
+  await waitForDashboardHeading(page, 'HR Administration');
+  assert.equal(await page.locator('main h1').count(), 1);
   assert.equal(await dashboard(page).count(), 0);
   assert.ok(await switcher(page).isEnabled());
   await page.getByRole('button', { name: 'Reload page' }).press('Enter');
-  await page.locator('.hrdash-review').first().waitFor();
+  await page.getByText('No HR requests to show.').waitFor();
   assert.equal(await switcher(page).inputValue(), 'hr');
   await assertIsolation();
   await context.close();
   console.log('PASS delayed and failed dashboard loads, switching during a load and reload recovery');
 }
 
-async function checkAccessChanges() {
+async function checkAccessChanges(portal) {
   const session = await openSession(portal, { permissions });
   const { page } = session;
+  await serveRecords(page, 'manager', source => source + `
+    pendingLeave.push({ id: 'LV-100', name: 'Test Employee', type: 'Annual leave', status: 'Pending' });
+  `);
   await session.signIn();
   await page.setViewportSize({ width: 320, height: 400 });
   for (const { id } of WORKSPACES) {
     await select(page, id);
     await page.evaluate(() => document.fonts.ready);
+    const heading = page.locator('main h1');
+    assert.equal(await heading.count(), 1);
+    assert.equal(await heading.getAttribute('aria-current'), 'page');
+    assert.equal(await heading.evaluate(node => getComputedStyle(node).fontSize), '18px');
+    assert.ok(await page.getByRole('navigation', { name: 'Breadcrumb' })
+      .evaluate(node => node.scrollWidth <= node.clientWidth + 1), id + ' breadcrumb overflow at 320px');
     assert.ok(await dashboard(page).evaluate(el => [el, ...el.querySelectorAll('section, button, a, .support-trend-scroll')]
       .every(node => node.scrollWidth <= node.clientWidth + 1)), id + ' overflow at 320px');
   }
@@ -87,8 +113,18 @@ async function checkAccessChanges() {
   console.log('PASS phone layout, sidebar switching, revoked and restored detail access and workspace-only grants');
 }
 
-async function checkChartTypography() {
+async function checkChartTypography(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
+  await serveRecords(page, 'time', source => source.replace(/export const attendanceWeek = null;/, `
+    export const attendanceWeek = {
+      period: 'This week', recordedHours: 8, scheduledHours: 8,
+      days: [{ date: '2026-01-05', dateLabel: 'Monday', day: 'Mon', label: 'Mon', recorded: 8, scheduled: 8 }],
+    };
+  `));
+  await serveRecords(page, 'manager', source => source + "attendanceTrend.push({ day: 'Mon', value: 2 });");
+  await serveRecords(page, 'hr', source => source + "departments.push({ name: 'Operations', count: 2 });");
+  await serveRecords(page, 'support', source => source + supportTrend);
+  await serveRecords(page, 'admin', source => source + "roleDistribution.push({ role: 'Employee', count: 2 });");
   // Computed CSS alone doesn't tell us the font Chart.js passes to canvas.
   await page.addInitScript(() => {
     const draw = CanvasRenderingContext2D.prototype.fillText;
@@ -108,9 +144,9 @@ async function checkChartTypography() {
     await page.evaluate(value => { document.documentElement.style.fontSize = value + '%'; }, scale * 100);
     for (const id of ['employee', ...WORKSPACES.map(item => item.id)]) {
       await switcher(page).selectOption(id);
-      const title = WORKSPACES.find(item => item.id === id)?.label ?? 'Employee dashboard';
-      await page.getByRole('heading', { name: title, level: 1, exact: true }).waitFor();
-      await page.waitForFunction(() => document.querySelector('main canvas')?.drawnFonts?.size);
+      await waitForDashboardHeading(page, WORKSPACES.find(item => item.id === id)?.label);
+      await page.waitForFunction(() => document.querySelector('main canvas')?.drawnFonts?.size)
+        .catch(async error => { throw new Error(`Chart for ${id} at ${scale * 100}%: ${await dashboard(page).innerText()}`, { cause: error }); });
       await page.evaluate(() => document.fonts.ready);
       const fonts = await page.locator('main canvas').evaluate(el => [...el.drawnFonts]);
       assert.ok(fonts.length, id + ' chart is missing labels');
@@ -125,13 +161,13 @@ async function checkChartTypography() {
   console.log('PASS canvas text on all five dashboards at 100% and 200%');
 }
 
-async function checkDashboardNavigation() {
+async function checkDashboardNavigation(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await signIn();
-  await page.setViewportSize({ width: 1366, height: 720 });
+  await page.setViewportSize({ width: 1366, height: 370 });
   const sidebar = page.getByLabel('Sidebar workspace');
   const main = page.getByRole('main');
-  const employee = page.getByRole('heading', { level: 1, name: 'Employee dashboard' });
+  const employee = page.locator('.edash');
   const current = page.locator('.nx-sidebar [aria-current="page"]');
   const scrollDown = () => main.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
   const atTop = async () => {
@@ -144,11 +180,10 @@ async function checkDashboardNavigation() {
   await switcher(page).selectOption('employee');
   await employee.waitFor();
   for (const { id, label } of WORKSPACES) {
-    const heading = main.getByRole('heading', { level: 1, name: label, exact: true });
     for (const control of [switcher(page), sidebar]) {
       assert.ok(await scrollDown());
       await control.selectOption(id);
-      await heading.waitFor();
+      await waitForDashboardHeading(page, label);
       await atTop();
       assert.ok(await scrollDown());
       await control.selectOption('employee');
@@ -162,10 +197,10 @@ async function checkDashboardNavigation() {
     assert.equal(await page.locator('.nx-sidebar__nav summary').filter({ hasText: label }).count(), 0);
     assert.equal(await current.innerText(), 'Dashboard');
     assert.equal(await current.getAttribute('href'), new URL(page.url()).hash);
-    assert.equal(await page.locator('.nx-shell-breadcrumb').innerText(), 'Employee portal / Dashboard');
+    await waitForDashboardHeading(page);
     await atTop();
     await page.goBack();
-    await heading.waitFor();
+    await waitForDashboardHeading(page, label);
     assert.equal(await sidebar.inputValue(), id);
     assert.equal(await switcher(page).inputValue(), id);
     assert.equal(await current.getAttribute('href'), '#/dashboard');
@@ -175,8 +210,9 @@ async function checkDashboardNavigation() {
   console.log('PASS cached workspace changes, Employee shortcuts and browser Back in all four specialist roles');
 }
 
-async function checkSupportTrendText() {
+async function checkSupportTrendText(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
+  await serveRecords(page, 'support', source => source + supportTrend);
   await signIn();
   await page.addStyleTag({ content: 'html { font-size: 200% }' });
   const trend = page.getByRole('region', { name: 'Daily tickets received and resolved' });
@@ -220,51 +256,40 @@ async function checkSupportTrendText() {
 
 // Alter only the modules served to this test tab. The portal has no runtime state switch.
 const longName = 'علی‌رضا 👩🏽‍💻 ' + '非常に長い名前'.repeat(20) + 'A'.repeat(120);
-const samples = {
-  Manager: `
-    coverage.away = null;
-    workload.scaleMax = 0;
-    team[0].openTasks = null;
-    team[1] = { ...team[1], initials: null };
-    pendingLeave[0].name = ${JSON.stringify(longName)};
-    pendingLeave[0].dates = null;
-    pendingLeave[0].id = 'invalid';
+const records = {
+  manager: `
+    Object.assign(coverage, { total: 2, onShift: 1, onLeave: 0, away: null });
+    team.push({ id: '1', name: 'Test Employee', openTasks: null });
+    pendingLeave.push({ id: 'invalid', name: ${JSON.stringify(longName)}, dates: null });
+    attendanceTrend.push({ day: 'Mon', value: 1 });
   `,
-  HR: `
-    leaveDistribution[0].hours = -1;
-    departments[0].count = 0;
+  hr: `
+    leaveDistribution.push({ label: 'Annual leave', hours: -1 });
+    departments.push({ name: 'Operations', count: 0 });
     requestSummary.cases = Array.from({ length: 1001 }, (_, i) => ({
       id: 'HR-' + i, subject: i === 0 ? '  ' : ${JSON.stringify(longName)}, status: 'New',
     }));
     requestSummary.total = requestSummary.open = 1001;
-    attendanceSummary.exceptions = [];
   `,
-  Support: `
+  support: supportTrend + `
     summary.open = 1234567890;
     summary.urgent = null;
-    queues[0].assigned = null;
-    flaggedTickets[0].subject = ${JSON.stringify(longName)};
-    flaggedTickets[0].id = null;
-    flaggedTickets[0].deadline = null;
+    queues.push({ name: 'Primary', open: 2, assigned: null }, { name: 'Secondary', open: 2, assigned: 1, unassigned: 1 });
+    flaggedTickets.push({ subject: ${JSON.stringify(longName)}, id: null, deadline: null });
     trend[0].received = NaN;
   `,
-  Admin: `
-    accountSummary.total = null;
-    auditEvents[0].target = ${JSON.stringify(longName)};
-    services[0].status = ' ';
-    services.push(null);
-    roleDistribution[0].count = null;
+  admin: `
+    auditEvents.push({ id: 'EV-100', target: ${JSON.stringify(longName)} });
+    services.push({ name: 'Notification service', status: ' ' }, null);
+    roleDistribution.push({ role: 'Employee', count: null }, { role: 'Manager', count: 1 });
   `,
 };
 
-async function checkPartialRecords() {
+async function checkPartialRecords(portal) {
   const { page, context, signIn, assertIsolation } = await openSession(portal, { permissions });
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-  for (const [name, script] of Object.entries(samples)) {
-    await page.route('**/data/sample' + name + '.js*', async route => {
-      const response = await route.fetch();
-      await route.fulfill({ response, body: await response.text() + '\n' + script });
-    });
+  for (const [name, script] of Object.entries(records)) {
+    await serveRecords(page, name, source => source + '\n' + script);
   }
   await signIn();
   await page.setViewportSize({ width: 320, height: 400 });
@@ -313,13 +338,11 @@ async function checkPartialRecords() {
   console.log('PASS partial records, 1,001 cases, unavailable charts, mixed scripts, forced colors and 200% text');
 }
 
-try {
-  await checkSupportTrendText();
-  await checkDashboardNavigation();
-  await checkChartTypography();
-  await checkLoading();
-  await checkAccessChanges();
-  await checkPartialRecords();
-} finally {
-  await portal.close();
-}
+test('Dashboard loading, permissions, navigation and chart layouts', async ({ portal }) => {
+  await test.step('Read the Support trend at narrow widths and enlarged text', () => checkSupportTrendText(portal));
+  await test.step('Switch dashboards and navigate back', () => checkDashboardNavigation(portal));
+  await test.step('Check chart text across all five workspaces', () => checkChartTypography(portal));
+  await test.step('Recover from delayed and failed dashboard loads', () => checkLoading(portal));
+  await test.step('Revoke and restore access at phone size', () => checkAccessChanges(portal));
+  await test.step('Render partial records, large counts and unavailable charts', () => checkPartialRecords(portal));
+});

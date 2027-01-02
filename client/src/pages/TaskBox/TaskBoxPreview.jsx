@@ -6,7 +6,7 @@ import {
   PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { sampleTaskCreation, sampleTaskLists, sampleTaskSnapshot, taskStatusTransitions } from '../../data/sampleTasks.js';
+import { taskLists, taskStatusTransitions } from '../../data/workspace/tasks.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { TaskLinkedReferences, TaskReferenceDialog } from './TaskTicketReferences.jsx';
@@ -68,10 +68,6 @@ function TaskQueueControls({ onOpenHistory }) {
       </button>
     </div>
   </div>;
-}
-
-function SampleLabel() {
-  return <span className="taskbox-preview__sample">Sample data</span>;
 }
 
 function TaskBadges({ task }) {
@@ -224,35 +220,34 @@ function TaskDetails({ task, linkedIds, onLinkChange }) {
 }
 
 function TaskCreationDialog({ onClose, raisedBy }) {
-  const task = sampleTaskCreation;
   const [linkedIds, setLinkedIds] = useState([]);
   return <PreviewDialog title="Create task" variant="form" onClose={onClose}
     className="nx-preview-dialog taskbox-preview__dialog">
-    <SampleLabel />
+
     <PreviewForm>
-      <PreviewField label="Title" value={task.title} />
+      <PreviewField label="Title" />
       <label className="nx-preview-field">
         <span>Description</span>
-        <textarea readOnly rows={3} value={task.description} />
+        <textarea readOnly rows={3} value="" />
       </label>
       <div className="taskbox-preview__form-grid">
-        <PreviewField label="Assignee" value={task.assignee} />
+        <PreviewField label="Assignee" />
         <PreviewField label="Raised by" value={raisedBy} hint="Signed-in account" />
       </div>
       <fieldset className="taskbox-preview__priority" disabled>
         <legend>Priority</legend>
         {Object.keys(priorityTones).map(priority => <label key={priority}>
-          <input type="radio" name="priority" checked={priority === task.priority} readOnly /> {priority}
+          <input type="radio" name="priority" readOnly /> {priority}
         </label>)}
       </fieldset>
       <div className="taskbox-preview__form-grid">
-        <PreviewField label="Due date" value={task.due} />
-        <PreviewField label="Labels" value={task.labels} />
+        <PreviewField label="Due date" />
+        <PreviewField label="Labels" />
       </div>
       <TaskLinkedReferences linkedIds={linkedIds} onChange={setLinkedIds} />
       <section className="taskbox-preview__detail-section">
         <h3>Attachments</h3>
-        <AttachmentNames files={task.attachments} />
+        <AttachmentNames files={[]} />
         <p className="taskbox-preview__muted">Adding files is unavailable in this preview.</p>
       </section>
       <div className="taskbox-preview__form-actions">
@@ -285,8 +280,8 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
   const detailId = useId();
   const {
     tab, selectTab, selectedTask, openTask, useSheet, dialog, openCreation, openHistory, closeDialog, linkedIdsByTask, updateTaskLinks,
-  } = useTaskBoxPreview(sampleTaskLists.assigned.find(task => task.id === initialItemId));
-  const tasks = state === 'populated' ? sampleTaskLists[tab] : [];
+  } = useTaskBoxPreview(taskLists.assigned.find(task => task.id === initialItemId));
+  const tasks = state === 'populated' ? taskLists[tab] : [];
   const task = tasks.length ? selectedTask ?? tasks[0] : null;
   const showQueueControls = ['populated', 'empty', 'no-results'].includes(state);
   const showCreate = canCreate && showQueueControls;
@@ -294,17 +289,12 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
     onLinkChange={linkedIds => updateTaskLinks(task.id, linkedIds)} />;
 
   return <section className="taskbox-preview">
-    <header className="taskbox-preview__header">
-      <h1>Task Box</h1>
-      <div className="taskbox-preview__context">
-        <SampleLabel />
-        <span>As of <time dateTime={sampleTaskSnapshot.dateTime}>{sampleTaskSnapshot.label}</time></span>
-      </div>
-      {showCreate && <button type="button" className="taskbox-preview__create"
+    {showCreate && <header className="taskbox-preview__header">
+      <button type="button" className="taskbox-preview__create"
         aria-haspopup="dialog" onClick={openCreation}>
         <Plus size={18} aria-hidden="true" />Create
-      </button>}
-    </header>
+      </button>
+    </header>}
 
     <div className="taskbox-preview__layout">
       <div className="taskbox-preview__card">
@@ -321,7 +311,7 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
       {!useSheet && task && <section className="taskbox-preview__card taskbox-preview__detail" id={detailId} aria-labelledby={`${detailId}-title`}>
         <div className="taskbox-preview__detail-heading">
           <span className="taskbox-preview__reference"><ClipboardList size={16} aria-hidden="true" />{task.id}</span>
-          <SampleLabel />
+
         </div>
         <h2 id={`${detailId}-title`}>{task.title}</h2>
         {taskDetails}
@@ -331,7 +321,7 @@ export function TaskBoxView({ canCreate = false, state = 'populated', raisedBy =
     {useSheet && dialog === 'detail' && task && <PreviewDialog title={task.title} onClose={closeDialog}
       className="nx-preview-dialog taskbox-preview__dialog taskbox-preview__dialog--sheet">
       <div className="taskbox-preview__detail-heading">
-        <span className="taskbox-preview__reference">{task.id}</span><SampleLabel />
+        <span className="taskbox-preview__reference">{task.id}</span>
       </div>
       {taskDetails}
     </PreviewDialog>}

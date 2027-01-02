@@ -9,14 +9,8 @@
   font-size: var(--nx-fs-base);
 }
 
-.policy-preview__header h1 {
-  color: var(--nx-ink);
-  font-size: var(--nx-fs-2xl);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
+.policy-preview__intro { color: var(--nx-text-soft); }
 
-.policy-preview__header > div,
 .policy-preview__article-labels {
   display: flex;
   align-items: center;

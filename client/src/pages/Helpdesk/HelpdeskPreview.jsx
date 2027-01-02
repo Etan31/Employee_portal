@@ -4,7 +4,7 @@ import { PublicTicketThread } from '../../components/PublicTicketThread.jsx';
 import {
   PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
-import { SAMPLE_HELPDESK_FAQS, SAMPLE_HELPDESK_FORM, SAMPLE_HELPDESK_TICKETS } from '../../data/sampleHelpdesk.js';
+import { helpdeskFaqs, helpdeskTickets } from '../../data/workspace/helpdesk.js';
 import { ROUTES } from '../../data/nav.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
@@ -17,10 +17,10 @@ const statusTones = { Open: 'neutral', 'In Progress': 'progress', Resolved: 'pos
 const priorityLabels = { normal: 'Normal', high: 'High', urgent: 'Urgent' };
 
 const ticketFeedback = {
-  empty: { title: 'No sample tickets', description: 'Support requests would appear here.' },
+  empty: { title: 'No tickets to display', description: 'Support requests would appear here.' },
   skeleton: { title: 'Loading tickets' },
-  error: { title: 'Tickets could not be displayed', description: 'The sample conversation is unavailable in this view.' },
-  unavailable: { title: 'Tickets are unavailable', description: 'There is no sample conversation to show in this view.' },
+  error: { title: 'Tickets could not be displayed', description: 'Helpdesk conversations are unavailable.' },
+  unavailable: { title: 'Tickets are unavailable', description: 'Helpdesk conversations are unavailable.' },
 };
 
 function TicketStatus({ status }) {
@@ -106,8 +106,9 @@ function HelpdeskFaqs({ expanded, onToggle }) {
   return (
     <section className="helpdesk-preview__card helpdesk-preview__faq" aria-labelledby={id}>
       <SectionHeading icon={BookOpen} title="Frequently asked questions" id={id} />
+      {!helpdeskFaqs.length && <PreviewFeedback title="No help articles to display" />}
       <ul>
-        {SAMPLE_HELPDESK_FAQS.map(faq => {
+        {helpdeskFaqs.map(faq => {
           const answerId = `${id}-${faq.id}`;
           const open = expanded === faq.id;
           return (
@@ -140,7 +141,6 @@ function TicketChoice({ label, options }) {
 
 function HelpdeskForm({ ticket, onClose }) {
   const isReply = Boolean(ticket);
-  const form = SAMPLE_HELPDESK_FORM;
 
   return (
     <PreviewDialog
@@ -149,22 +149,21 @@ function HelpdeskForm({ ticket, onClose }) {
       className="nx-preview-dialog helpdesk-preview__dialog"
     >
       <div className="helpdesk-preview__form-intro">
-        <PreviewStatus>Sample data</PreviewStatus>
         {isReply && <p>{ticket.subject}</p>}
       </div>
       <PreviewForm>
         {!isReply && (
           <>
-            <PreviewField label="Subject" value={form.subject} />
+            <PreviewField label="Subject" />
             <div className="helpdesk-preview__form-pair">
-              <TicketChoice label="Category" options={form.categories} />
-              <TicketChoice label="Priority" options={form.priorities} />
+              <TicketChoice label="Category" options={[]} />
+              <TicketChoice label="Priority" options={Object.values(priorityLabels)} />
             </div>
           </>
         )}
         <label className="helpdesk-preview__form-field">
           <span>{isReply ? 'Public reply' : 'Description'}</span>
-          <textarea readOnly rows={4} value={isReply ? form.reply : form.description} />
+          <textarea readOnly rows={4} value="" />
         </label>
         {!isReply && (
           <button type="button" className="helpdesk-preview__attachment" disabled>
@@ -182,30 +181,24 @@ function HelpdeskForm({ ticket, onClose }) {
   );
 }
 
-// Exceptional states are rendered independently for review. The route uses the populated view.
-export function HelpdeskPreviewView({ state = 'populated' }) {
+// Review states can be rendered in isolation.
+export function HelpdeskPreviewView({ state = helpdeskTickets.length ? 'populated' : 'empty' }) {
   const listId = useId();
   const detailId = useId();
-  const preview = useHelpdeskPreview(SAMPLE_HELPDESK_TICKETS[0]);
+  const preview = useHelpdeskPreview(helpdeskTickets[0]);
   const populated = state === 'populated';
 
   return (
     <div className="helpdesk-preview">
       <header className="helpdesk-preview__header">
-        <div>
-          <h1>Helpdesk</h1>
-          <div className="helpdesk-preview__intro">
-            <p>Review support requests and find answers to common questions.</p>
-            <PreviewStatus>Sample data</PreviewStatus>
-          </div>
-        </div>
+        <p className="helpdesk-preview__intro">Review support requests and find answers to common questions.</p>
         <button type="button" className="helpdesk-preview__new" aria-haspopup="dialog" onClick={preview.openNewTicket}>
           <Plus size={18} aria-hidden="true" /> New ticket
         </button>
       </header>
 
       <div className={populated ? 'helpdesk-preview__layout' : 'helpdesk-preview__layout helpdesk-preview__layout--feedback'}>
-        <TicketList id={listId} detailId={detailId} tickets={SAMPLE_HELPDESK_TICKETS} selected={preview.ticket} onSelect={preview.selectTicket} state={state} />
+        <TicketList id={listId} detailId={detailId} tickets={helpdeskTickets} selected={preview.ticket} onSelect={preview.selectTicket} state={state} />
         {populated && (
           <TicketDetail id={detailId} headingRef={preview.detailHeading} ticket={preview.ticket} onReply={preview.openReply} />
         )}

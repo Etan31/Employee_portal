@@ -7,15 +7,16 @@ acceptance and lifecycle enforcement. It preserves 006/007 grants. System admini
 never receive private HR access implicitly.
 
 The portal connects sign-in, session management, access checks and invitation acceptance
-through the [identity gateway](../README.md#environment). Business pages use sample data.
+through the [identity gateway](../README.md#environment). Business pages start empty until their data sources are connected.
 The [workspace guide](../README.md#workspaces-and-access) summarizes current boundaries.
 
 ## Deploy in order
 
 1. Back up the database and test against staging. Apply **006**, **007**, then
    `supabase/migrations/008_identity_foundation.sql`,
-   `supabase/migrations/009_permission_gaps.sql` and
-   `supabase/migrations/010_attendance_leave.sql` once. On an empty project first use
+   `supabase/migrations/009_permission_gaps.sql`, `supabase/migrations/010_attendance_leave.sql`
+   followed by [011_invitation_roles.sql](../supabase/migrations/011_invitation_roles.sql)
+   and [012_undo_countdown.sql](../supabase/migrations/012_undo_countdown.sql) once. On an empty project first use
    `supabase/bootstrap.sql`; do not also apply historical v1/v2 schemas.
    Migration 008 is atomic, intentionally rejects conflicting existing tables, and is not
    a repeatable seed script. Record it in your migration runner before deploying the app.
@@ -47,17 +48,29 @@ invitation token. See [Auth invitations](https://supabase.com/docs/reference/jav
 [Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) and
 [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
 
+## Password recovery
+
+1. In Supabase Auth, set the Site URL to the production portal and [allowlist the exact portal root](https://supabase.com/docs/guides/auth/redirect-urls) for each environment. Set `PASSWORD_RESET_REDIRECT_URL` on the API host to that root without a hash route. The gateway falls back to `CLIENT_URL`, then `INVITATION_REDIRECT_URL`, then `http://localhost:5173/` in development or the Supabase Site URL otherwise. It ignores redirects supplied by browsers.
+2. Use the Supabase **Reset Password** template with the standard `{{ .ConfirmationURL }}` link. Configure SMTP for delivery to staff. The portal uses the [implicit callback](https://supabase.com/docs/guides/auth/sessions/implicit-flow). The page consumes the recovery fragment before the normal session client starts, discards the refresh token and verifies the bearer through the identity gateway. Reloading or leaving the reset form requires a fresh link.
+3. In staging, request a link for a test employee through `#/forgot-password`. Check the email destination, domain and callback. Choose a matching password of at least 12 characters. Confirm global sign-out, sign in with the new password and verify that reopening the original email link cannot change it again. Supabase controls password policy, link expiry and email rate limits. The page also waits 60 seconds before offering resend.
+
 ## Operating flow
 
-These steps describe the service contracts. Invitees can complete setup in the portal.
-HR and administration screens illustrate the other operations with disabled final actions.
+Administrators can review and send invitations. Invitees can complete setup in the portal.
 
 - HR records the department, staff number, work name, email, job title, start date,
   reporting manager and reason, then requests an account. A top-level staff member may
   have no manager.
-- An authorized administrator sends the requested invitation through the protected API.
-  Validated linking assigns the Employee role. The role assignment RPC audits additional
-  approved grants separately. Support ticket access also requires queue membership.
+- In **System Administration → Accounts → Account directory**, choose **Invite user**.
+  With `INVITATION_REDIRECT_URL` set on the API host, administrators with `account.read`
+  and `account.invite` can search their company's pending HR requests by name or work
+  email, review the recipient, choose **Access role** and select **Send invitation**. Without that setting, the
+  invitation dialog and account directory display an unavailable status. With live delivery configured, the directory and account details show
+  the stored invitation status and role for each account.
+- Each new account receives one initial role. Employee is the default. Choosing Manager,
+  HR Administrator, Support Agent or System Administrator also requires `role.assign`.
+  Each role includes its configured shared capabilities. Support ticket access also
+  requires queue membership. Later role changes use the separate role assignment RPC.
 - Invitee: open the email, set credentials and confirm account ownership. Acceptance
   requires a matching verified Auth email, a linked pending employee, an active company
   and an unexpired sent invitation. The app invitation expires after seven days; Supabase
@@ -104,8 +117,13 @@ The staff form's fields are `employee_no`, `first_name`, `last_name`, `work_emai
 `department_id`, `manager_id`, `job_title`, `hire_date`. Email is immutable after creation;
 changing it requires coordinated identity verification, not a profile patch.
 
-`POST /api/protected/invitations/:staffId/send`: Bearer JWT, empty body. Requires current
-account.invite; returns `{sent:true,reconciled:false}` or `{sent:false,reconciled:true}`.
+`POST /api/protected/invitations/:staffId/send` accepts a bearer JWT and a body such as
+`{"role":"manager"}`. The supported codes are `employee` (default for an empty body),
+`manager`, `hr_administrator`, `support_agent` and `admin`. The database checks
+`account.invite` and, for non-Employee roles, `role.assign` both before delivery and
+when linking. The invitation stores the chosen role. A retry of an expired delivery
+lease must use that role. Linking records the grant in the access audit. Resending
+does not reapply grants. The API returns `{sent:true,reconciled:false}` or `{sent:false,reconciled:true}`.
 400 invalid ID/body; 401 invalid session; 403 unauthorized; 409 lease/state/linking conflict;
 502 mail provider failure; 503 configuration/access unavailable. Only service_role may
 execute the claim/finish RPCs, which also recheck the administrator's current permission.

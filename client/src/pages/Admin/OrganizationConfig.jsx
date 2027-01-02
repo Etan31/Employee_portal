@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
 import { Building2, ChevronDown, ChevronRight, GitBranch, Network, Pencil, Plus, Unlink2 } from 'lucide-react';
 import {
-  LabeledRows, PreviewAction, PreviewDialog, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
+  LabeledRows, PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { organizationRoots, proposedDepartment, unassignedUnit } from '../../data/sampleAdminOrganization.js';
+import { organizationRoots, unassignedUnit } from '../../data/workspace/admin.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { AdminPage } from './AdminPage.jsx';
@@ -63,13 +63,14 @@ function DepartmentHierarchy({ onAdd, selected, ...unitProps }) {
         <Plus size={17} aria-hidden="true" />Add department
       </button>
     </div>
+    {!organizationRoots.length && <PreviewFeedback title="No departments to display." />}
     <ul className="admin-org__departments" role="list" aria-label="Root departments and child units">
       {organizationRoots.map(department => <DepartmentBranch
         key={department.id} department={department} selected={selected} {...unitProps} />)}
     </ul>
-    <div className="admin-org__unassigned">
+    {unassignedUnit && <div className="admin-org__unassigned">
       <UnitButton unit={unassignedUnit} selected={selected === unassignedUnit} {...unitProps} />
-    </div>
+    </div>}
   </section>;
 }
 
@@ -90,7 +91,6 @@ function UnitDetails({ unit, onEdit }) {
 function DepartmentReview({ unit, name, parent, onClose }) {
   return <PreviewDialog title={unit ? 'Review changes' : 'Review new department'} variant="confirmation"
     className="nx-preview-dialog nx-preview-dialog--confirmation admin-org__dialog" onClose={onClose}>
-    <span className="admin-sample">Sample data</span>
     <LabeledRows rows={[
       ...(unit ? [['Current name', unit.name]] : []),
       [unit ? 'Proposed name' : 'Department name', name],
@@ -110,20 +110,19 @@ function DepartmentReview({ unit, name, parent, onClose }) {
 
 function DepartmentForm({ unit, onClose }) {
   const [reviewing, setReviewing] = useState(false);
-  const name = unit?.proposedName ?? proposedDepartment.name;
-  const parent = unit ? unit.parent ?? 'Unassigned' : proposedDepartment.parent;
+  const name = unit?.proposedName ?? unit?.name;
+  const parent = unit?.parent;
   const label = unit ? (unit.children ? 'Edit department' : 'Edit unit') : 'Add department';
 
   return <PreviewDialog title={label} variant="form" className="nx-preview-dialog admin-org__dialog" onClose={onClose}>
-    <span className="admin-sample">Sample data</span>
     <PreviewForm>
-      <PreviewField label={unit ? 'Proposed name' : 'Department name'} value={name} hint="This example is read-only." />
+      <PreviewField label={unit ? 'Proposed name' : 'Department name'} value={name} hint="Read-only" />
       <PreviewField label="Parent" value={parent} />
       <div className="admin-org__form-actions">
         <button type="button" className="admin-button" onClick={onClose}>Cancel</button>
-        <button type="button" className="admin-button admin-org__review" aria-haspopup="dialog" onClick={() => setReviewing(true)}>
-          {unit ? 'Review changes' : 'Review department'}<ChevronRight size={16} aria-hidden="true" />
-        </button>
+        {unit ? <button type="button" className="admin-button admin-org__review" aria-haspopup="dialog" onClick={() => setReviewing(true)}>
+          Review changes<ChevronRight size={16} aria-hidden="true" />
+        </button> : <PreviewAction explanation="Creating departments is unavailable until the directory is connected.">Create department</PreviewAction>}
       </div>
     </PreviewForm>
     {reviewing && <DepartmentReview unit={unit} name={name} parent={parent} onClose={() => setReviewing(false)} />}
@@ -142,19 +141,20 @@ export function OrganizationConfig({ state = 'ready' }) {
     setForm({ unit });
   }
 
-  return <AdminPage title="Organization Configuration" className="admin-org" state={state}
+  return <AdminPage className="admin-org" state={state}
     empty="There are no department relationships to show.">
     <div className="admin-org__layout">
       <DepartmentHierarchy selected={isPhone ? sheet : selected} detailsId={detailsId} isPhone={isPhone}
         onSelect={select} onAdd={() => setForm({ unit: null })} />
       {!isPhone && <section id={detailsId} className="admin-panel admin-org__details" aria-labelledby={headingId}>
         <SectionHeading icon={Building2} title="Department details" id={headingId} />
-        <h3 aria-live="polite">{selected.name}</h3>
-        <UnitDetails unit={selected} onEdit={openEdit} />
+        {selected ? <>
+          <h3 aria-live="polite">{selected.name}</h3>
+          <UnitDetails unit={selected} onEdit={openEdit} />
+        </> : <PreviewFeedback title="No department selected." />}
       </section>}
     </div>
     {sheet && <PreviewDialog title={sheet.name} className="nx-preview-dialog admin-org__dialog" onClose={closeSheet}>
-      <span className="admin-sample">Sample data</span>
       <UnitDetails unit={sheet} onEdit={openEdit} />
     </PreviewDialog>}
     {form && <DepartmentForm unit={form.unit} onClose={() => setForm(null)} />}

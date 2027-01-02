@@ -1,6 +1,5 @@
 import { WorkspacePreview } from '../../components/WorkspacePreview.jsx';
 import { PreviewStatus } from '../../components/PreviewUI.jsx';
-import { asOf, scope } from '../../data/sampleSupport.js';
 import { textOr } from '../Workspace/dashboardValues.js';
 
 const feedback = {
@@ -11,10 +10,10 @@ const feedback = {
 };
 
 export function SupportPage({
-  className = '', context = `${scope} · As of ${asOf}`, empty = 'No records to show.', ...props
+  className = '', context, empty = 'No records to show.', ...props
 }) {
   return <WorkspacePreview {...props} className={`support-page ${className}`}
-    context={context} empty={empty} feedback={feedback} sampleClass="support-sample" />;
+    context={context} empty={empty} feedback={feedback} />;
 }
 
 const slaTones = { Breached: 'danger', 'At risk': 'warning', 'On track': 'positive' };

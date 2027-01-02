@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
-import { preview } from 'vite';
-import { startPortal } from '../helpers/portal-browser.mjs';
+import { test } from '../helpers/browser-test.mjs';
 
-const portal = await startPortal();
-const { browser, origin } = portal;
 const endpoint = '/api/identity';
-let productionServer;
-try {
+test('Live identity stays isolated from obsolete demo state in development and production', async ({ portal, builtPortal }) => {
+  const { browser, origin } = portal;
   const users = {
     a: { id: '00000000-0000-0000-0000-000000000001', email: 'a@example.test', aud: 'authenticated', role: 'authenticated' },
     b: { id: '00000000-0000-0000-0000-000000000002', email: 'b@example.test', aud: 'authenticated', role: 'authenticated' },
@@ -17,6 +14,10 @@ try {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/api/protected/invitations/directory') {
+      const authorized = route.request().headers().authorization === 'Bearer token-a';
+      return route.fulfill({ status: authorized ? 200 : 403, json: { configured: false } });
+    }
     if (!url.pathname.startsWith(endpoint + '/')) return route.continue();
     const path = url.pathname.slice(endpoint.length);
     requests.push({ path, method: route.request().method(), body: route.request().postData() });
@@ -55,7 +56,7 @@ try {
   await page.getByRole('button', { name: 'Log In', exact: true }).waitFor();
   assert.equal(await page.getByLabel('Demo role').count(), 0);
   assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoRole')), null);
-  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), 'old fictional data');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), null);
   assert.equal(await page.evaluate(() => localStorage.getItem('unrelated-preference')), 'keep');
   assert.equal(requests.filter(item => item.path.endsWith('/get_access_context')).length, 0, 'a stored role cannot resolve grants');
 
@@ -91,7 +92,7 @@ try {
   await page.goto(`${origin}/#/accounts`);
   await page.getByRole('heading', { name: "You don't have access to this page" }).waitFor();
   assert.equal(await page.getByRole('heading', { name: 'Invitations & Accounts' }).count(), 0);
-  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), 'old fictional data');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('nx:demoSession:v1')), null);
   assert.equal(await page.evaluate(() => localStorage.getItem('unrelated-preference')), 'keep');
   assert.equal(requests.some(item => /demo-(?:emp|user)/.test(item.body || '')), false, 'fictional identifiers never reach live services');
   assert.deepEqual(pageErrors, []);
@@ -135,8 +136,7 @@ try {
   assert.equal(await expiredPage.getByRole('heading', { name: 'Invitations & Accounts' }).count(), 0);
   await expired.close();
 
-  productionServer = await preview({ preview: { host: '127.0.0.1', port: 0, strictPort: false } });
-  const productionOrigin = new URL(productionServer.resolvedUrls.local[0]).origin;
+  const productionOrigin = builtPortal.origin;
   const production = await browser.newContext();
   await production.addInitScript(() => sessionStorage.setItem('nx:demoRole', 'admin'));
   await production.route('**/*', route => new URL(route.request().url()).origin === productionOrigin ? route.continue() : route.abort());
@@ -147,7 +147,4 @@ try {
   assert.equal(await productionPage.getByRole('region', { name: 'Isolated demo session' }).count(), 0);
   await production.close();
   console.log('PASS live session boundary, stale response and identity isolation, obsolete storage, access denial and production entry');
-} finally {
-  await productionServer?.close();
-  await portal.close();
-}
+});

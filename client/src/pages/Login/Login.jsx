@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { NexusLogo } from "../../components/NexusLogo/NexusLogo.jsx";
+import { LegalDocuments } from "../../components/LegalDocuments/LegalDocuments.jsx";
 import { useAuth } from "../../hooks/auth.hooks.jsx";
 import nexusFold from "./nexus-fold.png";
 import "./Login.css";
@@ -76,7 +77,7 @@ export function Login() {
             <div>
               <div className="login-label-row">
                 <label htmlFor="password">Password</label>
-                <a href="mailto:hr@delbros.com?subject=Password%20Reset%20Request">
+                <a href="#/forgot-password">
                   Forgot password?
                 </a>
               </div>
@@ -125,9 +126,10 @@ export function Login() {
             </button>
           </form>
         </div>
-        <p className="login-footer-text">
-          &copy; {new Date().getFullYear()} Nexus. All rights reserved.
-        </p>
+        <footer className="login-footer-text">
+          <span>&copy; {new Date().getFullYear()} Nexus. All rights reserved.</span>
+          <LegalDocuments />
+        </footer>
       </section>
     </main>
   );

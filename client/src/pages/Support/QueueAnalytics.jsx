@@ -1,19 +1,19 @@
 import { useId } from 'react';
 import { CalendarDays, ChevronDown, Clock, Download, Inbox, Layers, List, ShieldCheck, TrendingUp } from 'lucide-react';
-import { MetricRow, PreviewOptions, SectionHeading } from '../../components/PreviewUI.jsx';
-import { asOf, queues, report, reportPeriod, scope, summary } from '../../data/sampleSupport.js';
+import { MetricRow, PreviewFeedback, PreviewOptions, SectionHeading } from '../../components/PreviewUI.jsx';
+import { asOf, queues, report, reportPeriod, scope, summary } from '../../data/workspace/support.js';
 import { ResolutionTrend, ResponseTrend } from './ResolutionTrend.jsx';
 import { SupportPage } from './SupportPage.jsx';
 import './QueueAnalytics.css';
 
-const queueOptions = [`${scope} (shown)`, ...queues.map(({ name }) => `${name} (unavailable)`)];
-const periodOptions = [`${reportPeriod} (shown)`, 'May 4–8, 2026 (unavailable)'];
+const queueOptions = [scope, ...queues.map(({ name }) => name)].filter(Boolean);
+const periodOptions = [reportPeriod].filter(Boolean);
 
 const metrics = [
-  { label: 'Tickets received', icon: Inbox, value: report.received, detail: `${report.resolved} resolved this period` },
-  { label: 'Open backlog', icon: Layers, value: summary.open, detail: `${report.startingBacklog} open at start of period` },
-  { label: 'Avg. first response', icon: Clock, value: `${report.responseMinutes} min`, detail: 'Across resolved tickets' },
-  { label: 'SLA attainment', icon: ShieldCheck, value: report.attainment, detail: `${report.met} of ${report.measured} measured` },
+  { label: 'Tickets received', icon: Inbox, value: report.received, detail: report.resolved == null ? null : `${report.resolved} resolved this period` },
+  { label: 'Open backlog', icon: Layers, value: summary.open, detail: report.startingBacklog == null ? null : `${report.startingBacklog} open at start of period` },
+  { label: 'Avg. first response', icon: Clock, value: report.responseMinutes == null ? null : `${report.responseMinutes} min` },
+  { label: 'SLA attainment', icon: ShieldCheck, value: report.attainment, detail: report.met == null || report.measured == null ? null : `${report.met} of ${report.measured} measured` },
 ];
 
 const queueMeasures = [
@@ -65,18 +65,18 @@ export function QueueAnalytics({ state = 'ready' }) {
   const responseId = useId();
   const breakdownId = useId();
 
-  return <SupportPage title="Queue Analytics" className="queue-analytics" context={`As of ${asOf}`}
+  return <SupportPage className="queue-analytics" context={asOf}
     state={state} empty="No queue figures are available for this period.">
     <div className="queue-analytics__toolbar">
       <div className="queue-analytics__menus">
         <PreviewOptions overlay label={<>
           <Layers size={16} aria-hidden="true" />
-          <span><span className="nx-sr-only">Queues </span>{scope}</span>
+          <span><span className="nx-sr-only">Queues </span>{scope ?? 'All queues'}</span>
           <ChevronDown size={16} aria-hidden="true" />
         </>} options={queueOptions} />
         <PreviewOptions overlay label={<>
           <CalendarDays size={16} aria-hidden="true" />
-          <span><span className="nx-sr-only">Reporting period </span>{reportPeriod}</span>
+          <span><span className="nx-sr-only">Reporting period </span>{reportPeriod ?? 'Reporting period'}</span>
           <ChevronDown size={16} aria-hidden="true" />
         </>} options={periodOptions} />
       </div>
@@ -91,28 +91,28 @@ export function QueueAnalytics({ state = 'ready' }) {
     <dl className="support-panel queue-analytics__metrics" aria-label="Queue performance summary">
       {metrics.map(({ label, icon: Icon, value, detail }) => <div key={label} className="queue-analytics__metric">
         <dt><span><Icon size={16} aria-hidden="true" /></span>{label}</dt>
-        <dd><strong>{value}</strong><small>{detail}</small></dd>
+        <dd><strong>{value ?? 'Unavailable'}</strong>{detail && <small>{detail}</small>}</dd>
       </div>)}
     </dl>
 
     <div className="queue-analytics__trends">
       <section className="support-panel" aria-labelledby={volumeId}>
         <SectionHeading id={volumeId} icon={TrendingUp} title="Ticket volume" />
-        <p className="queue-analytics__note">Daily tickets received and resolved · {scope}</p>
+        <p className="queue-analytics__note">Daily tickets received and resolved</p>
         <ResolutionTrend />
       </section>
       <section className="support-panel" aria-labelledby={responseId}>
         <SectionHeading id={responseId} icon={Clock} title="First response trend" />
-        <p className="queue-analytics__note">Daily average in minutes for resolved tickets · {scope}</p>
+        <p className="queue-analytics__note">Daily average in minutes for resolved tickets</p>
         <ResponseTrend />
       </section>
     </div>
 
     <section className="support-panel" aria-labelledby={breakdownId}>
       <SectionHeading id={breakdownId} icon={List} title="Queue breakdown" />
-      <QueueBreakdown />
-      <p className="queue-analytics__note">At the cutoff, {summary.atRisk} open tickets were at risk, {summary.breached} had breached its SLA and {summary.unknown} had an unknown SLA status.</p>
-      <p className="queue-analytics__note">SLA attainment covers {report.measured} of {report.resolved} resolved tickets. The remaining {report.unmeasured} had no recorded SLA result.</p>
+      {queueRows.length ? <QueueBreakdown /> : <PreviewFeedback title="No queue figures are available for this period." />}
+      {summary.atRisk != null && summary.breached != null && summary.unknown != null && <p className="queue-analytics__note">At the cutoff, {summary.atRisk} open tickets were at risk, {summary.breached} had breached its SLA and {summary.unknown} had an unknown SLA status.</p>}
+      {report.measured != null && report.resolved != null && report.unmeasured != null && <p className="queue-analytics__note">SLA attainment covers {report.measured} of {report.resolved} resolved tickets. The remaining {report.unmeasured} had no recorded SLA result.</p>}
     </section>
   </SupportPage>;
 }

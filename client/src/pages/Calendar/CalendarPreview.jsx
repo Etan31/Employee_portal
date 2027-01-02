@@ -2,16 +2,22 @@ import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LabeledRows, PreviewDialog, PreviewFeedback, PreviewStatus } from '../../components/PreviewUI.jsx';
 import {
-  calendarCategories, calendarMonths, calendarOwnLeaveAccess, calendarWeekdays,
-} from '../../data/sampleCalendar.js';
+  calendarCategories, calendarMonth, calendarOwnLeaveAccess, calendarWeekdays,
+} from '../../data/workspace/calendar.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import './CalendarPreview.css';
 
+const months = [-1, 0, 1].map(offset => {
+  const today = new Date();
+  return new Date(Date.UTC(today.getFullYear(), today.getMonth() + offset, 1)).toISOString().slice(0, 7);
+});
+
 const feedback = {
+  empty: ['No calendar events', 'Events will appear here when available.'],
   skeleton: ['Loading calendar', 'The month and agenda will appear here.'],
-  error: ['Calendar could not be displayed', 'The month and agenda are unavailable in this example.'],
-  unavailable: ['Calendar unavailable', 'No calendar information is available for this example.'],
+  error: ['Calendar could not be displayed', 'The month and agenda are unavailable.'],
+  unavailable: ['Calendar unavailable', 'No calendar information is available.'],
 };
 
 function EventCategory({ category }) {
@@ -73,7 +79,7 @@ function UpcomingAgenda({ period, showOwnLeave, empty, tooltipHandlers }) {
 
   return <section className="calendar-preview-agenda" aria-labelledby={heading}>
     <h3 id={heading}>Upcoming agenda</h3>
-    <p className="calendar-preview-meta">From <time dateTime={period.agendaStart.date}>{period.agendaStart.label}</time></p>
+    {period.agendaStart && <p className="calendar-preview-meta">From <time dateTime={period.agendaStart.date}>{period.agendaStart.label}</time></p>}
     {empty ? <PreviewFeedback title="No upcoming events" /> : <ol className="calendar-preview-agenda-list" role="list">
       {period.agenda.map(event => (event.category !== 'leave' || showOwnLeave) && <li key={event.id}>
         <strong className="calendar-preview-event-title" data-calendar-title={event.title} {...tooltipHandlers}>{event.title}</strong>
@@ -110,7 +116,6 @@ function EventDetail({ event, onClose }) {
   return <PreviewDialog title={event.title} onClose={onClose} className="nx-preview-dialog calendar-preview-dialog">
     <div className="calendar-preview-detail-meta">
       <EventCategory category={event.category} />
-      <span className="calendar-preview-sample">Sample data</span>
     </div>
     <LabeledRows rows={[
       ['Date', <time dateTime={event.date}>{event.fullDate}</time>],
@@ -121,12 +126,12 @@ function EventDetail({ event, onClose }) {
 }
 
 // Alternate states are available for isolated renders.
-export function CalendarPreview({ showOwnLeave = false, state = 'populated' }) {
+export function CalendarPreview({ showOwnLeave = false, state = 'empty' }) {
   const periodHeading = useId();
-  const [month, setMonth] = useState('2026-12');
+  const [month, setMonth] = useState(months[1]);
   const [event, setEvent] = useState(null);
   const [tooltip, setTooltip] = useState(null);
-  const period = calendarMonths[month];
+  const period = calendarMonth(month);
   const empty = state === 'empty';
   const showCalendar = state === 'populated' || empty;
   const [feedbackTitle, feedbackMessage] = feedback[state] ?? feedback.unavailable;
@@ -185,13 +190,6 @@ export function CalendarPreview({ showOwnLeave = false, state = 'populated' }) {
   }
 
   return <div className="calendar-preview">
-    <header className="calendar-preview-header">
-      <div>
-        <h1>Calendar</h1>
-        <p className="calendar-preview-meta">Philippines · <abbr title="Philippine Time">PHT</abbr></p>
-      </div>
-      <span className="calendar-preview-sample">Sample data</span>
-    </header>
     <div className="calendar-preview-body" role="region" aria-label="Calendar content" tabIndex={0}
       onScrollCapture={tooltipVisible ? onContentScroll : undefined}>
       {showCalendar ? <>
@@ -200,7 +198,7 @@ export function CalendarPreview({ showOwnLeave = false, state = 'populated' }) {
           <label className="calendar-preview-month-select">
             Month
             <select value={month} onChange={event => { hideTooltip(); setMonth(event.target.value); }}>
-              {Object.entries(calendarMonths).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
+              {months.map(value => <option key={value} value={value}>{calendarMonth(value).label}</option>)}
             </select>
           </label>
         </header>

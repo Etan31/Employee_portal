@@ -5,7 +5,7 @@ import {
   PreviewAction, PreviewDialog, PreviewFeedback, PreviewField, PreviewForm, PreviewOptions, PreviewStatus, SectionHeading,
 } from '../../components/PreviewUI.jsx';
 import { ROUTES } from '../../data/nav.js';
-import { articleCategories, supportArticles } from '../../data/sampleSupportArticles.js';
+import { articleCategories, supportArticles } from '../../data/workspace/support.js';
 import { useAuth } from '../../hooks/auth.hooks.jsx';
 import { canAccess } from '../../utils/access.js';
 import { SupportPage } from './SupportPage.jsx';
@@ -28,13 +28,14 @@ function ArticleIndex({ selected, readerId, onOpen, noResults = false }) {
         <span>Search articles</span>
         <span className="support-knowledge__search-input">
           <Search size={16} aria-hidden="true" />
-          <input type="search" readOnly value={noResults ? 'Office relocation' : ''} placeholder="Title or topic" aria-describedby={hintId} />
+          <input type="search" readOnly value="" placeholder="Title or topic" aria-describedby={hintId} />
         </span>
       </label>
       <PreviewOptions label="Category" options={articleCategories} overlay />
     </div>
     <p className="support-knowledge__hint" id={hintId}>Search and category filtering are unavailable in this preview.</p>
     {noResults ? <PreviewFeedback kind="no-results" title="No articles match this search." /> :
+    !supportArticles.length ? <PreviewFeedback title="There are no published articles to show." /> :
     <ul className="support-knowledge__articles" role="list">
       {supportArticles.map(article => <li key={article.id}>
         <button type="button" className="support-button support-knowledge__open" aria-controls={readerId}
@@ -93,7 +94,6 @@ function ArticleEditor({ article, onClose }) {
   }).join('\n\n');
 
   return <PreviewDialog title="Edit article preview" variant="form" onClose={onClose}>
-    <span className="support-sample">Sample data</span>
     <PreviewForm>
       <PreviewField label="Title" value={article.title} />
       <div className="support-knowledge__editor-fields">
@@ -123,7 +123,6 @@ export function KnowledgeBase({ state = 'ready' }) {
 
   const canEdit = canAccess(editAccess, permissions);
   const noResults = state === 'no-results';
-  const pageState = state === 'ready' && !article ? 'empty' : state;
 
   function openArticle(nextArticle, opener) {
     openerRef.current = opener;
@@ -139,9 +138,9 @@ export function KnowledgeBase({ state = 'ready' }) {
     openerRef.current?.focus();
   }
 
-  return <SupportPage title="Knowledge Base" state={noResults ? 'ready' : pageState} empty="There are no published articles to show."
+  return <SupportPage state={noResults ? 'ready' : state} empty="There are no published articles to show."
     className="support-knowledge">
-    {noResults ? <ArticleIndex noResults /> : article && <div className="support-knowledge__layout" data-reading={reading}>
+    {noResults || !article ? <ArticleIndex noResults={noResults} /> : <div className="support-knowledge__layout" data-reading={reading}>
       <ArticleIndex selected={article} readerId={readerId} onOpen={openArticle} />
       <ArticleReader article={article} id={readerId} titleRef={titleRef} canEdit={canEdit}
         onEdit={() => setEditing(true)} onBack={showIndex} />
