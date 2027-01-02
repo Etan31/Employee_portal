@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from '../../client/src/components/ErrorBoundary/ErrorBoundary.jsx';
-import { ROUTES } from '../../client/src/data/nav.js';
+import { PageHeading } from '../../client/src/components/PageHeading/PageHeading.jsx';
+import { ROUTES, WORKSPACES } from '../../client/src/data/nav.js';
 import { AuthProvider, useAuth } from '../../client/src/hooks/auth.hooks.jsx';
 import { useNavigation } from '../../client/src/hooks/useNavigation.js';
 import { canAccess } from '../../client/src/utils/access.js';
@@ -58,51 +59,51 @@ import '../../design-system/nexus-employee-portal/tokens.css';
 
 // Isolated examples only. The application does not read these hashes or expose a state switch.
 const cards = {
-  E01: EmployeeDashboard,
-  E02: ProfilePreview,
-  E03: EmployeesPreview,
-  E04: OrganizationPreview,
-  E05: AttendancePreview,
-  E06: AttendanceCorrections,
-  E07: LeavePreview,
-  E08: CalendarPreview,
-  E09: TaskBoxView,
-  E10: HelpdeskPreviewView,
-  E11: HRPoliciesPreviewView,
-  E12: SettingsPreview,
-  M00: ManagerDashboard,
-  M01: TeamOverview,
-  M02: TeamCalendar,
-  M03: LeaveApprovals,
-  M04: AttendanceExceptions,
-  M05: TeamTasks,
-  M06: TeamReports,
-  H00: HRDashboard,
-  H01: PeopleDirectory,
-  H02: WorkRecords,
-  H03: HRAttendance,
-  H04: EmployeeLifecycle,
-  H05: LeavePolicies,
-  H06: LeaveAdjustments,
-  H07: HolidayCalendar,
-  H08: PolicyAdministration,
-  H09: HRRequests,
-  H10: HRReports,
-  S00: SupportDashboard,
-  S01: QueueInbox,
-  S02: MyAssignedTickets,
-  S03: SlaEscalations,
-  S04: KnowledgeBase,
-  S05: QueueAnalytics,
-  A00: AdminDashboard,
-  A01: Accounts,
-  A02: RolesPermissions,
-  A03: OrganizationConfig,
-  A04: FeatureFlags,
-  A05: Integrations,
-  A06: SecurityAudit,
-  A07: SystemHealth,
-  A08: FallbackLeaveApprovals,
+  E01: [EmployeeDashboard, 'dashboard'],
+  E02: [ProfilePreview, 'profile'],
+  E03: [EmployeesPreview, 'employees'],
+  E04: [OrganizationPreview, 'org-view'],
+  E05: [AttendancePreview, 'time-management'],
+  E06: [AttendanceCorrections],
+  E07: [LeavePreview],
+  E08: [CalendarPreview, 'calendar'],
+  E09: [TaskBoxView, 'task-box'],
+  E10: [HelpdeskPreviewView, 'helpdesk'],
+  E11: [HRPoliciesPreviewView, 'hr-policies'],
+  E12: [SettingsPreview, 'settings'],
+  M00: [ManagerDashboard, 'dashboard', 'manager'],
+  M01: [TeamOverview, 'manager/team'],
+  M02: [TeamCalendar, 'manager/calendar'],
+  M03: [LeaveApprovals, 'manager/leave-approvals'],
+  M04: [AttendanceExceptions, 'manager/attendance-exceptions'],
+  M05: [TeamTasks, 'manager/tasks'],
+  M06: [TeamReports, 'manager/reports'],
+  H00: [HRDashboard, 'dashboard', 'hr'],
+  H01: [PeopleDirectory, 'hr/employees'],
+  H02: [WorkRecords, 'hr/employee-records'],
+  H03: [HRAttendance, 'hr/attendance'],
+  H04: [EmployeeLifecycle, 'hr/lifecycle'],
+  H05: [LeavePolicies, 'hr/leave-policies'],
+  H06: [LeaveAdjustments, 'hr/leave-adjustments'],
+  H07: [HolidayCalendar, 'hr/holidays'],
+  H08: [PolicyAdministration, 'hr/policies'],
+  H09: [HRRequests, 'hr/requests'],
+  H10: [HRReports, 'hr/reports'],
+  S00: [SupportDashboard, 'dashboard', 'support'],
+  S01: [QueueInbox, 'support/queues'],
+  S02: [MyAssignedTickets, 'support/my-tickets'],
+  S03: [SlaEscalations, 'support/escalations'],
+  S04: [KnowledgeBase, 'support/knowledge-base'],
+  S05: [QueueAnalytics, 'support/reports'],
+  A00: [AdminDashboard, 'dashboard', 'admin'],
+  A01: [Accounts, 'admin/accounts'],
+  A02: [RolesPermissions, 'admin/roles'],
+  A03: [OrganizationConfig, 'admin/organization'],
+  A04: [FeatureFlags, 'admin/feature-flags'],
+  A05: [Integrations, 'admin/integrations'],
+  A06: [SecurityAudit, 'admin/audit'],
+  A07: [SystemHealth, 'admin/health'],
+  A08: [FallbackLeaveApprovals, 'admin/fallback-approvals'],
 };
 
 const panels = { F04: SearchPreviewPanel, F05: NotificationPreviewPanel };
@@ -128,8 +129,11 @@ function Examples() {
   const ids = state === 'no-results' ? searches : Object.keys(cards);
   return <main data-example={active}>
     {ids.map(id => {
-      const Card = cards[id];
+      const [Card, routeId, dashboardWorkspace] = cards[id];
+      const route = ROUTES.find(item => item.id === routeId);
+      const workspace = WORKSPACES.find(item => item.id === (dashboardWorkspace ?? route?.workspace));
       return <section key={id} data-card={id}>
+        {route && <PageHeading parent={workspace?.label ?? 'Employee portal'} title={route.pageTitle} />}
         <Card state={state} variant={state} permissions={permissions} account={{ name: 'Fixture user' }} />
       </section>;
     })}

@@ -77,8 +77,8 @@ async function checkCards(portal, page, example) {
     result.role !== (state === 'error' ? 'alert' : 'status')), [], example);
 }
 
-async function checkWorkspaceHeaders(portal, page) {
-  // The empty fixtures render all four specialist dashboards and all 29 feature headers together.
+async function checkPageHeadings(portal, page) {
+  // Exercise every page title together at the widths available inside the portal shell.
   await page.setViewportSize({ width: 1440, height: 900 });
   await checkCards(portal, page, 'cards/empty');
   const main = page.getByRole('main');
@@ -89,24 +89,25 @@ async function checkWorkspaceHeaders(portal, page) {
       await main.evaluate((node, width) => { node.style.width = width + 'px'; }, width);
       await page.waitForFunction(width => document.querySelector('main').clientWidth === width, width);
       const headers = await main.evaluate(node => {
-        return [...node.querySelectorAll('.nx-workspace-preview__header')].map(header => {
+        return [...node.querySelectorAll('.nx-page-heading')].map(header => {
           const title = header.querySelector('h1');
           return {
             title: title.innerText,
+            size: getComputedStyle(title).fontSize,
             readable: title.checkVisibility() && title.scrollWidth <= title.clientWidth + 1 &&
               header.scrollWidth <= header.clientWidth + 1,
           };
         });
       });
-      assert.equal(headers.length, 33);
-      assert.deepEqual(headers.filter(header => !header.readable), [],
-        `Workspace headers at ${width}px with ${size}px browser text`);
+      assert.equal(headers.length, 43);
+      assert.deepEqual(headers.filter(header => !header.readable || header.size !== `${size * 1.125}px`), [],
+        `Page headings at ${width}px with ${size}px browser text`);
     }
   }
   await main.evaluate(node => node.style.removeProperty('width'));
   await setBrowserTextSize(page, client, 16);
   await client.detach();
-  console.log('PASS specialist workspace headings at normal and doubled browser text');
+  console.log('PASS inline page headings at normal and doubled browser text');
 }
 
 test('Workspace previews, empty states and recovery layouts', async ({ portal }) => {
@@ -115,7 +116,7 @@ test('Workspace previews, empty states and recovery layouts', async ({ portal })
   await signIn();
   await page.waitForURL('**/#/dashboard');
   await checkEmptyFeatures(portal, page);
-  await checkWorkspaceHeaders(portal, page);
+  await checkPageHeadings(portal, page);
 
   // F01–03 use the real authentication and access paths covered by identity and RBAC tests.
   // F04–05 are overlays. Business pages without a search field need no search-result variant.
